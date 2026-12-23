@@ -1,0 +1,240 @@
+import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
+import { Dialog } from "@base-ui/react/dialog";
+import { NavigationMenu } from "@base-ui/react/navigation-menu";
+import { type ReactElement, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { IconName } from "../../icons";
+import { Button, Icon, IconButton, Logo, Tip } from "./basics";
+import { Menu, type MenuEntry } from "./feedback";
+
+export type NavLink = { id: string; label: string; href?: string; badge?: string | number };
+export type NavEntry = (NavLink & { icon: IconName; items?: NavLink[] }) | { title: string };
+
+/**
+ * Sidebar navigation. One highlight slides to the open page.
+ * A group folds open in place; while it is folded, the group itself carries the highlight of its open page.
+ * `rail` shows icons only: names move to tooltips, groups to a menu beside the icon.
+ */
+export function Nav({ label, items, current, onSelect, rail }: { label: string; items: NavEntry[]; current: string; onSelect?: (id: string) => void; rail?: boolean }) {
+	const holder = items.find((item) => "items" in item && item.items?.some((child) => child.id === current));
+	const holderId = holder && "id" in holder ? holder.id : undefined;
+	const [open, setOpen] = useState<ReadonlySet<string>>(new Set(holderId ? [holderId] : []));
+	const highlight = useRef<HTMLSpanElement>(null);
+	const ref = useRef<HTMLElement>(null);
+
+	useEffect(() => {
+		if (holderId) setOpen((old) => new Set(old).add(holderId));
+	}, [holderId]);
+
+	useLayoutEffect(() => {
+		const place = (slide: boolean) => {
+			const item = ref.current?.querySelector<HTMLElement>("[data-active]");
+			const mark = highlight.current;
+			if (!ref.current || !mark) return;
+			// Written straight to the element: going through state would land one frame late and trail behind.
+			mark.hidden = !item;
+			if (!item) return;
+			mark.toggleAttribute("data-slide", slide && !!mark.style.height);
+			mark.style.height = `${item.offsetHeight}px`;
+			mark.style.translate = `0 ${item.getBoundingClientRect().top - ref.current.getBoundingClientRect().top}px`;
+		};
+		place(true);
+		// Folding groups push items around: stick to the item then, don't chase it.
+		let first = true;
+		const observer = new ResizeObserver(() => (first ? (first = false) : place(false)));
+		if (ref.current) observer.observe(ref.current);
+		return () => observer.disconnect();
+	}, [current, items, open, rail]);
+
+	const toggle = (id: string) => setOpen((old) => {
+		const next = new Set(old);
+		if (!next.delete(id)) next.add(id);
+		return next;
+	});
+	const link = (item: NavLink, className: string, active: boolean, content: ReactNode) => {
+		const shared = { className, "data-active": active ? "" : undefined, "aria-current": item.id === current ? ("page" as const) : undefined, "aria-label": rail ? item.label : undefined };
+		return item.href ? <a href={item.href} {...shared}>{content}</a> : <button type="button" onClick={() => onSelect?.(item.id)} {...shared}>{content}</button>;
+	};
+	return (
+		<nav className="bq-nav" aria-label={label} ref={ref} data-rail={rail ? "" : undefined}>
+			<span className="bq-nav-highlight" ref={highlight} hidden />
+			{items.map((item) => {
+				if ("title" in item) return <span key={item.title} className="bq-nav-title"><span>{item.title}</span></span>;
+				const face = <><Icon name={item.icon} size={19} /><span className="bq-nav-label">{item.label}</span>{item.badge !== undefined && <span className="bq-count bq-num">{item.badge}</span>}</>;
+				if (!item.items) {
+					const entry = link(item, "bq-nav-item", item.id === current, face);
+					return rail ? <Tip key={item.id} side="right" label={item.label}>{entry}</Tip> : <div key={item.id}>{entry}</div>;
+				}
+				const holds = item.id === holderId;
+				if (rail) {
+					return <Menu key={item.id} side="right" title={item.label} trigger={<button type="button" className="bq-nav-item" aria-label={item.label} data-active={holds ? "" : undefined}>{face}</button>} items={item.items.map((child) => ({ label: child.label, checked: child.id === current, onSelect: () => (child.href ? location.assign(child.href) : onSelect?.(child.id)) }))} />;
+				}
+				const unfolded = open.has(item.id);
+				return (
+					<div key={item.id}>
+						<button type="button" className="bq-nav-item" aria-expanded={unfolded} data-holds={holds ? "" : undefined} data-active={holds && !unfolded ? "" : undefined} onClick={() => toggle(item.id)}>{face}<Icon name="next" size={16} /></button>
+						<div className="bq-nav-group" data-open={unfolded ? "" : undefined} inert={!unfolded}>
+							<div>{item.items.map((child) => <div key={child.id}>{link(child, "bq-nav-child", unfolded && child.id === current, <><span className="bq-nav-label">{child.label}</span>{child.badge !== undefined && <span className="bq-count bq-num">{child.badge}</span>}</>)}</div>)}</div>
+						</div>
+					</div>
+				);
+			})}
+		</nav>
+	);
+}
+
+/** The whole left column: logo, navigation and account. Folds to a rail of icons with its button or Ctrl/⌘ B. */
+export function Sidebar({ rail, onRailChange, footer, ...nav }: { label: string; items: NavEntry[]; current: string; onSelect?: (id: string) => void; rail?: boolean; onRailChange?: (rail: boolean) => void; footer?: ReactNode }) {
+	useEffect(() => {
+		if (!onRailChange) return;
+		const press = (event: KeyboardEvent) => {
+			if (event.key.toLowerCase() !== "b" || !(event.metaKey || event.ctrlKey)) return;
+			event.preventDefault();
+			onRailChange(!rail);
+		};
+		addEventListener("keydown", press);
+		return () => removeEventListener("keydown", press);
+	}, [rail, onRailChange]);
+	return (
+		<aside className="bq-sidebar" data-rail={rail ? "" : undefined}>
+			<div className="bq-sidebar-top"><Logo />{onRailChange && <IconButton size="small" side="right" icon="collapse" label={rail ? "Развернуть меню" : "Свернуть меню"} onClick={() => onRailChange(!rail)} />}</div>
+			<div className="bq-sidebar-body"><Nav {...nav} rail={rail} /></div>
+			{footer}
+		</aside>
+	);
+}
+
+export function AccountButton({ name, detail, avatar, items }: { name: string; detail: string; avatar: ReactNode; items: MenuEntry[] }) {
+	return <Menu side="top" trigger={<button type="button" className="bq-account" aria-label={`Аккаунт: ${name}`}>{avatar}<span><b>{name}</b><small>{detail}</small></span><Icon name="choose" size={16} /></button>} items={items} />;
+}
+
+/** A panel that slides in from an edge: the sidebar on phones, filters, details. */
+export function Drawer({ trigger, title, side = "left", children }: { trigger: ReactElement; title: string; side?: "left" | "right"; children: (close: () => void) => ReactNode }) {
+	const [open, setOpen] = useState(false);
+	return (
+		<Dialog.Root open={open} onOpenChange={setOpen}>
+			<Dialog.Trigger render={trigger} />
+			<Dialog.Portal>
+				<Dialog.Backdrop className="bq-backdrop" />
+				<Dialog.Popup className="bq-drawer" data-side={side}>
+					<div className="bq-drawer-top"><Dialog.Title className="bq-heading">{title}</Dialog.Title><Dialog.Close render={<Button variant="quiet" size="small" icon="close" aria-label="Закрыть" />} /></div>
+					{children(() => setOpen(false))}
+				</Dialog.Popup>
+			</Dialog.Portal>
+		</Dialog.Root>
+	);
+}
+
+export type Crumb = { label: string; href?: string; onSelect?: () => void; /** Lets people jump sideways, for example to another server. */ siblings?: MenuEntry[] };
+
+/**
+ * The way back up. Above a page title it lists only the parents, because the title is the last step;
+ * as a path (`path`) it also ends with where you are.
+ * Long ones keep both ends and put the middle in a menu. Narrow ones become a single step back.
+ */
+export function Breadcrumbs({ items, label = "Путь", path }: { items: Crumb[]; label?: string; path?: boolean }) {
+	const long = items.length > 4;
+	const middle = long ? items.slice(1, -2) : [];
+	const shown: (Crumb | "middle")[] = long ? [items[0], "middle", ...items.slice(-2)] : items;
+	const go = (crumb: Crumb) => (crumb.href ? location.assign(crumb.href) : crumb.onSelect?.());
+	return (
+		<nav className="bq-crumbs" aria-label={label} data-path={path ? "" : undefined}>
+			<ol>
+				{shown.map((crumb, i) => {
+					if (crumb === "middle") return <li key="middle"><Menu trigger={<button type="button" className="bq-crumb" aria-label="Показать пропущенные шаги">…</button>} items={middle.map((step) => ({ label: step.label, onSelect: () => go(step) }))} /></li>;
+					const last = i === shown.length - 1;
+					return (
+						<li key={`${crumb.label}-${long && i > 1 ? items.length - shown.length + i : i}`} data-last={last ? "" : undefined}>
+							{last && path ? <span className="bq-crumb" aria-current="page">{crumb.label}</span> : crumb.href ? <a className="bq-crumb" href={crumb.href}>{crumb.label}</a> : <button type="button" className="bq-crumb" onClick={crumb.onSelect}>{crumb.label}</button>}
+							{crumb.siblings && <Menu trigger={<button type="button" className="bq-crumb-switch" aria-label={`Другие рядом с «${crumb.label}»`}><Icon name="choose" size={14} /></button>} items={crumb.siblings} />}
+						</li>
+					);
+				})}
+			</ol>
+		</nav>
+	);
+}
+
+/** Title, the way back up, and what you can do here. */
+export function PageHeader({ title, detail, trail, children }: { title: ReactNode; detail?: ReactNode; trail?: Crumb[]; children?: ReactNode }) {
+	return (
+		<header className="bq-page-header">
+			{trail && <Breadcrumbs items={trail} />}
+			<div className="bq-page-title"><h2 className="bq-title">{title}</h2>{detail && <span className="bq-caption">{detail}</span>}</div>
+			{children && <div className="bq-page-actions">{children}</div>}
+		</header>
+	);
+}
+
+/** Questions, or settings most people skip. */
+export function Accordion({ items }: { items: { title: string; body: ReactNode }[] }) {
+	return (
+		<BaseAccordion.Root className="bq-accordion">
+			{items.map((item) => (
+				<BaseAccordion.Item key={item.title} value={item.title} className="bq-accordion-item">
+					<BaseAccordion.Header render={<h3 />}><BaseAccordion.Trigger className="bq-accordion-trigger">{item.title}<Icon name="add" size={18} /></BaseAccordion.Trigger></BaseAccordion.Header>
+					<BaseAccordion.Panel className="bq-accordion-panel"><div>{item.body}</div></BaseAccordion.Panel>
+				</BaseAccordion.Item>
+			))}
+		</BaseAccordion.Root>
+	);
+}
+
+export type SiteLink = { label: string; href: string } | { label: string; items: { label: string; detail: string; href: string; icon: IconName }[] };
+
+function scrollParent(from: HTMLElement | null): HTMLElement | Window {
+	for (let el = from?.parentElement; el; el = el.parentElement) if (/auto|scroll/.test(getComputedStyle(el).overflowY) && el !== document.body) return el;
+	return window;
+}
+
+/** The landing's top bar. It tightens into a floating bar on scroll, and folds into a drawer when there is no room. */
+export function SiteHeader({ links, action, children }: { links: SiteLink[]; /** The one amber button. On phones it moves to the bottom of the menu. */ action: ReactNode; children?: ReactNode }) {
+	const ref = useRef<HTMLElement>(null);
+	const [tight, setTight] = useState(false);
+	useEffect(() => {
+		const parent = scrollParent(ref.current);
+		const check = () => setTight((parent instanceof Window ? parent.scrollY : parent.scrollTop) > 24);
+		check();
+		parent.addEventListener("scroll", check, { passive: true });
+		return () => parent.removeEventListener("scroll", check);
+	}, []);
+	return (
+		<header className="bq-site-header" data-tight={tight ? "" : undefined} ref={ref}>
+			<div className="bq-site-bar">
+				<Logo />
+				<NavigationMenu.Root className="bq-site-links" delay={60} closeDelay={120}>
+					<NavigationMenu.List className="bq-site-list">
+						{links.map((link) => (
+							<NavigationMenu.Item key={link.label}>
+								{"href" in link ? <NavigationMenu.Link className="bq-site-link" href={link.href}>{link.label}</NavigationMenu.Link> : (
+									<>
+										<NavigationMenu.Trigger className="bq-site-link">{link.label}<NavigationMenu.Icon className="bq-site-caret"><Icon name="expand" size={15} /></NavigationMenu.Icon></NavigationMenu.Trigger>
+										<NavigationMenu.Content className="bq-site-content">
+											{link.items.map((item) => <NavigationMenu.Link key={item.label} className="bq-site-card" href={item.href}><Icon name={item.icon} size={20} /><span><b>{item.label}</b><small>{item.detail}</small></span></NavigationMenu.Link>)}
+										</NavigationMenu.Content>
+									</>
+								)}
+							</NavigationMenu.Item>
+						))}
+					</NavigationMenu.List>
+					<NavigationMenu.Portal>
+						<NavigationMenu.Positioner className="bq-positioner bq-site-positioner" sideOffset={10} align="start" collisionPadding={16}>
+							<NavigationMenu.Popup className="bq-popup bq-site-popup"><NavigationMenu.Viewport className="bq-site-viewport" /></NavigationMenu.Popup>
+						</NavigationMenu.Positioner>
+					</NavigationMenu.Portal>
+				</NavigationMenu.Root>
+				<div className="bq-site-end">{children}{action}</div>
+				<div className="bq-site-burger">
+					<Drawer side="right" title="Меню" trigger={<Button icon="menu" aria-label="Меню" />}>
+						{(close) => (
+							<><nav className="bq-site-sheet" aria-label="Меню">
+								{links.map((link) => "href" in link ? <a key={link.label} href={link.href} onClick={close} className="bq-nav-item">{link.label}</a> : (
+									<div key={link.label}><span className="bq-nav-title">{link.label}</span>{link.items.map((item) => <a key={item.label} href={item.href} onClick={close} className="bq-nav-item"><Icon name={item.icon} size={19} />{item.label}</a>)}</div>
+								))}
+							</nav><div className="bq-site-sheet-end">{action}</div></>
+						)}
+					</Drawer>
+				</div>
+			</div>
+		</header>
+	);
+}

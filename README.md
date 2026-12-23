@@ -26,6 +26,10 @@ Product repos are looked up under your home folder; set `BISQUIT_PROJECTS` to us
 - Amber fills a whole surface only in landing heroes. On it, text and the main button are dark (#1c1100).
 - The sidebar has the page's colour and no line. Content sits on cards. A page without natural cards (file list, editor, long table) goes in one large card.
 - Sidebar group titles only when they add something ("Minecraft"). The first group never has one.
+- Tables have no lines, no bold header and no arrow at the end of a row. The whole row opens. The name comes first with minor details in gray under it; a column of its own is only for what people compare.
+- Breadcrumbs above a title list only the parents. A folder path also ends with the current folder.
+- Menu groups fold in place without a guide line. A folded group carries the highlight of its open page.
+- A status dot ripples when something changes, never on page load.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.

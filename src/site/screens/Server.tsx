@@ -1,13 +1,9 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Button, Card, CopyText, Icon, IconButton, Logo } from "../../components/basics";
-import { Nav, type NavEntry } from "../../components/controls";
+import { Button, Card, CopyText, Icon, IconButton } from "../../components/basics";
+import { Breadcrumbs } from "../../components/navigation";
+import { PANEL_NAV, Shell } from "../Shell";
 import { ConfirmDialog, Menu, type Metric, Spark, Status, type Tone, useToast } from "../../components/feedback";
 
-const NAV: NavEntry[] = [
-	{ id: "console", label: "Консоль", icon: "console" }, { id: "files", label: "Файлы", icon: "files" }, { id: "databases", label: "Базы данных", icon: "databases" },
-	{ id: "backups", label: "Бэкапы", icon: "backups" }, { id: "schedules", label: "Расписания", icon: "schedules" }, { id: "network", label: "Сеть", icon: "network" },
-	{ title: "Minecraft" }, { id: "plugins", label: "Плагины", icon: "plugins" }, { id: "mods", label: "Моды", icon: "mods" },
-];
 const decimal = (v: number) => v.toFixed(1).replace(".", ",");
 type Power = "offline" | "starting" | "running" | "stopping" | "restarting";
 const POWER: Record<Power, [Tone, string]> = { offline: ["neutral", "Выключен"], starting: ["progress", "Запускается"], running: ["success", "Работает"], stopping: ["progress", "Останавливается"], restarting: ["progress", "Перезапускается"] };
@@ -24,7 +20,6 @@ const TARGET = { cpu: 30, ram: 62, disk: 23 };
 const clock = (date = new Date()) => date.toLocaleTimeString("ru-RU");
 
 export function ServerScreen() {
-	const [section, setSection] = useState("console");
 	const [power, setPower] = useState<Power>("running");
 	const [history, setHistory] = useState(() => ({
 		cpu: FLAT.cpu.map((_, i) => 28 + Math.sin(i / 2) * 9), ram: FLAT.ram.map((_, i) => 60 + Math.sin(i / 5) * 3), disk: FLAT.disk,
@@ -79,11 +74,10 @@ export function ServerScreen() {
 	};
 	const [tone, label] = POWER[power];
 	return (
-		<div className="screen">
-			<aside className="screen-side"><Logo /><Nav label="Разделы сервера" items={NAV} current={section} onSelect={setSection} /></aside>
-			<div className="screen-main">
+		<Shell label="Разделы сервера" items={PANEL_NAV} start="console">
 				<header className="screen-head">
 					<div>
+						<Breadcrumbs items={[{ label: "Серверы", href: "#services" }]} />
 						<div className="inline"><h2 className="bq-title">Survival</h2><Status tone={tone} pill>{label}</Status></div>
 						<CopyText text="play.example.com:25565" />
 					</div>
@@ -120,7 +114,6 @@ export function ServerScreen() {
 						<IconButton type="submit" icon="send" label="Отправить" variant="neutral" disabled={power !== "running" || !command.trim()} />
 					</form>
 				</Card>
-			</div>
-		</div>
+		</Shell>
 	);
 }

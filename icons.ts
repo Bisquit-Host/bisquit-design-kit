@@ -15,7 +15,7 @@ export const icons = {
 	check: "check", success: "circle-check", attention: "triangle-alert", danger: "circle-alert", info: "info", lock: "lock", key: "key-round",
 	passkey: "fingerprint-pattern", protection: "shield-check", card: "credit-card", gift: "gift", tag: "tag", globe: "globe", star: "star",
 	bell: "bell", calendar: "calendar", chat: "message-circle", link: "link", file: "file", moneyIn: "arrow-down-left", moneyOut: "arrow-up-right",
-	next: "chevron-right", expand: "chevron-down", choose: "chevrons-up-down", dark: "moon", light: "sun", menu: "menu", type: "type", color: "palette", shape: "shapes",
+	next: "chevron-right", expand: "chevron-down", choose: "chevrons-up-down", dark: "moon", light: "sun", menu: "menu", collapse: "panel-left", sortUp: "arrow-up", sortDown: "arrow-down", previous: "chevron-left", folder: "folder", code: "file-code", archiveFile: "file-archive", image: "image", language: "languages", type: "type", color: "palette", shape: "shapes",
 } as const;
 export type IconName = keyof typeof icons;
 /** Media controls are solid everywhere in the world, so they are here too. Everything else stays a line. */

@@ -1,7 +1,7 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Toast } from "@base-ui/react/toast";
-import { type ReactElement, type ReactNode, useId, useLayoutEffect, useRef } from "react";
+import { type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import type { IconName } from "../../icons";
 import { Button, Icon, Loader } from "./basics";
 
@@ -10,7 +10,11 @@ const TONE_ICON: Record<Tone, IconName> = { neutral: "info", success: "success",
 
 /** A dot for a steady state, a spinner while something is under way. */
 export function Status({ tone, pill, children }: { tone: Tone; pill?: boolean; children: ReactNode }) {
-	return <span className="bq-status" data-tone={tone} data-pill={pill ? "" : undefined}>{tone === "progress" ? <Loader /> : <span className="bq-dot" key={tone} />}{children}</span>;
+	// Only a change is worth a ripple. A page full of running servers should load calmly.
+	const [first] = useState(tone);
+	const [changed, setChanged] = useState(false);
+	if (!changed && tone !== first) setChanged(true);
+	return <span className="bq-status" data-tone={tone} data-changed={changed ? "" : undefined} data-pill={pill ? "" : undefined}>{tone === "progress" ? <Loader /> : <span className="bq-dot" key={tone} />}{children}</span>;
 }
 
 export function Notice({ tone = "neutral", title, children, action }: { tone?: Tone; title: string; children?: ReactNode; action?: ReactNode }) {
@@ -99,15 +103,16 @@ export function ConfirmDialog({ trigger, title, children, confirm, variant = "da
 	);
 }
 
-export type MenuEntry = { label: string; icon: IconName; danger?: boolean; onSelect?: () => void } | "separator";
-export function Menu({ trigger, items }: { trigger: ReactElement; items: MenuEntry[] }) {
+export type MenuEntry = { label: string; icon?: IconName; danger?: boolean; checked?: boolean; onSelect?: () => void } | "separator";
+export function Menu({ trigger, items, side = "bottom", title }: { trigger: ReactElement; items: MenuEntry[]; side?: "bottom" | "right" | "top"; title?: string }) {
 	return (
 		<BaseMenu.Root>
 			<BaseMenu.Trigger render={trigger} />
 			<BaseMenu.Portal>
-				<BaseMenu.Positioner className="bq-positioner" sideOffset={6} align="start">
+				<BaseMenu.Positioner className="bq-positioner" side={side} sideOffset={6} align="start">
 					<BaseMenu.Popup className="bq-popup">
-						{items.map((item, i) => item === "separator" ? <BaseMenu.Separator key={i} className="bq-separator" /> : <BaseMenu.Item key={item.label} className="bq-item" data-variant={item.danger ? "danger" : undefined} onClick={item.onSelect}><Icon name={item.icon} />{item.label}</BaseMenu.Item>)}
+						{title && <span className="bq-popup-title">{title}</span>}
+						{items.map((item, i) => item === "separator" ? <BaseMenu.Separator key={i} className="bq-separator" /> : <BaseMenu.Item key={item.label} className="bq-item" data-variant={item.danger ? "danger" : undefined} onClick={item.onSelect}>{item.icon && <Icon name={item.icon} />}{item.label}{item.checked && <span className="bq-item-check"><Icon name="check" /></span>}</BaseMenu.Item>)}
 					</BaseMenu.Popup>
 				</BaseMenu.Positioner>
 			</BaseMenu.Portal>

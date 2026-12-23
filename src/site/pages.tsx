@@ -5,10 +5,10 @@ import { Button, Card, CopyText, Icon, IconButton, Loader, Row } from "../compon
 import { Checkbox, Choices, Select, Slider, Switch, Tabs, TextField } from "../components/controls";
 import { ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../components/feedback";
 
-function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
 	return <><header className="page-head"><h1 className="bq-display">{title}</h1><p>{intro}</p></header>{children}</>;
 }
-function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+export function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
 	return <section><h2 className="bq-heading">{title}</h2>{note && <p className="bq-secondary">{note}</p>}{children}</section>;
 }
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
@@ -166,7 +166,7 @@ export function Shape() {
 }
 
 export function Products() {
-	const rows: [string, string, string][] = [["Clientarea", "The React components can be copied over nearly as they are: same React, same Base UI.", "Has the first version"], ["Panel", "Colors and shape through the Brix theme. Icons through the panel's own icon replacement hook.", "Has the first version"], ["Desktop", "Rust colors are generated. Springs are given as stiffness and damping, so they can match exactly.", "Not started"], ["Landing", "The same stylesheet, with Svelte around it.", "Not started"], ["Mobile", "Left alone for now.", "Unchanged"]];
+	const rows: [string, string, string][] = [["Clientarea", "The React components can be copied over nearly as they are: same React, same Base UI.", "On a branch, without the new tables and navigation"], ["Panel", "Colors and shape through the Brix theme. Icons through the panel's own icon replacement hook.", "On a branch, without the new tables and navigation"], ["Desktop", "Rust colors are generated. Springs are given as stiffness and damping, so they can match exactly.", "Not started"], ["Landing", "The same stylesheet, with Svelte around it.", "On a branch, without the new top bar"], ["Mobile", "Left alone for now.", "Unchanged"]];
 	return (
 		<Page title="In each product" intro="This kit is the original. Each product is a translation of it.">
 			<Section title="Where things stand"><Card className="table-scroll"><table className="table"><thead><tr><th>Product</th><th>How it follows the kit</th><th>State</th></tr></thead><tbody>{rows.map(([name, how, state]) => <tr key={name}><td><b>{name}</b></td><td className="bq-secondary">{how}</td><td>{state}</td></tr>)}</tbody></table></Card></Section>

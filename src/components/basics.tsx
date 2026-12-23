@@ -42,23 +42,36 @@ export function Button({ variant = "neutral", size = "medium", icon, block, stat
 }
 
 /** A button with only an icon always explains itself on hover and to screen readers. */
-export function IconButton({ label, ...props }: Omit<ButtonProps, "children"> & { icon: IconName; label: string }) {
-	return <Tip label={label}><Button aria-label={label} variant="quiet" {...props} /></Tip>;
+export function IconButton({ label, side, ...props }: Omit<ButtonProps, "children"> & { icon: IconName; label: string; side?: "top" | "right" }) {
+	return <Tip label={label} side={side}><Button aria-label={label} variant="quiet" {...props} /></Tip>;
 }
 
-export function Tip({ label, children }: { label: string; children: ReactElement }) {
+export function Tip({ label, side = "top", children }: { label: string; side?: "top" | "right"; children: ReactElement }) {
 	return (
 		<Tooltip.Root>
 			<Tooltip.Trigger render={children} />
 			<Tooltip.Portal>
-				<Tooltip.Positioner className="bq-positioner" sideOffset={8}><Tooltip.Popup className="bq-tip">{label}</Tooltip.Popup></Tooltip.Positioner>
+				<Tooltip.Positioner className="bq-positioner" side={side} sideOffset={8}><Tooltip.Popup className="bq-tip">{label}</Tooltip.Popup></Tooltip.Positioner>
 			</Tooltip.Portal>
 		</Tooltip.Root>
 	);
 }
 
 export function Logo() {
-	return <span className="bq-logo"><img src={logo} alt="" />Bisquit.Host</span>;
+	return <span className="bq-logo"><img src={logo} alt="" /><span>Bisquit.Host</span></span>;
+}
+
+export function Avatar({ name }: { name: string }) {
+	return <span className="bq-avatar" aria-hidden="true">{name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>;
+}
+
+export function Kbd({ children }: { children: ReactNode }) {
+	return <kbd className="bq-kbd">{children}</kbd>;
+}
+
+/** Says why it's empty and what to do about it. */
+export function Empty({ icon, title, children, action }: { icon: IconName; title: string; children?: ReactNode; action?: ReactNode }) {
+	return <div className="bq-empty"><Icon name={icon} size={28} /><b>{title}</b>{children && <p>{children}</p>}{action}</div>;
 }
 
 export function Card({ flush, children, ...props }: ComponentProps<"div"> & { flush?: boolean }) {

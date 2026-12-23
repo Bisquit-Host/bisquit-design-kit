@@ -1,17 +1,13 @@
 import { useState } from "react";
-import { Button, Card, Icon, IconButton, Logo, Row } from "../../components/basics";
-import { Choices, Nav, type NavEntry, Switch, TextField } from "../../components/controls";
+import { Button, Card, Icon, Row } from "../../components/basics";
+import { Choices, Switch, TextField } from "../../components/controls";
+import { CLIENT_NAV, Shell } from "../Shell";
 import { Money, Notice, Reveal, rubles, Status, useToast } from "../../components/feedback";
 
-const NAV: NavEntry[] = [
-	{ id: "home", label: "Главная", icon: "home" }, { id: "cloud", label: "Облачные серверы", icon: "cloud" }, { id: "game", label: "Игровые серверы", icon: "game" }, { id: "bot", label: "Боты", icon: "bot" },
-	{ id: "finances", label: "Финансы", icon: "finances" }, { id: "settings", label: "Настройки", icon: "settings" }, { id: "support", label: "Поддержка", icon: "support" },
-];
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 type Operation = { id: number; title: string; date: string; amount: number; isNew?: boolean };
 
 export function FinancesScreen() {
-	const [section, setSection] = useState("finances");
 	const [balance, setBalance] = useState(214.5);
 	const [amount, setAmount] = useState("500");
 	const [method, setMethod] = useState("card");
@@ -38,9 +34,7 @@ export function FinancesScreen() {
 		setPay("idle");
 	};
 	return (
-		<div className="screen">
-			<aside className="screen-side"><Logo /><Nav label="Разделы кабинета" items={NAV} current={section} onSelect={setSection} /></aside>
-			<div className="screen-main">
+		<Shell label="Разделы кабинета" items={CLIENT_NAV} start="finances">
 				<h2 className="bq-title">Финансы</h2>
 				<Reveal open={short} gap={16}><Notice tone="attention" title="25 декабря не хватит на продление" action={<Button size="small" onClick={() => setAmount("500")}>Добавить 500 ₽</Button>}>Survival стоит 690 ₽ в месяц, на балансе {rubles(shortBalance)}.</Notice></Reveal>
 				<div className="finances">
@@ -69,7 +63,6 @@ export function FinancesScreen() {
 						</Card>
 					</div>
 				</div>
-			</div>
-		</div>
+		</Shell>
 	);
 }

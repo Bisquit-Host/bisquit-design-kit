@@ -5,7 +5,7 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import type { IconName } from "../../icons";
 import { Icon } from "./basics";
 
@@ -98,34 +98,5 @@ export function Tabs({ label, tabs, value, onChange }: { label: string; tabs: { 
 				<BaseTabs.Indicator className="bq-tabs-highlight" />
 			</BaseTabs.List>
 		</BaseTabs.Root>
-	);
-}
-
-export type NavEntry = { id: string; label: string; icon: IconName; href?: string } | { title: string };
-
-/** Sidebar navigation. The highlight slides to the open page and its icon turns amber. */
-export function Nav({ label, items, current, onSelect }: { label: string; items: NavEntry[]; current: string; onSelect?: (id: string) => void }) {
-	const ref = useRef<HTMLElement>(null);
-	const [box, setBox] = useState<{ y: number; h: number }>();
-	useLayoutEffect(() => {
-		const place = () => {
-			const item = ref.current?.querySelector<HTMLElement>("[aria-current]");
-			setBox(item ? { y: item.offsetTop, h: item.offsetHeight } : undefined);
-		};
-		place();
-		const observer = new ResizeObserver(place);
-		if (ref.current) observer.observe(ref.current);
-		return () => observer.disconnect();
-	}, [current, items]);
-	return (
-		<nav className="bq-nav" aria-label={label} ref={ref}>
-			{box && <span className="bq-nav-highlight" style={{ height: box.h, translate: `0 ${box.y}px` }} />}
-			{items.map((item) => {
-				if ("title" in item) return <span key={item.title} className="bq-nav-title">{item.title}</span>;
-				const shared = { className: "bq-nav-item", "aria-current": item.id === current ? ("page" as const) : undefined };
-				const content = <><Icon name={item.icon} size={19} />{item.label}</>;
-				return item.href ? <a key={item.id} href={item.href} {...shared}>{content}</a> : <button key={item.id} type="button" onClick={() => onSelect?.(item.id)} {...shared}>{content}</button>;
-			})}
-		</nav>
 	);
 }
