@@ -2,6 +2,7 @@ import { Button as Press } from "@base-ui/react/button";
 import { Avatar as Portrait } from "@base-ui/react/avatar";
 import { Separator as Rule } from "@base-ui/react/separator";
 import { useRender } from "@base-ui/react/use-render";
+import { clsx } from "cn";
 import type { ComponentProps } from "react";
 import { Icon, Loader } from "../components/basics.tsx";
 import { classes, section } from "./styles.tsx";
@@ -32,7 +33,7 @@ export function buttonVariants({
   size = "default",
   className,
 }: Appearance = {}) {
-  return classes(
+  return clsx(
     "kit-button focus-visible:ring-action/50 rounded-lg text-[15px] font-semibold focus-visible:ring-[3px] aria-invalid:ring-[3px] [&_svg:not([class*='size-'])]:size-[18px] inline-flex items-center justify-center whitespace-nowrap disabled:pointer-events-none disabled:opacity-60 data-success:opacity-100 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 outline-none group/button select-none",
     buttons[variant],
     sizes[size],
@@ -52,12 +53,12 @@ export function Button({
 }: Omit<Press.Props, "className"> & Appearance & { loading?: boolean; success?: boolean }) {
   return (
     <Press
-      {...props}
-      className={buttonVariants({ variant, size, className })}
+      className={classes(buttonVariants({ variant, size, className }))}
       data-slot="button"
       aria-busy={loading}
       data-success={success || undefined}
       disabled={disabled || loading || success}
+      {...props}
     >
       {loading === undefined && success === undefined ? (
         children
