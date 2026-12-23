@@ -118,7 +118,7 @@
 	--bq-text: #fafafa;
 	--bq-text-secondary: #c2c2c2;
 	--bq-text-muted: #949494;
-	--bq-link: #ffb020;
+	--bq-link: var(--bq-accent);
 	--bq-success: #3ddc84;
 	--bq-progress: #62adff;
 	--bq-attention: #ff8f4a;

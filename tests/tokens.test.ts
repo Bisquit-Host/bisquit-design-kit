@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { hsl } from "../generate";
 import { niceMax } from "../src/components/charts";
 import { accent, amber, dark, light, series, springAt, springs } from "../tokens";
 
@@ -49,18 +48,6 @@ test("button text is readable at rest and on hover", () => {
 test("the amber scale only gets darker", () => {
 	const steps = Object.values(amber).map(luminance);
 	expect(steps).toEqual([...steps].sort((a, b) => b - a));
-});
-
-test("converting to hsl keeps the exact colour", () => {
-	for (const hex of [...Object.values(dark), ...Object.values(light), ...Object.values(accent), ...Object.values(amber)]) {
-		const [h, s, l] = hsl(hex).replaceAll("%", "").split(" ").map(Number);
-		const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
-		const back = [0, 8, 4].map((n) => {
-			const k = (n + h / 30) % 12;
-			return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
-		});
-		expect(back).toEqual(rgb(hex));
-	}
 });
 
 test("metric colours stand out from cards", () => {

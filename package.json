@@ -12,6 +12,7 @@
 		".": { "types": "./dist/src/index.d.ts", "default": "./dist/src/index.js" },
 		"./tokens": { "types": "./dist/tokens.d.ts", "default": "./dist/tokens.js" },
 		"./styles.css": "./dist/styles.css",
+		"./tailwind.css": "./dist/tailwind.css",
 		"./tokens.css": "./dist/tokens.css",
 		"./base.css": "./dist/base.css",
 		"./package.json": "./package.json"

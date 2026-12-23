@@ -21,6 +21,7 @@ bun add @bisquit-host/design-kit
 @layer theme, base, bq, components, utilities;
 @import "tailwindcss";
 @import "@bisquit-host/design-kit/styles.css";
+@import "@bisquit-host/design-kit/tailwind.css";
 ```
 
 Without Tailwind, import `@bisquit-host/design-kit/base.css` before `styles.css`. Dark mode is the class `dark` on `<html>`.
