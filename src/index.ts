@@ -9,3 +9,4 @@ export { type Language, type Messages, messages } from "./components/messages.ts
 export * from "./components/navigation.tsx";
 export * from "./components/provider.tsx";
 export * from "./components/table.tsx";
+export * from "./components/table-state.ts";
