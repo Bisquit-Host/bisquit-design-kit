@@ -1,8 +1,5 @@
+import { Button, Card, type Attachment, ChatLog, Composer, type LogItem, ConfirmDialog, Status, PageHeader } from "../../index";
 import { useEffect, useRef, useState } from "react";
-import { Button, Card } from "../../components/basics";
-import { type Attachment, ChatLog, Composer, type LogItem } from "../../components/chat";
-import { ConfirmDialog, Status } from "../../components/feedback";
-import { PageHeader } from "../../components/navigation";
 import { CLIENT_NAV, Shell } from "../Shell";
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000);

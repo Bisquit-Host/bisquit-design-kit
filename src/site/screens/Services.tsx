@@ -1,10 +1,6 @@
+import { Button, Card, Tabs, Notice, Status, type Tone, useToast, PageHeader, type Column, NameCell, Pagination, Table } from "../../index";
 import { useState } from "react";
-import { Button, Card } from "../../components/basics";
-import { Tabs } from "../../components/controls";
-import { Notice, Status, type Tone, useToast } from "../../components/feedback";
 import { rubles } from "../format";
-import { PageHeader } from "../../components/navigation";
-import { type Column, NameCell, Pagination, Table } from "../../components/table";
 import { CLIENT_NAV, Shell } from "../Shell";
 
 type Service = { id: string; name: string; plan: string; place: string; price: number; days: number; tone: Tone; state: string };
@@ -16,10 +12,10 @@ const SERVICES: Service[] = Array.from({ length: 23 }, (_, i) => {
 });
 const date = (days: number) => new Date(Date.UTC(2026, 11, 23 + days)).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" });
 const COLUMNS: Column<Service>[] = [
-	{ key: "name", label: "Сервер", sort: (row) => row.name, cell: (row) => <NameCell name={row.name} detail={`${row.place}, ${row.plan}`} /> },
-	{ key: "state", label: "Состояние", sort: (row) => row.state, cell: (row) => <Status tone={row.tone}>{row.state}</Status> },
-	{ key: "until", label: "Оплачен до", align: "end", drop: 1, sort: (row) => row.days, cell: (row) => row.days === 0 ? "Сегодня" : date(row.days) },
-	{ key: "price", label: "В месяц", align: "end", drop: 2, sort: (row) => row.price, cell: (row) => rubles(row.price) },
+	{ key: "name", label: "Сервер", sort: (row) => row.name, renderCell: (row) => <NameCell name={row.name} detail={`${row.place}, ${row.plan}`} /> },
+	{ key: "state", label: "Состояние", sort: (row) => row.state, renderCell: (row) => <Status tone={row.tone}>{row.state}</Status> },
+	{ key: "until", label: "Оплачен до", align: "end", drop: 1, sort: (row) => row.days, renderCell: (row) => row.days === 0 ? "Сегодня" : date(row.days) },
+	{ key: "price", label: "В месяц", align: "end", drop: 2, sort: (row) => row.price, renderCell: (row) => rubles(row.price) },
 ];
 const SIZE = 8;
 

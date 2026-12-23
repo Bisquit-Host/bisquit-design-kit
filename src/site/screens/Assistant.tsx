@@ -1,7 +1,5 @@
+import { Button, Card, Icon, Approval, CodeBlock, Composer, Scroller, type Step, Steps, PageHeader } from "../../index";
 import { useEffect, useRef, useState } from "react";
-import { Button, Card, Icon } from "../../components/basics";
-import { Approval, CodeBlock, Composer, Scroller, type Step, Steps } from "../../components/chat";
-import { PageHeader } from "../../components/navigation";
 import { PANEL_NAV, Shell } from "../Shell";
 
 type Turn = { id: number; question: string; steps: Step[]; text: string; writing: boolean; stopped?: boolean; ask?: boolean; answer?: "yes" | "no"; after?: string };

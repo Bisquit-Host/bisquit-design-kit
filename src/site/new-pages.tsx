@@ -1,9 +1,6 @@
+import { Metric, Metrics, Button, Card, Breakdown, Chart, Approval, ChatLog, CodeBlock, Composer, FileChip, Steps, CodeField, DateField, MultiSelect, NumberField, TagsField, TextArea } from "../index";
 import { useState } from "react";
-import { Button, Card } from "../components/basics";
-import { Breakdown, Chart } from "../components/charts";
-import { Approval, ChatLog, CodeBlock, Composer, FileChip, Steps } from "../components/chat";
 import { rubles } from "./format";
-import { CodeField, DateField, MultiSelect, NumberField, TagsField, TextArea } from "../components/forms";
 import { Page, Section } from "./pages";
 import { useUploads } from "./screens/Ticket";
 import { load, moments, percent } from "./screens/Vds";
@@ -42,7 +39,8 @@ export function ChartsPage() {
 	gap.fill(null, 24, 30);
 	return (
 		<Page title="Charts" intro="The numbers above a chart are its readout. Point anywhere and they switch to that moment, so nothing ever covers the line.">
-			<Section title="One value over time" note="Metrics keep their own colors. A gap means there is no data, not zero. Arrow keys work too."><Chart title="Процессор" icon="cpu" labels={labels} axis={axis} format={percent} max={100} limit={{ value: 80, label: "Предупреждение: 80%" }} summaryLabel="сейчас" series={[{ key: "cpu", label: "Процессор", color: "var(--bq-cpu)", values: gap }]} /></Section>
+			<Section title="Metrics"><Card><Metrics><Metric label="Доход" value="15 600 ₽" delta="+4%" note="За месяц"/><Metric label="Серверов" value="328" /></Metrics></Card></Section>
+<Section title="One value over time" note="Metrics keep their own colors. A gap means there is no data, not zero. Arrow keys work too."><Chart title="Процессор" icon="cpu" labels={labels} axis={axis} format={percent} max={100} limit={{ value: 80, label: "Предупреждение: 80%" }} summaryLabel="сейчас" series={[{ key: "cpu", label: "Процессор", color: "var(--bq-cpu)", values: gap }]} /></Section>
 			<Section title="Amounts per month" note="Up to four series in this fixed order, checked for color-blind readers. More than that becomes “Other”. At rest the readout shows the whole year."><Chart title="Доход" kind="bar" labels={MONTHS.map((month) => `${month} 2026`)} axis={MONTHS} format={thousands} summaryLabel="за год" summary={(one) => thousands(one.values.reduce<number>((sum, value) => sum + (value ?? 0), 0))} height={240} series={INCOME.map(([key, label, color, values]) => ({ key, label, color, values: values.map((value) => value * 1000) }))} /></Section>
 			<Section title="Parts of a whole" note="A bar instead of a pie: lengths are easier to compare than angles."><Card><Breakdown label="Расходы" format={rubles} parts={[{ key: "game", label: "Игровые серверы", value: 1720, color: "var(--bq-series-1)" }, { key: "cloud", label: "Облачные серверы", value: 890, color: "var(--bq-series-2)" }, { key: "bot", label: "Боты", value: 210, color: "var(--bq-series-3)" }]} /></Card></Section>
 			<Section title="Rules" note="CPU, RAM and disk never share one chart: blue and violet look alike to some people. A limit is a dashed line with its name and number. Every chart can turn into a table with the button in its corner."><span /></Section>
@@ -57,7 +55,7 @@ export function ChatPage() {
 	return (
 		<Page title="Chat" intro="Support and the assistant share one input and one rhythm. People speak in bubbles; the assistant writes on the page, because its answers are long.">
 			<Section title="People" note="Messages sent within five minutes join into one turn, with one face and one time.">
-				<Card flush className="chat-sample"><ChatLog typing="Дарья" onRetry={() => {}} items={[{ id: "a", from: "Дарья", role: "Поддержка", at: at(9), text: "Проверила ноду, там был сбой сети." }, { id: "b", from: "Дарья", role: "Поддержка", at: at(8), text: "Сейчас всё должно работать." }, { id: "c", from: "Вы", mine: true, at: at(3), text: "Да, запустился!" }, { id: "d", from: "Вы", mine: true, at: at(2), text: "Спасибо", state: "failed" }]} /></Card>
+				<Card flush className="chat-sample"><ChatLog typing="Дарья" onRetry={() => {}} items={[{ id: "a", from: "Дарья", role: "Поддержка", at: at(9), actions:[{label:"Скопировать",onSelect:()=>navigator.clipboard.writeText("Проверила ноду, там был сбой сети.")}], text: "Проверила ноду, там был сбой сети." }, { id: "b", from: "Дарья", role: "Поддержка", at: at(8), text: "Сейчас всё должно работать." }, { id: "c", from: "Вы", mine: true, at: at(3), text: "Да, запустился!" }, { id: "d", from: "Вы", mine: true, at: at(2), text: "Спасибо", state: "failed" }]} /></Card>
 			</Section>
 			<Section title="Input" note="Enter sends, Shift Enter adds a line. Drop or paste files straight into it."><Composer placeholder="Напишите сообщение" onSend={uploads.clear} files={uploads.files} onAddFiles={uploads.add} onRemoveFile={uploads.remove} /><div className="demo"><FileChip file={{ id: "1", name: "latest.log", size: "88 КБ" }} /><FileChip file={{ id: "2", name: "world-backup.tar.gz", size: "1,2 ГБ", progress: 46 }} /></div></Section>
 			<Section title="Assistant" note="Work folds into one line. Before changing anything it asks, and the answer stays in the conversation.">

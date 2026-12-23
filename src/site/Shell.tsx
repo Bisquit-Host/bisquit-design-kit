@@ -1,6 +1,5 @@
+import { Avatar, Button, Logo, AccountButton, Drawer, Nav, type NavEntry, Sidebar } from "../index";
 import { type ReactNode, useState } from "react";
-import { Avatar, Button, Logo } from "../components/basics";
-import { AccountButton, Drawer, Nav, type NavEntry, Sidebar } from "../components/navigation";
 
 /** A product page: sidebar on wide screens, a drawer with the same menu on phones. */
 export function Shell({ label, items, start, children }: { label: string; items: NavEntry[]; start: string; children: ReactNode }) {

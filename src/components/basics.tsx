@@ -1,6 +1,15 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { type ComponentProps, type ComponentType, type CSSProperties, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+	type ComponentProps,
+	type ComponentType,
+	type CSSProperties,
+	type ReactElement,
+	type ReactNode,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { iconPaths } from "../../generated/icons.ts";
 import type { IconName } from "../../icons.ts";
 import { useKit } from "./provider.tsx";
@@ -10,9 +19,21 @@ export type IconLike = IconName | ComponentType<{ className?: string; style?: CS
 export function Icon({ name, size }: { name: IconLike; size?: number }) {
 	if (typeof name !== "string") {
 		const Custom = name;
-		return <span className="bq-icon-slot" aria-hidden="true"><Custom className="bq-icon" style={size ? { width: size, height: size } : undefined} /></span>;
+		return (
+			<span className="bq-icon-slot" aria-hidden="true">
+				<Custom className="bq-icon" style={size ? { width: size, height: size } : undefined} />
+			</span>
+		);
 	}
-	return <svg className="bq-icon" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined} dangerouslySetInnerHTML={{ __html: iconPaths[name] }} />;
+	return (
+		<svg
+			className="bq-icon"
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			style={size ? { width: size, height: size } : undefined}
+			dangerouslySetInnerHTML={{ __html: iconPaths[name] }}
+		/>
+	);
 }
 
 export function Loader({ className = "" }: { className?: string }) {
@@ -24,40 +45,101 @@ export function Loader({ className = "" }: { className?: string }) {
 	);
 }
 
-type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> & {
+export type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className" | "render" | "nativeButton"> & {
+	className?: string;
+	href?: string;
+	external?: boolean;
 	/** One "main" per screen or card. */
 	variant?: "main" | "neutral" | "quiet" | "danger";
-	size?: "small" | "medium" | "large";
+	size?: "compact" | "small" | "medium" | "large";
 	icon?: IconLike;
 	/** Stretch to the container. */
 	block?: boolean;
 	state?: "idle" | "busy" | "done";
 };
 
-export function Button({ variant = "neutral", size = "medium", icon, block, state = "idle", children, onClick, ...props }: ButtonProps) {
+export function Button({
+	variant = "neutral",
+	size = "medium",
+	icon,
+	block,
+	state = "idle",
+	children,
+	onClick,
+	href,
+	external,
+	className = "",
+	disabled,
+	...props
+}: ButtonProps) {
+	const { Link } = useKit();
+	const blocked = disabled || state !== "idle";
 	const hidden = (when: boolean) => ({ "data-hidden": when ? "" : undefined, "aria-hidden": when || undefined });
 	return (
-		<BaseButton className="bq-button" data-variant={variant} data-size={size} data-block={block ? "" : undefined} data-square={children ? undefined : ""} aria-busy={state === "busy"} aria-disabled={state !== "idle" || undefined} {...props} onClick={state === "idle" ? onClick : (event) => event.preventDefault()}>
+		<BaseButton
+			{...props}
+			className={`bq-button ${className}`}
+			data-variant={variant}
+			data-size={size}
+			data-block={block ? "" : undefined}
+			data-square={children ? undefined : ""}
+			aria-busy={state === "busy"}
+			disabled={blocked}
+			nativeButton={href === undefined}
+			render={
+				href === undefined ? undefined : (
+					<Link
+						href={blocked ? undefined : href}
+						target={external ? "_blank" : undefined}
+						rel={external ? "noopener noreferrer" : undefined}
+					/>
+				)
+			}
+			onClick={blocked ? (event) => event.preventDefault() : onClick}
+		>
 			<span className="bq-button-face">
-				<span {...hidden(state !== "idle")}>{icon && <Icon name={icon} />}{children}</span>
+				<span {...hidden(state !== "idle")}>
+					{icon && <Icon name={icon} />}
+					{children}
+				</span>
 				<span {...hidden(state !== "busy")}>{state === "busy" && <Loader />}</span>
-				<span className="bq-button-done" {...hidden(state !== "done")}><Icon name="check" size={20} /></span>
+				<span className="bq-button-done" {...hidden(state !== "done")}>
+					<Icon name="check" size={20} />
+				</span>
 			</span>
 		</BaseButton>
 	);
 }
 
 /** A button with only an icon always explains itself on hover and to screen readers. */
-export function IconButton({ label, side, ...props }: Omit<ButtonProps, "children"> & { icon: IconLike; label: string; side?: "top" | "right" }) {
-	return <Tip label={label} side={side}><Button aria-label={label} variant="quiet" {...props} /></Tip>;
+export function IconButton({
+	label,
+	side,
+	...props
+}: Omit<ButtonProps, "children"> & { icon: IconLike; label: string; side?: "top" | "right" }) {
+	return (
+		<Tip label={label} side={side}>
+			<Button aria-label={label} variant="quiet" {...props} />
+		</Tip>
+	);
 }
 
-export function Tip({ label, side = "top", children }: { label: string; side?: "top" | "right"; children: ReactElement }) {
+export function Tip({
+	label,
+	side = "top",
+	children,
+}: {
+	label: ReactNode;
+	side?: "top" | "right" | "left" | "bottom";
+	children: ReactElement;
+}) {
 	return (
 		<Tooltip.Root>
 			<Tooltip.Trigger render={children} />
 			<Tooltip.Portal>
-				<Tooltip.Positioner className="bq-positioner" side={side} sideOffset={8}><Tooltip.Popup className="bq-tip">{label}</Tooltip.Popup></Tooltip.Positioner>
+				<Tooltip.Positioner className="bq-positioner" side={side} sideOffset={8}>
+					<Tooltip.Popup className="bq-tip">{label}</Tooltip.Popup>
+				</Tooltip.Positioner>
 			</Tooltip.Portal>
 		</Tooltip.Root>
 	);
@@ -65,11 +147,47 @@ export function Tip({ label, side = "top", children }: { label: string; side?: "
 
 export function Logo({ className }: { className?: string }) {
 	const { brand } = useKit();
-	return <div className={className ?? "bq-logo"}><img width={32} height={32} src={brand.logo} alt="" /><span>{brand.name}</span></div>;
+	return (
+		<div className={`bq-logo ${className ?? ""}`}>
+			<img width={32} height={32} src={brand.logo} alt="" />
+			<span>{brand.name}</span>
+		</div>
+	);
 }
 
-export function Avatar({ name }: { name: string }) {
-	return <span className="bq-avatar" aria-hidden="true">{name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase()}</span>;
+export function Avatar({ name, src, className = "" }: { name: string; src?: string | null; className?: string }) {
+	const [failed, setFailed] = useState<string>();
+	const initials = name
+		.trim()
+		.split(/\s+/)
+		.slice(0, 2)
+		.map((word) => word[0])
+		.join("")
+		.toUpperCase();
+	return (
+		<span className={`bq-avatar ${className}`} aria-hidden="true">
+			{src && src !== failed ? <img alt="" src={src} onError={() => setFailed(src)} /> : initials}
+		</span>
+	);
+}
+
+export function Skeleton({ className = "", ...props }: ComponentProps<"span">) {
+	return <span aria-hidden="true" className={`bq-skeleton ${className}`} {...props} />;
+}
+export function Badge({
+	tone = "neutral",
+	children,
+	className = "",
+}: {
+	tone?: import("./feedback.tsx").Tone;
+	children: ReactNode;
+	className?: string;
+}) {
+	return (
+		<span className={`bq-badge ${className}`} data-tone={tone}>
+			{children}
+		</span>
+	);
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
@@ -77,19 +195,71 @@ export function Kbd({ children }: { children: ReactNode }) {
 }
 
 /** Says why it's empty and what to do about it. */
-export function Empty({ icon, title, children, action }: { icon: IconLike; title: string; children?: ReactNode; action?: ReactNode }) {
-	return <div className="bq-empty"><Icon name={icon} size={28} /><b>{title}</b>{children && <p>{children}</p>}{action}</div>;
+export function Empty({
+	icon,
+	title,
+	children,
+	action,
+}: {
+	icon: IconLike;
+	title: string;
+	children?: ReactNode;
+	action?: ReactNode;
+}) {
+	return (
+		<div className="bq-empty">
+			<Icon name={icon} size={28} />
+			<b>{title}</b>
+			{children && <p>{children}</p>}
+			{action}
+		</div>
+	);
 }
 
-export function Card({ flush, children, ...props }: ComponentProps<"div"> & { flush?: boolean }) {
-	return <div {...props} className={`bq-card ${props.className ?? ""}`} data-flush={flush ? "" : undefined}>{children}</div>;
+export function Card({
+	flush,
+	children,
+	title,
+	detail,
+	actions,
+	...props
+}: Omit<ComponentProps<"div">, "title"> & { flush?: boolean; title?: ReactNode; detail?: ReactNode; actions?: ReactNode }) {
+	return (
+		<div {...props} className={`bq-card ${props.className ?? ""}`} data-flush={flush ? "" : undefined}>
+			{(title || detail || actions) && (
+				<div className="bq-card-heading">
+					<div>
+						{title && <h3 className="bq-heading">{title}</h3>}
+						{detail && <div className="bq-caption">{detail}</div>}
+					</div>
+					{actions}
+				</div>
+			)}
+			{children}
+		</div>
+	);
 }
 
-export function Row({ icon, title, detail, children, isNew }: { icon?: ReactNode; title: ReactNode; detail?: ReactNode; children?: ReactNode; isNew?: boolean }) {
+export function Row({
+	icon,
+	title,
+	detail,
+	children,
+	isNew,
+}: {
+	icon?: ReactNode;
+	title: ReactNode;
+	detail?: ReactNode;
+	children?: ReactNode;
+	isNew?: boolean;
+}) {
 	return (
 		<div className="bq-row" data-new={isNew ? "" : undefined}>
 			{icon}
-			<div className="bq-row-body"><b>{title}</b>{detail && <small>{detail}</small>}</div>
+			<div className="bq-row-body">
+				<b>{title}</b>
+				{detail && <small>{detail}</small>}
+			</div>
 			{children}
 		</div>
 	);
@@ -109,7 +279,14 @@ export function CopyText({ text }: { text: string }) {
 	return (
 		<button type="button" className="bq-copy bq-mono" onClick={copy} aria-label={t.copyText(text)}>
 			{text}
-			<span className="bq-copy-icons"><span data-hidden={copied ? "" : undefined}><Icon name="copy" /></span><span data-hidden={copied ? undefined : ""}><Icon name="check" /></span></span>
+			<span className="bq-copy-icons">
+				<span data-hidden={copied ? "" : undefined}>
+					<Icon name="copy" />
+				</span>
+				<span data-hidden={copied ? undefined : ""}>
+					<Icon name="check" />
+				</span>
+			</span>
 		</button>
 	);
 }

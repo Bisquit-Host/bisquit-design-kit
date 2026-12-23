@@ -1,9 +1,7 @@
+import { Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../index";
 import { type ReactNode, useState } from "react";
 import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
-import { Button, Card, CopyText, Icon, IconButton, Loader, Row } from "../components/basics";
-import { Checkbox, Choices, Select, Slider, Switch, Tabs, TextField } from "../components/controls";
-import { Dialog, DialogClose, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../components/feedback";
 
 export function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
 	return <><header className="page-head"><h1 className="bq-display">{title}</h1><p>{intro}</p></header>{children}</>;
@@ -37,7 +35,7 @@ export function Controls() {
 			<Section title="Choosing" note="Up to four options worth comparing are cards. Longer lists are a select.">
 				<Card className="stack">
 					<Choices label="Ядро" value={core} onChange={setCore} min={180} options={[{ value: "paper", label: "Paper", detail: "Плагины" }, { value: "fabric", label: "Fabric", detail: "Моды" }, { value: "vanilla", label: "Vanilla", detail: "Без изменений" }]} />
-					<div className="two"><Select label="Локация" value={place} onChange={setPlace} options={[{ value: "de", label: "Германия" }, { value: "nl", label: "Нидерланды" }, { value: "ru", label: "Россия" }]} /><div className="bq-field"><span className="bq-field-label">Память, <b className="bq-num">{ram} ГБ</b></span><Slider label="Память" min={2} max={32} step={2} value={ram} onValueChange={setRam} /></div></div>
+					<div className="two"><Select label="Локация" value={place} onChange={setPlace} options={[{label:"Европа", options:[{ value: "de", label: "Германия",detail:"18 мс" }, { value: "nl", label: "Нидерланды", disabled:true }]}, { value: "ru", label: "Россия" }]} /><div className="bq-field"><span className="bq-field-label">Память, <b className="bq-num">{ram} ГБ</b></span><Slider label="Память" min={2} max={32} step={2} value={ram} onValueChange={setRam} /></div></div>
 				</Card>
 			</Section>
 			<Section title="Filling in" note="Errors appear under the field and say how to fix it.">
@@ -95,15 +93,14 @@ export function Overlays() {
 			<Section title="Edit a server">
 				<Card className="demo">
 					<Dialog open={editing} onOpenChange={setEditing} title={name} trigger={<Button data-example="edit" icon="edit">Изменить</Button>}
-						footer={<><DialogClose render={<Button variant="quiet">Отмена</Button>} /><Button variant="main" form="server-settings" type="submit">Сохранить</Button></>}>
-						<form id="server-settings" className="stack" onSubmit={(event) => {
+						footer={<><Button variant="quiet" onClick={()=>setEditing(false)}>Отмена</Button><Button variant="main" type="submit">Сохранить</Button></>} onSubmit={(event) => {
 							event.preventDefault();
 							setName(String(new FormData(event.currentTarget).get("server")));
 							setEditing(false);
 						}}>
 							<TextField name="server" label="Имя сервера" defaultValue={name} required />
 							<TextField type="password" autoComplete="new-password" label="Пароль" hint="Оставьте пустым, чтобы сохранить прежний" />
-						</form>
+
 					</Dialog>
 					<Popover trigger={<Button icon="info">Адрес</Button>} title={name}><CopyText text="203.0.113.10:25565" /></Popover>
 					<Menu trigger={<Button icon="more">Параметры</Button>} items={[

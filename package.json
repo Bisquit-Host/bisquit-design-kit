@@ -19,12 +19,8 @@
 			"default": "./dist/src/index.js"
 		},
 		"./form": {
-			"types": "./dist/src/parts/form.d.ts",
-			"default": "./dist/src/parts/form.js"
-		},
-		"./parts": {
-			"types": "./dist/src/parts/index.d.ts",
-			"default": "./dist/src/parts/index.js"
+			"types": "./dist/src/form.d.ts",
+			"default": "./dist/src/form.js"
 		},
 		"./tokens": {
 			"types": "./dist/tokens.d.ts",
@@ -58,9 +54,7 @@
 		"react-dom": "^19.0.0"
 	},
 	"dependencies": {
-		"@base-ui/react": "^1.10.0",
-		"@tanstack/react-virtual": "^3.14.34",
-		"cn": "^0.5.2"
+		"@base-ui/react": "^1.10.0"
 	},
 	"devDependencies": {
 		"@iconify-json/lucide": "^1.2.169",

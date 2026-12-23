@@ -1,9 +1,5 @@
+import { Button, Select, Switch, TextField, ConfirmDialog, Reveal, useToast, MultiSelect, NumberField, type Pair, PairsField, SaveBar, Setting, Settings, TagsField, TextArea, PageHeader } from "../../index";
 import { useState } from "react";
-import { Button } from "../../components/basics";
-import { Select, Switch, TextField } from "../../components/controls";
-import { ConfirmDialog, Reveal, useToast } from "../../components/feedback";
-import { MultiSelect, NumberField, type Pair, PairsField, SaveBar, Setting, Settings, TagsField, TextArea } from "../../components/forms";
-import { PageHeader } from "../../components/navigation";
 import { PANEL_NAV, Shell } from "../Shell";
 
 const START = {

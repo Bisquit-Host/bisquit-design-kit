@@ -1,8 +1,6 @@
+import { IconButton, Nav, type NavEntry, KitProvider } from "../index";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { IconButton } from "../components/basics";
-import { Nav, type NavEntry } from "../components/navigation";
-import { KitProvider } from "../components/provider";
 import { Color, Controls, Icons, Motion, Overlays, Products, Shape, StatusPage, Type } from "./pages";
 import { NavigationPage, TablesPage } from "./more-pages";
 import { FinancesScreen } from "./screens/Finances";

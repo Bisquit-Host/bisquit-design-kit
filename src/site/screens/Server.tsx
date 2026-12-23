@@ -1,8 +1,6 @@
+import { Button, Card, CopyText, Icon, IconButton, Breadcrumbs, ConfirmDialog, Menu, type ResourceMetric, Spark, Status, type Tone, useToast } from "../../index";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Button, Card, CopyText, Icon, IconButton } from "../../components/basics";
-import { Breadcrumbs } from "../../components/navigation";
 import { PANEL_NAV, Shell } from "../Shell";
-import { ConfirmDialog, Menu, type Metric, Spark, Status, type Tone, useToast } from "../../components/feedback";
 
 const decimal = (v: number) => v.toFixed(1).replace(".", ",");
 type Power = "offline" | "starting" | "running" | "stopping" | "restarting";
@@ -10,7 +8,7 @@ const POWER: Record<Power, [Tone, string]> = { offline: ["neutral", "Выклю�
 const BOOT = ["Starting minecraft server version 1.21.4", "Loading properties", "Preparing level \"world\"", "Preparing spawn area: 47%", "Preparing spawn area: 98%", "Done (3.412s)! For help, type \"help\""];
 const HALT = ["Stopping the server", "Saving worlds", "Server closed"];
 const CHAT = ["turbo joined the game", "[LuckPerms] Synced 12 users", "Saved the game", "<turbo> всем привет", "[EssentialsX] Kit starter given to turbo", "yolki joined the game"];
-const LIMITS: Record<Metric, [string, (v: number) => string, string]> = {
+const LIMITS: Record<ResourceMetric, [string, (v: number) => string, string]> = {
 	cpu: ["CPU", (v) => `${Math.round(v * 3)}%`, "из 300%"],
 	ram: ["RAM", (v) => `${decimal((v / 100) * 8)} ГБ`, "из 8 ГБ"],
 	disk: ["Диск", (v) => `${decimal((v / 100) * 40)} ГБ`, "из 40 ГБ"],
@@ -51,7 +49,7 @@ export function ServerScreen() {
 		const timer = setInterval(() => {
 			const power = powerNow.current;
 			setHistory((old) => {
-				const next = (metric: Metric) => {
+				const next = (metric: ResourceMetric) => {
 					const last = old[metric].at(-1) ?? 0;
 					const goal = metric === "disk" ? TARGET.disk : power === "offline" ? 0 : power === "starting" || power === "restarting" ? (metric === "cpu" ? 88 : 45) : TARGET[metric];
 					const noise = power === "offline" || metric === "disk" ? 0 : (Math.random() - 0.5) * (metric === "cpu" ? 16 : 2);
@@ -94,7 +92,7 @@ export function ServerScreen() {
 					</div>
 				</header>
 				<div className="metrics">
-					{(Object.keys(LIMITS) as Metric[]).map((metric) => {
+					{(Object.keys(LIMITS) as ResourceMetric[]).map((metric) => {
 						const [name, format, limit] = LIMITS[metric];
 						return (
 							<Card key={metric} className="metric" data-metric={metric}>

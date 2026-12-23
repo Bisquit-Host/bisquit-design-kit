@@ -1,7 +1,6 @@
 @layer bq-base, bq;
 @layer bq, components, utilities;
 /* Tailwind v4. Keep references live for theme and brand changes. */
-@source "./src/parts";
 @theme inline {
 	--font-sans: var(--bq-font);
 	--font-mono: var(--bq-font-mono);

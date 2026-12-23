@@ -1,9 +1,5 @@
+import { Button, Card, CopyText, Breakdown, Chart, ChartGroup, type Series, Tabs, Menu, Status, PageHeader } from "../../index";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Card, CopyText } from "../../components/basics";
-import { Breakdown, Chart, ChartGroup, type Series } from "../../components/charts";
-import { Tabs } from "../../components/controls";
-import { Menu, Status } from "../../components/feedback";
-import { PageHeader } from "../../components/navigation";
 import { CLIENT_NAV, Shell } from "../Shell";
 
 const RANGES = { hour: ["Час", 60], day: ["Сутки", 1440], week: ["Неделя", 10_080], month: ["Месяц", 43_200] } as const;

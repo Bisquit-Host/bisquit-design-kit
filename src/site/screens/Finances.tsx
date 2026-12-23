@@ -1,8 +1,6 @@
+import { Button, Card, Icon, Row, Choices, Switch, TextField, Money, Notice, Reveal, Status, useToast } from "../../index";
 import { useState } from "react";
-import { Button, Card, Icon, Row } from "../../components/basics";
-import { Choices, Switch, TextField } from "../../components/controls";
 import { CLIENT_NAV, Shell } from "../Shell";
-import { Money, Notice, Reveal, Status, useToast } from "../../components/feedback";
 import { rubles } from "../format";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

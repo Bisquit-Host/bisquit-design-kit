@@ -1,10 +1,6 @@
+import { Button, Card, Empty, Icon, IconButton, TextField, ConfirmDialog, useToast, Breadcrumbs, PageHeader, type Column, NameCell, Table } from "../../index";
 import { useEffect, useMemo, useState } from "react";
 import type { IconName } from "../../../icons";
-import { Button, Card, Empty, Icon, IconButton } from "../../components/basics";
-import { TextField } from "../../components/controls";
-import { ConfirmDialog, useToast } from "../../components/feedback";
-import { Breadcrumbs, PageHeader } from "../../components/navigation";
-import { type Column, NameCell, Table } from "../../components/table";
 import { PANEL_NAV, Shell } from "../Shell";
 
 type Entry = { name: string; icon: IconName; bytes?: number; hours: number };
@@ -32,9 +28,9 @@ const ago = (hours: number) => {
 	return hours < 24 ? format.format(-Math.round(hours), "hour") : format.format(-Math.round(hours / 24), "day");
 };
 const COLUMNS: Column<Entry>[] = [
-	{ key: "name", label: "Имя", sort: (row) => `${row.bytes === undefined ? 0 : 1}${row.name}`, cell: (row) => <NameCell icon={<Icon name={row.icon} size={19} />} name={row.name} /> },
-	{ key: "size", label: "Размер", align: "end", drop: 2, sort: (row) => row.bytes ?? -1, cell: (row) => size(row.bytes) },
-	{ key: "changed", label: "Изменён", align: "end", drop: 1, sort: (row) => row.hours, cell: (row) => ago(row.hours) },
+	{ key: "name", label: "Имя", sort: (row) => `${row.bytes === undefined ? 0 : 1}${row.name}`, renderCell: (row) => <NameCell icon={<Icon name={row.icon} size={19} />} name={row.name} /> },
+	{ key: "size", label: "Размер", align: "end", drop: 2, sort: (row) => row.bytes ?? -1, renderCell: (row) => size(row.bytes) },
+	{ key: "changed", label: "Изменён", align: "end", drop: 1, sort: (row) => row.hours, renderCell: (row) => ago(row.hours) },
 ];
 
 export function FilesScreen() {

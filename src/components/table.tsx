@@ -1,14 +1,18 @@
-import { Checkbox } from "@base-ui/react/checkbox";
+import { Checkbox } from "./controls.tsx";
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { springCss, springs } from "../../tokens.ts";
-import { Button, Icon, IconButton } from "./basics.tsx";
+import { Button, Icon, IconButton, Skeleton } from "./basics.tsx";
 import { Menu, type MenuEntry } from "./feedback.tsx";
 import { selectRange, sortRows, type Sort } from "./table-state.ts";
 import { useKit } from "./provider.tsx";
 
 export type Column<T> = {
 	key: string;
-	label: string;
+	label: ReactNode;
+	hidden?: boolean;
+	fold?: "early" | "middle" | "late";
+	/** A plain-text name in narrow rows when the heading is rich. */
+	name?: string;
 	/** Makes the column sortable. */
 	sort?: (row: T) => string | number;
 	/** Sort this column remotely without a local comparator. */
@@ -17,14 +21,25 @@ export type Column<T> = {
 	align?: "end";
 	/** Leaves first (1) or second (2) when the table gets narrow. The first column never leaves. */
 	drop?: 1 | 2;
-} & ({ cell: (row: T) => ReactNode; renderCell?: never } | { renderCell: (row: T) => ReactNode; cell?: never });
+	renderCell: (row: T) => ReactNode;
+};
 
-
-function Check({ label, state, onToggle }: { label: string; state: "on" | "off" | "some"; onToggle: (shift: boolean) => void }) {
+function Check({
+	label,
+	state,
+	onToggle,
+}: {
+	label: string;
+	state: "on" | "off" | "some";
+	onToggle: (shift: boolean) => void;
+}) {
 	return (
-		<Checkbox.Root className="bq-check" aria-label={label} checked={state === "on"} indeterminate={state === "some"} onCheckedChange={(_, details) => onToggle("shiftKey" in details.event && !!details.event.shiftKey)}>
-			<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d={state === "some" ? "M3 7h8" : "M2.5 7.5l3 3 6-6.5"} /></svg>
-		</Checkbox.Root>
+		<Checkbox
+			aria-label={label}
+			checked={state === "on"}
+			indeterminate={state === "some"}
+			onCheckedChange={(_, details) => onToggle("shiftKey" in details.event && !!details.event.shiftKey)}
+		/>
 	);
 }
 
@@ -32,19 +47,57 @@ function Check({ label, state, onToggle }: { label: string; state: "on" | "off" 
  * Rows of things you can open, sort and act on.
  * The first column carries the name, with what used to be extra columns underneath it.
  */
-export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, actions, selected, onSelect, bulk, loading, empty, dense, defaultSort, serverSort, renderActions, list, pagination }: {
-	label: string; rows: T[]; columns: Column<T>[]; rowKey: (row: T) => string; rowName?: (row: T) => string;
+export function Table<T>({
+	className = "",
+	label,
+	rows,
+	columns: definitions,
+	rowKey,
+	rowName,
+	href,
+	onOpen,
+	actions,
+	selected,
+	onSelect,
+	onSelectAll,
+	bulk,
+	loading,
+	empty,
+	dense,
+	defaultSort,
+	serverSort,
+	renderActions,
+	list,
+	pagination,
+	ruled,
+}: {
+	label?: string;
+	className?: string;
+	ruled?: boolean;
+	rows: T[];
+	columns: Column<T>[];
+	rowKey: (row: T) => string;
+	rowName?: (row: T) => string;
 	/** In server mode rows already represent the requested page in its current order. */
 	serverSort?: { value?: Sort; onChange: (sort: Sort) => void };
 	pagination?: React.ComponentProps<typeof Pagination>;
 	renderActions?: (row: T) => ReactNode;
 	list?: boolean;
 	/** Where a row leads. A real link, so it opens in a new tab too. */
-	href?: (row: T) => string; onOpen?: (row: T) => void; actions?: (row: T) => MenuEntry[];
-	selected?: ReadonlySet<string>; onSelect?: (keys: Set<string>) => void; bulk?: ReactNode;
-	loading?: boolean; empty?: ReactNode; dense?: boolean; defaultSort?: Sort;
+	href?: (row: T) => string;
+	onOpen?: (row: T) => void;
+	actions?: (row: T) => MenuEntry[];
+	selected?: ReadonlySet<string>;
+	onSelectAll?: () => void;
+	onSelect?: (keys: Set<string>) => void;
+	bulk?: ReactNode;
+	loading?: boolean;
+	empty?: ReactNode;
+	dense?: boolean;
+	defaultSort?: Sort;
 }) {
-	const { t, locale, Link } = useKit();
+	const columns = useMemo(() => definitions.filter((column) => !column.hidden), [definitions]);
+	const { t, locale } = useKit();
 	const [localSort, changeSort] = useState(defaultSort);
 	const sort = serverSort ? serverSort.value : localSort;
 	const setSort = serverSort?.onChange ?? changeSort;
@@ -66,7 +119,11 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 			const key = row.dataset.key ?? "";
 			next.set(key, row.offsetTop);
 			const from = tops.current.get(key);
-			if (!still && from !== undefined && from !== row.offsetTop) row.animate([{ transform: `translateY(${from - row.offsetTop}px)` }, { transform: "none" }], { duration: ms, easing: ease });
+			if (!still && from !== undefined && from !== row.offsetTop)
+				row.animate([{ transform: `translateY(${from - row.offsetTop}px)` }, { transform: "none" }], {
+					duration: ms,
+					easing: ease,
+				});
 		}
 		tops.current = next;
 	}, [order]);
@@ -83,8 +140,13 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 	if (count > 0 && count !== shownCount) setShownCount(count);
 	const picks = !!selected;
 	const visible = rows.map(rowKey);
-	const picked = visible.filter(key => selected?.has(key)).length;
+	const picked = visible.filter((key) => selected?.has(key)).length;
 	const toggleVisible = () => {
+		lastPicked.current = undefined;
+		if (onSelectAll) {
+			onSelectAll();
+			return;
+		}
 		const next = new Set(selected);
 		for (const key of visible) picked === rows.length ? next.delete(key) : next.add(key);
 		onSelect?.(next);
@@ -93,64 +155,296 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 
 	// Shift extends the choice of rows, so it must not select the page text as well.
 	return (
-		<div data-list={list ? "" : undefined} className="bq-table-box" onMouseDown={(event) => event.shiftKey && event.preventDefault()}>
-			<table data-list={list ? "" : undefined} className="bq-table" data-dense={dense ? "" : undefined} aria-label={label} aria-busy={loading}>
-				<thead>
-					<tr>
-						{picks && <th className="bq-cell-check"><Check label={t.selectAll} state={picked === 0 ? "off" : picked === rows.length ? "on" : "some"} onToggle={toggleVisible} /></th>}
-						{columns.map((column) => {
-							const active = sort?.key === column.key;
-							return (
-								<th key={column.key} scope="col" data-align={column.align} data-drop={column.drop} aria-sort={active ? (sort.down ? "descending" : "ascending") : undefined}>
-									{column.sort || (serverSort && column.sortable) ? <button type="button" className="bq-sort" data-active={active ? "" : undefined} data-down={active && sort.down ? "" : undefined} onClick={() => setSort({ key: column.key, down: active ? !sort.down : false })}>{column.label}<Icon name="sortUp" size={14} /></button> : column.label}
+		<div
+			data-list={list ? "" : undefined}
+			className={`bq-table-box ${className}`}
+			onMouseDown={(event) => picks && event.shiftKey && event.preventDefault()}
+		>
+			<div className="bq-table-scroll">
+				<TableGrid
+					dense={dense}
+					ruled={ruled ?? rows.length > 8}
+					data-stack={!list && columns.length > 2 ? "" : undefined}
+					aria-label={label}
+					aria-busy={loading}
+				>
+					<thead>
+						<tr>
+							{picks && (
+								<th className="bq-cell-check">
+									<Check
+										label={t.selectAll}
+										state={picked === 0 ? "off" : picked === rows.length ? "on" : "some"}
+										onToggle={toggleVisible}
+									/>
 								</th>
-							);
-						})}
-						{(actions || renderActions) && <th className="bq-cell-menu"><span className="bq-hidden">{t.actions}</span></th>}
-					</tr>
-				</thead>
-				<tbody ref={body}>
-					{loading ? Array.from({ length: 5 }, (_, i) => <tr key={i}>{Array.from({ length: width }, (_, j) => <td key={j}><span className="bq-skeleton" style={{ width: `${j === 0 && !picks ? 60 : 30 + ((i * 7 + j * 13) % 35)}%` }} /></td>)}</tr>) : sorted.map((row, index) => {
-						const key = rowKey(row);
-						const on = !!selected?.has(key);
-						return (
-							<tr key={key} data-key={key} data-selected={on ? "" : undefined} data-opens={href || onOpen ? "" : undefined}>
-								{picks && <td className="bq-cell-check"><Check label={t.select(rowName?.(row) ?? key)} state={on ? "on" : "off"} onToggle={(shift) => toggleRow(index, shift)} /></td>}
-								{columns.map((column, i) => {
-									const cell = (column.renderCell ?? column.cell)(row);
-									return <td key={column.key} data-align={column.align} data-drop={column.drop}>
-										{i === 0 && href ? <Link className="bq-table-open" href={href(row)}>{cell}</Link> : i === 0 && onOpen ? <button type="button" className="bq-table-open" onClick={() => onOpen(row)}>{cell}</button> : cell}
-									</td>;
+							)}
+							{columns.map((column) => {
+								const active = sort?.key === column.key;
+								return (
+									<th
+										data-fold={column.fold}
+										key={column.key}
+										scope="col"
+										data-align={column.align}
+										data-drop={column.drop}
+										aria-sort={active ? (sort.down ? "descending" : "ascending") : undefined}
+									>
+										{column.sort || (serverSort && column.sortable) ? (
+											<button
+												type="button"
+												className="bq-sort"
+												data-active={active ? "" : undefined}
+												data-down={active && sort.down ? "" : undefined}
+												onClick={() => setSort({ key: column.key, down: active ? !sort.down : false })}
+											>
+												{column.label}
+												<Icon name="sortUp" size={14} />
+											</button>
+										) : (
+											column.label
+										)}
+									</th>
+								);
+							})}
+							{(actions || renderActions) && (
+								<th className="bq-cell-menu">
+									<span className="bq-hidden">{t.actions}</span>
+								</th>
+							)}
+						</tr>
+					</thead>
+					<tbody ref={body}>
+						{loading
+							? Array.from({ length: 5 }, (_, i) => (
+									<tr key={i}>
+										{Array.from({ length: width }, (_, j) => (
+											<td key={j}>
+												<span
+													className="bq-skeleton"
+													style={{ width: `${j === 0 && !picks ? 60 : 30 + ((i * 7 + j * 13) % 35)}%` }}
+												/>
+											</td>
+										))}
+									</tr>
+								))
+							: sorted.map((row, index) => {
+									const key = rowKey(row);
+									const on = !!selected?.has(key);
+									const entries = actions?.(row);
+									return (
+										<tr
+											key={key}
+											data-key={key}
+											data-selected={on ? "" : undefined}
+											data-opens={href || onOpen ? "" : undefined}
+										>
+											{picks && (
+												<td className="bq-cell-check">
+													<Check
+														label={t.select(rowName?.(row) ?? key)}
+														state={on ? "on" : "off"}
+														onToggle={(shift) => toggleRow(index, shift)}
+													/>
+												</td>
+											)}
+											{columns.map((column, i) => {
+												const cell = column.renderCell(row);
+												return (
+													<td
+														key={column.key}
+														data-label={column.name ?? (typeof column.label === "string" ? column.label : undefined)}
+														data-fold={column.fold}
+														data-primary={i === 0 ? "" : undefined}
+														data-align={column.align}
+														data-drop={column.drop}
+													>
+														{i === 0 && href ? (
+															<TableLink href={href(row)}>{cell}</TableLink>
+														) : i === 0 && onOpen ? (
+															<button type="button" className="bq-table-open" onClick={() => onOpen(row)}>
+																{cell}
+															</button>
+														) : (
+															cell
+														)}
+														{i === 0 && columns.some((c) => c.fold) && (
+															<div className="bq-folded">
+																{columns
+																	.filter((c) => c.fold)
+																	.map((c) => (
+																		<span key={c.key} data-show={c.fold}>
+																			{c.renderCell(row)}
+																		</span>
+																	))}
+															</div>
+														)}
+													</td>
+												);
+											})}
+											{renderActions ? (
+												<td className="bq-row-actions">{renderActions(row)}</td>
+											) : (
+												actions && (
+													<td className="bq-cell-menu">
+														{entries?.length ? (
+															<Menu
+																trigger={
+																	<Button
+																		variant="quiet"
+																		size="small"
+																		icon="more"
+																		aria-label={t.actionsFor(rowName?.(row) ?? key)}
+																	/>
+																}
+																items={entries}
+															/>
+														) : null}
+													</td>
+												)
+											)}
+										</tr>
+									);
 								})}
-								{renderActions ? <td className="bq-cell-menu">{renderActions(row)}</td> : actions && <td className="bq-cell-menu"><Menu trigger={<Button variant="quiet" size="small" icon="more" aria-label={t.actionsFor(rowName?.(row) ?? key)} />} items={actions(row)} /></td>}
-							</tr>
-						);
-					})}
-				</tbody>
-			</table>
+					</tbody>
+				</TableGrid>
+			</div>
 			{!loading && rows.length === 0 && empty}
 			{pagination && <Pagination {...pagination} />}
-			{bulk && <div className="bq-bulk" data-open={count > 0 ? "" : undefined} inert={count === 0}><span className="bq-num">{t.selected(shownCount)}</span>{bulk}<IconButton size="small" icon="close" label={t.clearSelection} onClick={() => onSelect?.(new Set())} /></div>}
+			{bulk && (
+				<div className="bq-bulk" data-open={count > 0 ? "" : undefined} inert={count === 0}>
+					<span className="bq-num">{t.selected(shownCount)}</span>
+					{bulk}
+					<IconButton size="small" icon="close" label={t.clearSelection} onClick={() => onSelect?.(new Set())} />
+				</div>
+			)}
 		</div>
 	);
 }
 
 /** Name with an icon and the details that don't deserve their own column. */
 export function NameCell({ icon, name, detail }: { icon?: ReactNode; name: ReactNode; detail?: ReactNode }) {
-	return <span className="bq-name-cell">{icon}<span><b>{name}</b>{detail && <small>{detail}</small>}</span></span>;
+	return (
+		<span className="bq-name-cell">
+			{icon}
+			<span>
+				<b>{name}</b>
+				{detail && <small>{detail}</small>}
+			</span>
+		</span>
+	);
 }
 
-export function Pagination({ page, pages, total, size, onChange }: { page: number; pages: number; total: number; size: number; onChange: (page: number) => void }) {
+export function Pagination({
+	page,
+	pages: provided,
+	total = 0,
+	size = 1,
+	onChange,
+	className = "",
+}: { page: number; className?: string; onChange: (page: number) => void } & (
+	| { pages?: number; total: number; size: number }
+	| { pages: number; total?: never; size?: never }
+)) {
 	const { t } = useKit();
+	const pages = provided ?? Math.ceil(total / size);
+	if (pages <= 1) return null;
 	const near = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n > 0 && n <= pages);
 	return (
-		<nav className="bq-pagination" aria-label={t.pages}>
-			<span className="bq-caption bq-num">{t.range((page - 1) * size + 1, Math.min(page * size, total), total)}</span>
+		<nav className={`bq-pagination ${className}`} aria-label={t.pages}>
+			{total > 0 && (
+				<span className="bq-caption bq-num">{t.range((page - 1) * size + 1, Math.min(page * size, total), total)}</span>
+			)}
 			<div>
 				<IconButton size="small" icon="previous" label={t.back} disabled={page === 1} onClick={() => onChange(page - 1)} />
-				{near.map((n, i) => <span key={n} className="bq-page-slot">{i > 0 && n - near[i - 1] > 1 && <span className="bq-page-gap">…</span>}<button type="button" className="bq-page bq-num" aria-current={n === page ? "page" : undefined} aria-label={t.page(n)} onClick={() => n !== page && onChange(n)}>{n}</button></span>)}
+				{near.map((n, i) => (
+					<span key={n} className="bq-page-slot">
+						{i > 0 && n - near[i - 1] > 1 && <span className="bq-page-gap">…</span>}
+						<button
+							type="button"
+							className="bq-page bq-num"
+							aria-current={n === page ? "page" : undefined}
+							aria-label={t.page(n)}
+							onClick={() => n !== page && onChange(n)}
+						>
+							{n}
+						</button>
+					</span>
+				))}
 				<IconButton size="small" icon="next" label={t.forward} disabled={page === pages} onClick={() => onChange(page + 1)} />
 			</div>
 		</nav>
+	);
+}
+
+/** Edit in place. The owner handles parsing, validation and the save on blur. */
+export function InlineInput({
+	className,
+	onCancel,
+	onKeyDown,
+	...props
+}: React.ComponentProps<"input"> & { onCancel?: () => void }) {
+	return (
+		<input
+			{...props}
+			className={`bq-inline-input ${className ?? ""}`}
+			onKeyDown={(event) => {
+				onKeyDown?.(event);
+				if (event.defaultPrevented) return;
+				if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur();
+				if (event.key === "Escape" && onCancel) {
+					onCancel();
+					event.currentTarget.blur();
+				}
+			}}
+		/>
+	);
+}
+
+/** A table with custom header spans, subtotal rows or nested groups. */
+export function TableGrid({
+	className = "",
+	dense,
+	ruled,
+	children,
+	...props
+}: React.ComponentProps<"table"> & { dense?: boolean; ruled?: boolean }) {
+	return (
+		<table
+			className={`bq-table ${className}`}
+			data-dense={dense ? "" : undefined}
+			data-ruled={ruled ? "" : undefined}
+			{...props}
+		>
+			{children}
+		</table>
+	);
+}
+export function TableLink({
+	native,
+	href,
+	children,
+	className = "",
+	...props
+}: React.ComponentProps<"a"> & { native?: boolean }) {
+	const { Link: RouterLink } = useKit();
+	const Link = native ? "a" : RouterLink;
+	return (
+		<Link {...props} className={`bq-table-open ${className}`.trim()} href={href}>
+			{children}
+		</Link>
+	);
+}
+export function LoadingRows({ count = 5 }: { count?: number }) {
+	return (
+		<div className="bq-loading-rows" aria-busy>
+			{Array.from({ length: count }, (_, i) => (
+				<div key={i}>
+					<Skeleton />
+					<Skeleton />
+					<Skeleton />
+				</div>
+			))}
+		</div>
 	);
 }

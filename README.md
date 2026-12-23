@@ -43,9 +43,9 @@ import { Button, KitProvider, useToast } from "@bisquit-host/design-kit";
 Set `brand={{ name, logo }}` on KitProvider. Both values are optional. Change `language` when the product locale changes. Set `--bq-accent`, `--bq-accent-hover` and `--bq-on-accent` on the root for a different action colour. Use `--bq-link` for text contrast.
 
 - Use the main entry for complete controls. Dialog, Drawer and Popover accept `open` and `onOpenChange`. The overlays page shows a form with a submit button in its footer. Menu entries take links, disabled state and checkbox handlers.
-- Use `@bisquit-host/design-kit/parts` with Tailwind for individually styled triggers, panels, fields, grouped selects, table cells and other building blocks. The CSS import order above declares the layers before Tailwind registers its own. Utilities such as `bg-page`, `bg-surface`, `text-text-muted`, `text-link` and `bg-action` follow the selected theme.
-- For React Hook Form, install react-hook-form 7 and import Form, FormField, FormItem, FormLabel, FormControl and FormMessage from `@bisquit-host/design-kit/form`. Inputs accept the caller's ref directly.
-- Pass Table the current page, a controlled `serverSort` and `pagination` for remote data. Use TableLink inside a cell when a row also contains buttons or inputs. Use VirtualRows for fixed-height lists. Chart accepts `embedded` inside an existing card and `renderReadout` for related values.
+- Import components from `@bisquit-host/design-kit`. Pass content as props and children. Reserve root `className` for placement. The optional Tailwind entry maps kit tokens to product utilities.
+- With React Hook Form 7 import `useField` from `@bisquit-host/design-kit/form`. Spread `useField(form.control, "name")` onto a TextField or TextArea to bind its value, handlers, name, ref and validation error.
+- Pass Table the current page, a controlled `serverSort` and `pagination` for remote data. Use TableLink inside a cell when a row also contains buttons or inputs. For irregular grouped rows use TableGrid and native table markup. Keep the virtualizer in your app. ChatLog accepts a scrollRef and renderList for that purpose. Chart accepts `embedded` inside an existing card and `renderReadout` for related values.
 - Use `toast` from callbacks outside React and `useToast()` in components. Both share KitProvider's viewport.
 
 ## Release a version
@@ -78,7 +78,9 @@ bun run check      # fail if such a copy no longer matches
 - Amber fills a whole surface only in landing heroes. On it, text and the main button are dark (#1c1100).
 - The sidebar has the page's colour and no line. Content sits on cards. A page without natural cards (file list, editor, long table) goes in one large card.
 - Sidebar group titles only when they add something ("Minecraft"). The first group never has one.
-- Tables have no lines, no bold header and no arrow at the end of a row. The whole row opens. The name comes first with minor details in gray under it; a column of its own is only for what people compare.
+- Never use the page colour as decoration on a card. Fills on cards go lighter, except code wells and the selected tab.
+- Tables use a quiet header and no trailing arrow. Admin tables and lists over eight rows have inset hairlines that disappear beside selected and hovered rows. Dense rows have at least 20px between entries, 2px between lines, and minimum heights of 44, 62 and 80px for one, two and three lines. Put at most two facts on a detail line. Give comparable values their own columns and fold them into the detail at narrow widths. Flags are 16px.
+- ChatLog groups consecutive messages from the same author. Use body for rendered markdown, actions for the message menu and files for attachments. Composer accepts controlled drafts, extra actions and sendWith="mod-enter" for Ctrl or Cmd with Enter. On phones toasts stack from the top so dialog buttons stay visible.
 - A chart's readout sits above it and switches to the moment under the pointer; nothing floats over the data. Series colours keep their fixed order, four at most. CPU, RAM and disk never share a chart. A gap means no data, never zero.
 - Settings save through one bar that appears when something changed. A switch that works at once never waits for it.
 - People speak in bubbles, the assistant writes on the page. It asks before changing anything, and the answer stays visible.

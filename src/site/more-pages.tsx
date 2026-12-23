@@ -1,10 +1,6 @@
+import { Avatar, Button, Card, Empty, IconButton, Kbd, Tabs, Status, type Tone, Accordion, AccountButton, Breadcrumbs, Drawer, PageHeader, Nav, Sidebar, SiteHeader, type SiteLink, type Column, NameCell, Pagination, Table } from "../index";
 import { useState } from "react";
-import { Avatar, Button, Card, Empty, IconButton, Kbd } from "../components/basics";
-import { Tabs } from "../components/controls";
-import { Status, type Tone } from "../components/feedback";
 import { rubles } from "./format";
-import { Accordion, AccountButton, Breadcrumbs, Drawer, PageHeader, Nav, Sidebar, SiteHeader, type SiteLink } from "../components/navigation";
-import { type Column, NameCell, Pagination, Table } from "../components/table";
 import { Page, Section } from "./pages";
 import { CLIENT_NAV, PANEL_NAV } from "./Shell";
 
@@ -14,9 +10,9 @@ const BACKUPS: Backup[] = [
 	{ name: "Ночной, 21 декабря", files: 5904, size: 1.1, tone: "danger", state: "Не удался" }, { name: "Новый мир", files: 312, size: 0.1, tone: "progress", state: "Создаётся" },
 ];
 const BACKUP_COLUMNS: Column<Backup>[] = [
-	{ key: "name", label: "Название", sort: (row) => row.name, cell: (row) => <NameCell name={row.name} detail={`${row.files.toLocaleString("ru-RU")} файлов`} /> },
-	{ key: "state", label: "Состояние", drop: 2, sort: (row) => row.state, cell: (row) => <Status tone={row.tone}>{row.state}</Status> },
-	{ key: "size", label: "Размер", align: "end", sort: (row) => row.size, cell: (row) => `${row.size.toLocaleString("ru-RU")} ГБ` },
+	{ key: "name", label: "Название", sort: (row) => row.name, renderCell: (row) => <NameCell name={row.name} detail={`${row.files.toLocaleString("ru-RU")} файлов`} /> },
+	{ key: "state", label: "Состояние", drop: 2, sort: (row) => row.state, renderCell: (row) => <Status tone={row.tone}>{row.state}</Status> },
+	{ key: "size", label: "Размер", align: "end", sort: (row) => row.size, renderCell: (row) => `${row.size.toLocaleString("ru-RU")} ГБ` },
 ];
 type Operation = { id: number; title: string; date: string; sum: number };
 const OPERATIONS: Operation[] = [{ id: 1, title: "Продление Survival", date: "20 декабря", sum: -690 }, { id: 2, title: "Пополнение с карты", date: "19 декабря", sum: 1000 }, { id: 3, title: "Аренда Lobby", date: "2 декабря", sum: -290 }];
@@ -32,7 +28,7 @@ export function TablesPage() {
 			</Section>
 			<Section title="Nothing here, or not yet" note="The header stays, so the page doesn't jump when rows arrive.">
 				<div><Tabs label="State" value={state} onChange={setState} tabs={[{ value: "rows", label: "Rows" }, { value: "loading", label: "Loading" }, { value: "empty", label: "Empty" }]} /></div>
-				<Card flush><Table label="Операции" rows={state === "empty" ? [] : OPERATIONS} loading={state === "loading"} rowKey={(row) => String(row.id)} rowName={(row) => row.title} columns={[{ key: "title", label: "Операция", cell: (row) => <NameCell name={row.title} /> }, { key: "date", label: "Дата", drop: 2, cell: (row) => row.date }, { key: "sum", label: "Сумма", align: "end", cell: (row) => rubles(row.sum) }]} empty={<Empty icon="finances" title="Операций пока нет" action={<Button size="small">Пополнить баланс</Button>}>Здесь появятся пополнения и списания.</Empty>} /></Card>
+				<Card flush><Table label="Операции" rows={state === "empty" ? [] : OPERATIONS} loading={state === "loading"} rowKey={(row) => String(row.id)} rowName={(row) => row.title} columns={[{ key: "title", label: "Операция", renderCell: (row) => <NameCell name={row.title} /> }, { key: "date", label: "Дата", drop: 2, renderCell: (row) => row.date }, { key: "sum", label: "Сумма", align: "end", renderCell: (row) => rubles(row.sum) }]} empty={<Empty icon="finances" title="Операций пока нет" action={<Button size="small">Пополнить баланс</Button>}>Здесь появятся пополнения и списания.</Empty>} /></Card>
 			</Section>
 			<Section title="Pages" note="Only when there are more rows than fit. Numbers near the current one, plus the first and last."><Card flush><Pagination page={page} pages={12} total={292} size={25} onChange={setPage} /></Card></Section>
 			<Section title="How to choose columns" note="Start with the name. Put what rarely matters under it in gray. Keep a column only for what people compare: state, date, size, price. When space runs out, columns marked as optional leave first."><span /></Section>

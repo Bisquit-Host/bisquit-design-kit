@@ -2,18 +2,37 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Chart, ChatLog, Composer, KitProvider, type Language, Money, Pagination, SaveBar, Sidebar, Table } from "../src/index";
 
-const page = (language: Language) => renderToStaticMarkup(
-	<KitProvider language={language} link={(props) => <a data-router="" {...props} />}>
-		<Table label="Servers" rows={[{ id: "a" }]} columns={[{ key: "id", label: "Id", cell: (row) => row.id }]} rowKey={(row) => row.id} rowName={(row) => row.id} href={(row) => `/servers/${row.id}`} selected={new Set()} onSelect={() => {}} actions={() => []} bulk={<i />} />
-		<Pagination page={2} pages={9} total={90} size={10} onChange={() => {}} />
-		<Sidebar label="Main" items={[{ id: "x", label: "Home", icon: "home", href: "/" }]} current="x" onRailChange={() => {}} />
-		<Chart title="Load" labels={["a", "b"]} axis={["a", "b"]} series={[{ key: "l", label: "Load", color: "red", values: [1, null] }]} format={String} summaryLabel="now" />
-		<ChatLog items={[{ id: "1", from: "Ann", mine: true, at: new Date(), text: "Hi", state: "failed" }]} typing="Ann" />
-		<Composer placeholder="Write" onSend={() => {}} onAddFiles={() => {}} />
-		<SaveBar changes={2} onSave={() => {}} onReset={() => {}} />
-		<Money value={-1214.5} currency="EUR" />
-	</KitProvider>
-);
+const page = (language: Language) =>
+	renderToStaticMarkup(
+		<KitProvider language={language} link={(props) => <a data-router="" {...props} />}>
+			<Table
+				label="Servers"
+				rows={[{ id: "a" }]}
+				columns={[{ key: "id", label: "Id", renderCell: (row) => row.id }]}
+				rowKey={(row) => row.id}
+				rowName={(row) => row.id}
+				href={(row) => `/servers/${row.id}`}
+				selected={new Set()}
+				onSelect={() => {}}
+				actions={() => []}
+				bulk={<i />}
+			/>
+			<Pagination page={2} total={90} size={10} onChange={() => {}} />
+			<Sidebar label="Main" items={[{ id: "x", label: "Home", icon: "home", href: "/" }]} current="x" onRailChange={() => {}} />
+			<Chart
+				title="Load"
+				labels={["a", "b"]}
+				axis={["a", "b"]}
+				series={[{ key: "l", label: "Load", color: "red", values: [1, null] }]}
+				format={String}
+				summaryLabel="now"
+			/>
+			<ChatLog items={[{ id: "1", from: "Ann", mine: true, at: new Date(), text: "Hi", state: "failed" }]} typing="Ann" />
+			<Composer placeholder="Write" onSend={() => {}} onAddFiles={() => {}} />
+			<SaveBar changes={2} onSave={() => {}} onReset={() => {}} />
+			<Money value={-1214.5} currency="EUR" />
+		</KitProvider>,
+	);
 
 test("components speak only the chosen language", () => {
 	expect(page("en")).not.toMatch(/[А-Яа-яЁё]/);
@@ -39,9 +58,8 @@ test("money keeps its currency and a real minus", () => {
 });
 
 test("page defaults never win over components, whichever file loads first", async () => {
-	for (const file of ["base.css", "kit.css", "tailwind.css", ...new Bun.Glob("parts/*.css").scanSync({cwd: import.meta.dir + "/../src"})]) {
+	for (const file of ["base.css", "kit.css", "tailwind.css"]) {
 		const css = (await Bun.file(`${import.meta.dir}/../src/${file}`).text()).replaceAll(/\/\*[\s\S]*?\*\//g, "").trim();
 		expect(css).toStartWith("@layer bq-base, bq;\n@layer bq, components, utilities;");
-		if (file.startsWith("parts/")) expect(css).toContain("@layer bq {");
 	}
 });
