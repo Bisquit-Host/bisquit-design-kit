@@ -6,7 +6,7 @@ const ru = {
 	attach: "Прикрепить файлы", stop: "Остановить ответ", send: "Отправить", drop: "Отпустите, чтобы прикрепить", steps: (count: number) => `Шагов: ${count}`, allowed: "Вы разрешили", refused: "Вы отказали", refuse: "Не надо",
 	left: (count: number) => `Осталось ${count}`, less: "Меньше", more: "Больше", choose: "Выберите", nothingFound: "Ничего не нашлось", showList: "Показать список", name: "Имя", namePlaceholder: "ИМЯ", valueOf: (name: string) => `Значение ${name}`, valuePlaceholder: "значение", nameTaken: (name: string) => `Имя ${name} уже есть`, digit: (index: number) => `Цифра ${index}`,
 	previousMonth: "Предыдущий месяц", nextMonth: "Следующий месяц", unsaved: "Не сохранено", unsavedChanges: "Несохранённые изменения", reset: "Сбросить", save: "Сохранить",
-	expandMenu: "Развернуть меню", collapseMenu: "Свернуть меню", account: (name: string) => `Аккаунт: ${name}`, path: "Путь", skippedSteps: "Показать пропущенные шаги", siblings: (name: string) => `Другие рядом с «${name}»`, menu: "Меню",
+	navigation: "Основная навигация", openNavigation: "Навигация", expandMenu: "Развернуть меню", collapseMenu: "Свернуть меню", account: (name: string) => `Аккаунт: ${name}`, path: "Путь", skippedSteps: "Показать пропущенные шаги", siblings: (name: string) => `Другие рядом с «${name}»`, menu: "Меню",
 	selectAll: "Выбрать все", select: (name: string) => `Выбрать ${name}`, actions: "Действия", actionsFor: (name: string) => `Действия: ${name}`, selected: (count: number) => `Выбрано: ${count}`, clearSelection: "Снять выделение", previousPage: "Предыдущая страница", nextPage: "Следующая страница", pages: "Страницы", range: (from: number, to: number, total: number) => `${from}–${to} из ${total}`, back: "Назад", forward: "Вперёд", page: (number: number) => `Страница ${number}`,
 };
 export type Messages = typeof ru;
@@ -17,7 +17,7 @@ const en: Messages = {
 	attach: "Attach files", stop: "Stop the answer", send: "Send", drop: "Drop to attach", steps: (count) => `${count} steps`, allowed: "You allowed this", refused: "You said no", refuse: "No, don't",
 	left: (count) => `${count} left`, less: "Less", more: "More", choose: "Choose", nothingFound: "Nothing found", showList: "Show the list", name: "Name", namePlaceholder: "NAME", valueOf: (name) => `Value of ${name}`, valuePlaceholder: "value", nameTaken: (name) => `${name} already exists`, digit: (index) => `Digit ${index}`,
 	previousMonth: "Previous month", nextMonth: "Next month", unsaved: "Not saved", unsavedChanges: "Unsaved changes", reset: "Discard", save: "Save",
-	expandMenu: "Expand the menu", collapseMenu: "Collapse the menu", account: (name) => `Account: ${name}`, path: "Path", skippedSteps: "Show the steps in between", siblings: (name) => `Others next to “${name}”`, menu: "Menu",
+	navigation: "Primary navigation", openNavigation: "Navigation", expandMenu: "Expand menu", collapseMenu: "Collapse menu", account: (name) => `Account: ${name}`, path: "Path", skippedSteps: "Show the steps in between", siblings: (name) => `Others next to “${name}”`, menu: "Menu",
 	selectAll: "Select all", select: (name) => `Select ${name}`, actions: "Actions", actionsFor: (name) => `Actions: ${name}`, selected: (count) => `${count} selected`, clearSelection: "Clear the selection", previousPage: "Previous page", nextPage: "Next page", pages: "Pages", range: (from, to, total) => `${from}–${to} of ${total}`, back: "Back", forward: "Forward", page: (number) => `Page ${number}`,
 };
 export const messages = { ru, en };

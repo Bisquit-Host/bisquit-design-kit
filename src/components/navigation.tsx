@@ -6,7 +6,14 @@ import { Button, Icon, IconButton, type IconLike, Logo, Tip } from "./basics.tsx
 import { Menu, type MenuEntry } from "./feedback.tsx";
 import { useKit } from "./provider.tsx";
 
-export type NavLink = { id: string; label: string; href?: string; badge?: string | number };
+export const highlightedItem = (
+	current: string | undefined,
+	group: string | undefined,
+	open: ReadonlySet<string>,
+	rail: boolean
+) => (group && (rail || !open.has(group)) ? group : current);
+
+export type NavLink = { id: string; label: string; href?: string; external?: boolean; onClick?: () => void; badge?: string | number };
 export type NavEntry = (NavLink & { icon: IconLike; items?: NavLink[] }) | { title: string };
 
 /**
@@ -14,38 +21,61 @@ export type NavEntry = (NavLink & { icon: IconLike; items?: NavLink[] }) | { tit
  * A group folds open in place; while it is folded, the group itself carries the highlight of its open page.
  * `rail` shows icons only: names move to tooltips, groups to a menu beside the icon.
  */
-export function Nav({ label, items, current, onSelect, rail }: { label: string; items: NavEntry[]; current: string; onSelect?: (id: string) => void; rail?: boolean }) {
-	const { Link, go } = useKit();
+export function Nav({ label, items, current, onSelect, rail, onNavigate }: { label: string; items: NavEntry[]; current: string; onNavigate?: () => void; onSelect?: (id: string) => void; rail?: boolean }) {
+	const { Link } = useKit();
 	const holder = items.find((item) => "items" in item && item.items?.some((child) => child.id === current));
 	const holderId = holder && "id" in holder ? holder.id : undefined;
 	const [open, setOpen] = useState<ReadonlySet<string>>(new Set(holderId ? [holderId] : []));
+	const [previous, setPrevious] = useState(holderId);
+ if (holderId !== previous) {
+ setPrevious(holderId);
+ if (holderId) setOpen(new Set(open).add(holderId));
+ }
+ const activeItem=highlightedItem(current,holderId,open,!!rail);
 	const highlight = useRef<HTMLSpanElement>(null);
 	const ref = useRef<HTMLElement>(null);
-
-	useEffect(() => {
-		if (holderId) setOpen((old) => new Set(old).add(holderId));
-	}, [holderId]);
-
+	const lastItem = useRef<HTMLElement | null>(null);
 	useLayoutEffect(() => {
-		const place = (slide: boolean) => {
-			const item = ref.current?.querySelector<HTMLElement>("[data-active]");
-			const mark = highlight.current;
-			if (!ref.current || !mark) return;
-			// Written straight to the element: going through state would land one frame late and trail behind.
-			mark.hidden = !item;
-			if (!item) return;
-			mark.toggleAttribute("data-slide", slide && !!mark.style.height);
-			mark.style.height = `${item.offsetHeight}px`;
-			mark.style.translate = `0 ${item.getBoundingClientRect().top - ref.current.getBoundingClientRect().top}px`;
+		const nav = ref.current;
+		const mark = highlight.current;
+		if (!nav || !mark) {
+			return undefined;
+		}
+		const item = nav.querySelector<HTMLElement>("[data-active]");
+		mark.hidden = !item;
+		if (!item) {
+			return undefined;
+		}
+		// Anchoring keeps the highlight on its row even between animation frames.
+		const previous = lastItem.current;
+		lastItem.current = item;
+		const top = () =>
+			item.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+		const offset = previous?.isConnected
+			? previous.getBoundingClientRect().top - item.getBoundingClientRect().top
+			: 0;
+		mark.style.height = `${item.offsetHeight}px`;
+		if (
+			offset &&
+			previous !== item &&
+			!matchMedia("(prefers-reduced-motion: reduce)").matches
+		) {
+			mark.animate([{ translate: `0 ${offset}px` }, { translate: "none" }], {
+				duration: 260,
+				easing: "ease-out",
+			});
+		}
+		if (CSS.supports("top: anchor(top)")) {
+			return undefined;
+		}
+		const place = () => {
+			mark.style.top = `${top()}px`;
 		};
-		place(true);
-		// Folding groups push items around: stick to the item then, don't chase it.
-		let first = true;
-		const observer = new ResizeObserver(() => (first ? (first = false) : place(false)));
-		if (ref.current) observer.observe(ref.current);
+		place();
+		const observer = new ResizeObserver(place);
+		observer.observe(nav);
 		return () => observer.disconnect();
-	}, [current, items, open, rail]);
-
+	});
 	const toggle = (id: string) => setOpen((old) => {
 		const next = new Set(old);
 		if (!next.delete(id)) next.add(id);
@@ -53,32 +83,33 @@ export function Nav({ label, items, current, onSelect, rail }: { label: string; 
 	});
 	const link = (item: NavLink, className: string, active: boolean, content: ReactNode) => {
 		const shared = { className, "data-active": active ? "" : undefined, "aria-current": item.id === current ? ("page" as const) : undefined, "aria-label": rail ? item.label : undefined };
-		return item.href ? <Link href={item.href} {...shared}>{content}</Link> : <button type="button" onClick={() => onSelect?.(item.id)} {...shared}>{content}</button>;
+		return item.href ? <Link href={item.href} target={item.external ? "_blank" : undefined} onClick={onNavigate} {...shared}>{content}</Link> : <button type="button" onClick={() => { if(item.onClick)item.onClick();else onSelect?.(item.id); onNavigate?.(); }} {...shared}>{content}</button>;
 	};
 	return (
 		<nav className="bq-nav" aria-label={label} ref={ref} data-rail={rail ? "" : undefined}>
-			<span className="bq-nav-highlight" ref={highlight} hidden />
+			
 			{items.map((item) => {
 				if ("title" in item) return <span key={item.title} className="bq-nav-title"><span>{item.title}</span></span>;
-				const face = <><Icon name={item.icon} size={19} /><span className="bq-nav-label">{item.label}</span>{item.badge !== undefined && <span className="bq-count bq-num">{item.badge}</span>}</>;
+				const face = <>{typeof item.icon === "string" ? <Icon name={item.icon} size={19} /> : <item.icon className="bq-icon" />}<span className="bq-nav-label">{item.label}</span>{item.badge !== undefined && <span className="bq-count bq-num">{item.badge}</span>}</>;
 				if (!item.items) {
-					const entry = link(item, "bq-nav-item", item.id === current, face);
+					const entry = link(item, "bq-nav-item", item.id === activeItem, face);
 					return rail ? <Tip key={item.id} side="right" label={item.label}>{entry}</Tip> : <div key={item.id}>{entry}</div>;
 				}
 				const holds = item.id === holderId;
 				if (rail) {
-					return <Menu key={item.id} side="right" title={item.label} trigger={<button type="button" className="bq-nav-item" aria-label={item.label} data-active={holds ? "" : undefined}>{face}</button>} items={item.items.map((child) => ({ label: child.label, checked: child.id === current, onSelect: () => (child.href ? go(child.href) : onSelect?.(child.id)) }))} />;
+					return <Menu key={item.id} side="right" title={item.label} trigger={<button type="button" className="bq-nav-item" aria-label={item.label} data-active={holds ? "" : undefined}>{face}</button>} items={item.items.map((child) => ({ label: child.label, current: child.id === current, href: child.href, onSelect: () => { if(!child.href) onSelect?.(child.id); onNavigate?.(); } }))} />;
 				}
 				const unfolded = open.has(item.id);
 				return (
 					<div key={item.id}>
-						<button type="button" className="bq-nav-item" aria-expanded={unfolded} data-holds={holds ? "" : undefined} data-active={holds && !unfolded ? "" : undefined} onClick={() => toggle(item.id)}>{face}<Icon name="next" size={16} /></button>
+						<button type="button" className="bq-nav-item" aria-expanded={unfolded} data-holds={holds ? "" : undefined} data-active={activeItem === item.id && !unfolded ? "" : undefined} onClick={() => toggle(item.id)}>{face}<Icon name="next" size={16} /></button>
 						<div className="bq-nav-group" data-open={unfolded ? "" : undefined} inert={!unfolded}>
 							<div>{item.items.map((child) => <div key={child.id}>{link(child, "bq-nav-child", unfolded && child.id === current, <><span className="bq-nav-label">{child.label}</span>{child.badge !== undefined && <span className="bq-count bq-num">{child.badge}</span>}</>)}</div>)}</div>
 						</div>
 					</div>
 				);
 			})}
+			<span className="bq-nav-highlight" ref={highlight} hidden />
 		</nav>
 	);
 }

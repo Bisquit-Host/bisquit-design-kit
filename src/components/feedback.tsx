@@ -76,7 +76,10 @@ export const formatMoney = (value: number, currency: Currency = "RUB", locale = 
 
 /** Digits roll to the new amount. */
 export function Money({ value, currency = "RUB" }: { value: number; currency?: Currency }) {
-	const text = formatMoney(value, currency, useKit().locale);
+	return <RollingText text={formatMoney(value, currency, useKit().locale)} />;
+}
+
+export function RollingText({text}: {text:string}) {
 	return (
 		<span className="bq-money">
 			<span className="bq-hidden">{text}</span>
@@ -128,7 +131,7 @@ export function ConfirmDialog({ trigger, title, children, confirm, variant = "da
 	</>}><BaseDialog.Description>{children}</BaseDialog.Description></Dialog>;
 }
 
-export type MenuEntry = { label: string; icon?: IconLike; danger?: boolean; disabled?: boolean; href?: string; checked?: boolean; onCheckedChange?: (checked: boolean) => void; onSelect?: () => void } | "separator";
+export type MenuEntry = { label: string; icon?: IconLike; danger?: boolean; disabled?: boolean; current?: boolean; href?: string; checked?: boolean; onCheckedChange?: (checked: boolean) => void; onSelect?: () => void } | "separator";
 function Entry({ item }: { item: Exclude<MenuEntry, "separator"> }) {
 	const { Link } = useKit();
 	const content = <>{item.icon && <Icon name={item.icon} />}{item.label}</>;
@@ -136,7 +139,7 @@ function Entry({ item }: { item: Exclude<MenuEntry, "separator"> }) {
 	if (item.checked !== undefined) return <BaseMenu.CheckboxItem {...shared} checked={item.checked} onCheckedChange={item.onCheckedChange}>
 		{content}<BaseMenu.CheckboxItemIndicator className="bq-item-check"><Icon name="check" /></BaseMenu.CheckboxItemIndicator>
 	</BaseMenu.CheckboxItem>;
-	return <BaseMenu.Item {...shared} render={item.href && !item.disabled ? <Link href={item.href} /> : undefined}>{content}</BaseMenu.Item>;
+	return <BaseMenu.Item {...shared} render={item.href && !item.disabled ? <Link href={item.href} /> : undefined}>{content}{item.current && <span className="bq-item-check"><Icon name="check" /></span>}</BaseMenu.Item>;
 }
 
 export function Menu({ trigger, items, side = "bottom", title }: { trigger: ReactElement; items: MenuEntry[]; side?: "bottom" | "right" | "top"; title?: string }) {

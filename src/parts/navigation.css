@@ -1,0 +1,369 @@
+.bq-nav {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2px;
+}
+.bq-nav > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+.bq-nav-item {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 40px;
+	padding: 8px 12px;
+	border-radius: var(--bq-radius-control);
+	font-weight: 500;
+	color: var(--bq-text-secondary);
+	text-align: left;
+	white-space: nowrap;
+	transition: color 0.15s;
+}
+.bq-nav-label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition: opacity 0.12s;
+}
+.bq-nav-item > svg {
+	transition:
+		color 0.15s,
+		rotate var(--bq-snap),
+		opacity 0.12s;
+}
+.bq-nav-item > svg:last-child:not(:first-child) {
+	color: var(--bq-text-muted);
+}
+.bq-nav-item[aria-expanded="true"] > svg:last-child {
+	rotate: 90deg;
+}
+:is(.bq-nav-item, .bq-nav-child):hover,
+.bq-nav-item:is([data-active], [data-holds]) {
+	color: var(--bq-text);
+}
+.bq-nav-item:is([data-active], [data-holds]) {
+	font-weight: 600;
+}
+.bq-nav-item:is([data-active], [data-holds]) > svg:first-child {
+	color: var(--bq-link);
+}
+/* Children line up with their parent's name. No guide line: the indent says enough. */
+.bq-nav-group {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition:
+		grid-template-rows var(--bq-snap),
+		opacity 0.12s;
+}
+.bq-nav-group[data-open] {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+.bq-nav-group > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-height: 0;
+	overflow: hidden;
+}
+.bq-nav-child {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 36px;
+	margin-top: 2px;
+	padding: 6px 12px 6px 43px;
+	border-radius: var(--bq-radius-control);
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--bq-text-muted);
+	text-align: left;
+	white-space: nowrap;
+	transition: color 0.15s;
+}
+.bq-nav-child[data-active] {
+	color: var(--bq-text);
+	font-weight: 600;
+}
+
+.bq-nav-highlight { pointer-events: none; }
+.bq-nav-title {
+	overflow: hidden;
+	padding: 16px 12px 6px;
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--bq-text-muted);
+	white-space: nowrap;
+	transition: opacity 0.12s;
+}
+/* Rail: names fade, icons stay exactly where they were. */
+.bq-nav[data-rail]
+	:is(
+		.bq-nav-label,
+		.bq-nav-title > span,
+		.bq-nav-item > svg:last-child:not(:first-child)
+	) {
+	opacity: 0;
+}
+.bq-nav[data-rail] .bq-nav-item {
+	overflow: hidden;
+}
+
+.bq-sidebar {
+	font-size: 15px;
+	--width: 260px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: var(--width);
+	height: 100dvh;
+	padding: 20px 12px 12px;
+	overflow: hidden;
+	transition: width var(--bq-snap);
+}
+.bq-sidebar[data-rail] {
+	--width: 67px;
+}
+.bq-sidebar-top {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-height: 32px;
+	padding-left: 6px;
+}
+.bq-sidebar-top > button {
+	position: absolute;
+	right: 0;
+	transition:
+		opacity 0.15s,
+		background-color 0.15s,
+		scale var(--bq-snap);
+}
+.bq-sidebar-top [data-logo] {
+	white-space: nowrap;
+}
+.bq-sidebar-top [data-logo] span {
+	transition: opacity 0.12s;
+}
+.bq-sidebar[data-rail] [data-logo] span {
+	opacity: 0;
+}
+/* On the rail the button hides behind the logo until you reach for it. */
+.bq-sidebar[data-rail] .bq-sidebar-top > button {
+	right: 5px;
+	background: var(--bq-raised);
+	opacity: 0;
+}
+.bq-sidebar[data-rail] .bq-sidebar-top:is(:hover, :focus-within) > button {
+	opacity: 1;
+}
+.bq-sidebar-body {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden auto;
+	scrollbar-width: none;
+}
+.bq-account [data-slot="avatar"] {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 99px;
+	background: var(--bq-raised-hover);
+	color: var(--bq-text-secondary);
+	font-size: 13px;
+	line-height: 1;
+	font-weight: 600;
+}
+.bq-account {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 52px;
+	padding: 8px 5.5px;
+	border-radius: 14px;
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	transition: background-color 0.15s;
+}
+.bq-account:is(:hover, [data-popup-open]) {
+	background: var(--bq-raised);
+}
+.bq-account > div {
+	flex: 1;
+	min-width: 0;
+	transition: opacity 0.12s;
+}
+.bq-account b {
+	display: block;
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 18px;
+}
+.bq-account small {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--bq-text-muted);
+}
+.bq-account > svg {
+	color: var(--bq-text-muted);
+}
+.bq-sidebar[data-rail] .bq-account > :not([data-slot="avatar"]) {
+	opacity: 0;
+}
+
+.bq-page-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 16px;
+	min-height: 40px;
+}
+.bq-page-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 12px;
+}
+.bq-page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.bq-page-actions > .bq-field {
+	width: 220px;
+}
+.bq-crumbs {
+	container-type: inline-size;
+	width: 100%;
+	margin-bottom: -6px;
+}
+.bq-crumbs[data-path] {
+	margin: 0;
+}
+.bq-crumbs ol {
+	display: flex;
+	align-items: center;
+	margin-left: -8px;
+}
+.bq-crumbs li {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+.bq-crumbs[data-path] li + li {
+	animation: bq-crumb-in var(--bq-snap);
+}
+/* A slim slash instead of an arrow: arrows already mean "opens". */
+.bq-crumbs li + li::before {
+	content: "";
+	flex: none;
+	width: 1.5px;
+	height: 14px;
+	margin: 0 2px;
+	rotate: 18deg;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--bq-text) 22%, transparent);
+}
+.bq-crumb {
+	overflow: hidden;
+	padding: 4px 8px;
+	border-radius: 8px;
+	font: 500 14px/20px var(--bq-font);
+	color: var(--bq-text-muted);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	transition:
+		background-color 0.15s,
+		color 0.15s;
+}
+:is(a, button).bq-crumb:is(:hover, [data-popup-open]) {
+	background: var(--bq-raised);
+	color: var(--bq-text);
+}
+.bq-crumb[aria-current] {
+	color: var(--bq-text);
+	font-weight: 600;
+}
+.bq-crumb-switch {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 28px;
+	margin-left: -6px;
+	border-radius: 8px;
+	color: var(--bq-text-muted);
+	transition:
+		background-color 0.15s,
+		color 0.15s;
+}
+.bq-crumb-switch:is(:hover, [data-popup-open]) {
+	background: var(--bq-raised);
+	color: var(--bq-text);
+}
+@container (max-width: 420px) {
+	.bq-crumbs:not([data-path]) li:not([data-last]) {
+		display: none;
+	}
+	.bq-crumbs:not([data-path]) li[data-last]::before {
+		width: 7px;
+		height: 7px;
+		margin: 0 2px 0 11px;
+		rotate: 45deg;
+		border: solid var(--bq-text-muted);
+		border-width: 0 0 2px 2px;
+		border-radius: 0;
+		background: none;
+		content: "";
+	}
+}
+.bq-kbd {
+	padding: 1px 6px;
+	border-radius: 6px;
+	background: var(--bq-raised-hover);
+	color: var(--bq-text-secondary);
+	font: 500 12px/18px var(--bq-font);
+}
+.bq-sidebar[data-rail] .bq-account > div {
+	display: none;
+}
+.bq-sidebar[data-rail] .bq-account > svg {
+	display: none;
+}
+.bq-nav-item > svg:first-child {
+	width: 19px;
+	height: 19px;
+	flex: none;
+}
+.bq-nav-item:focus-visible,
+.bq-nav-child:focus-visible {
+	outline: 2px solid var(--bq-link);
+	outline-offset: -2px;
+}
+.bq-nav-item[data-popup-open] {
+	background: var(--bq-raised);
+}
+[data-slot="sheet-content"] .bq-sidebar {
+	width: 100%;
+	padding-top: 16px;
+}
+[data-slot="sheet-content"] .bq-nav-highlight {
+	background: var(--bq-raised-hover);
+}
