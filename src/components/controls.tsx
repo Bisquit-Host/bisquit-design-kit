@@ -5,8 +5,14 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
-import { type ComponentProps, type ReactNode, useId } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { Icon, type IconLike } from "./basics.tsx";
+
+import { useKit } from "./provider.tsx";
+
+export { RadioGroup };
+export const RadioItem = Radio.Root;
+export const RadioIndicator = Radio.Indicator;
 
 type Toggle = { children: ReactNode; checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (on: boolean) => void };
 
@@ -41,34 +47,38 @@ export function Choices<T extends string>({ label, options, value, onChange, min
 	);
 }
 
-export function TextField({ label, icon, error, suffix, ...props }: ComponentProps<"input"> & { label?: string; icon?: IconLike; error?: string; suffix?: ReactNode }) {
-	const id = useId();
+export function TextField({ label, icon, error, prefix, suffix, hint, id: supplied, type, ...props }: Omit<ComponentProps<"input">, "prefix"> & { prefix?: ReactNode; hint?: ReactNode; label?: string; icon?: IconLike; error?: string; suffix?: ReactNode }) {
+	const generated = useId();
+	const id = supplied ?? generated;
+	const { t } = useKit();
+	const [visible, setVisible] = useState(false);
 	return (
 		<div className="bq-field">
 			{label && <label className="bq-field-label" htmlFor={id}>{label}</label>}
 			<div className="bq-input" data-invalid={error ? "" : undefined}>
-				{icon && <Icon name={icon} />}
-				<input id={id} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} {...props} />
+				{icon && <Icon name={icon} />}{prefix}
+				<input id={id} type={type === "password" && visible ? "text" : type} aria-invalid={!!error} aria-describedby={error || hint ? `${id}-note` : undefined} {...props} />
 				{suffix}
+				{type === "password" && <button type="button" disabled={props.disabled} aria-label={visible ? t.hidePassword : t.showPassword} onClick={() => setVisible(!visible)}><Icon name={visible ? "hide" : "show"} /></button>}
 			</div>
-			{error && <span className="bq-field-error" id={`${id}-error`}><Icon name="danger" />{error}</span>}
+			{error ? <span className="bq-field-error" id={`${id}-note`}><Icon name="danger" />{error}</span> : hint && <span className="bq-caption" id={`${id}-note`}>{hint}</span>}
 		</div>
 	);
 }
 
-export function Select({ label, options, value, onChange }: { label: string; options: { value: string; label: string }[]; value: string; onChange: (value: string) => void }) {
+export function Select({ label, options, value, onChange, disabled, readOnly, placeholder, inputRef, name }: { label: string; options: (Option & { disabled?: boolean })[]; disabled?: boolean; readOnly?: boolean; placeholder?: string; inputRef?: React.Ref<HTMLInputElement>; name?: string; value: string; onChange: (value: string) => void }) {
 	return (
-		<BaseSelect.Root items={options} value={value} onValueChange={(next) => next && onChange(next)}>
+		<BaseSelect.Root disabled={disabled} readOnly={readOnly} inputRef={inputRef} name={name} items={options} value={value} onValueChange={(next) => next && onChange(next)}>
 			<div className="bq-field">
 				<BaseSelect.Label className="bq-field-label">{label}</BaseSelect.Label>
-				<BaseSelect.Trigger className="bq-input bq-select"><BaseSelect.Value /><Icon name="choose" /></BaseSelect.Trigger>
+				<BaseSelect.Trigger className="bq-input bq-select"><BaseSelect.Value placeholder={placeholder} /><Icon name="choose" /></BaseSelect.Trigger>
 			</div>
 			<BaseSelect.Portal>
 				<BaseSelect.Positioner className="bq-positioner" sideOffset={6} alignItemWithTrigger={false}>
 					<BaseSelect.Popup className="bq-popup">
 						{options.map((option) => (
-							<BaseSelect.Item key={option.value} value={option.value} className="bq-item">
-								<BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
+							<BaseSelect.Item disabled={option.disabled} key={option.value} value={option.value} className="bq-item">
+								{option.icon}<BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>{option.detail}
 								<BaseSelect.ItemIndicator className="bq-item-check"><Icon name="check" /></BaseSelect.ItemIndicator>
 							</BaseSelect.Item>
 						))}

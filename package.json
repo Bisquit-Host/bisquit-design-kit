@@ -18,7 +18,11 @@
 			"types": "./dist/src/index.d.ts",
 			"default": "./dist/src/index.js"
 		},
-		"./parts": { "types": "./dist/src/parts/index.d.ts", "default": "./dist/src/parts/index.js" },
+		"./form": { "types": "./dist/src/parts/form.d.ts", "default": "./dist/src/parts/form.js" },
+		"./parts": {
+			"types": "./dist/src/parts/index.d.ts",
+			"default": "./dist/src/parts/index.js"
+		},
 		"./tokens": {
 			"types": "./dist/tokens.d.ts",
 			"default": "./dist/tokens.js"
@@ -40,7 +44,9 @@
 		"build:site": "bun generate.ts && bun build site/index.html --minify --outdir dist-site",
 		"prepack": "bun run build"
 	},
+	"peerDependenciesMeta": {"react-hook-form":{"optional":true}},
 	"peerDependencies": {
+		"react-hook-form":"^7.70.0",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
@@ -55,6 +61,7 @@
 		"@types/react-dom": "^19.3.0",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
+		"react-hook-form": "7.93.0",
 		"typescript": "^7.1.2"
 	}
 }

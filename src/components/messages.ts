@@ -1,6 +1,6 @@
 /** Every word the components say themselves. Everything else comes from the product. */
 const ru = {
-	cancel: "Отмена", close: "Закрыть", copy: "Скопировать", copied: "Скопировано", copyText: (text: string) => `Скопировать ${text}`, remove: "Удалить", removeItem: (name: string) => `Убрать ${name}`, add: "Добавить",
+	showPassword: "Показать пароль", hidePassword: "Скрыть пароль", cancel: "Отмена", close: "Закрыть", copy: "Скопировать", copied: "Скопировано", copyText: (text: string) => `Скопировать ${text}`, remove: "Удалить", removeItem: (name: string) => `Убрать ${name}`, add: "Добавить",
 	noData: "нет данных", value: "Значение", time: "Время", asChart: "Показать графиком", asTable: "Показать таблицей", chartHelp: (title: string) => `${title}. Стрелки влево и вправо показывают значения.`,
 	today: "Сегодня", yesterday: "Вчера", uploading: (percent: number) => `Загружается, ${percent}%`, conversation: "Переписка", newMessages: "Новые сообщения", you: "Вы", retry: "Не отправлено. Повторить", sending: "Отправляется", typing: (name: string) => `${name} печатает`,
 	attach: "Прикрепить файлы", stop: "Остановить ответ", send: "Отправить", drop: "Отпустите, чтобы прикрепить", steps: (count: number) => `Шагов: ${count}`, allowed: "Вы разрешили", refused: "Вы отказали", refuse: "Не надо",
@@ -11,7 +11,7 @@ const ru = {
 };
 export type Messages = typeof ru;
 const en: Messages = {
-	cancel: "Cancel", close: "Close", copy: "Copy", copied: "Copied", copyText: (text) => `Copy ${text}`, remove: "Delete", removeItem: (name) => `Remove ${name}`, add: "Add",
+	showPassword: "Show password", hidePassword: "Hide password", cancel: "Cancel", close: "Close", copy: "Copy", copied: "Copied", copyText: (text) => `Copy ${text}`, remove: "Delete", removeItem: (name) => `Remove ${name}`, add: "Add",
 	noData: "no data", value: "Value", time: "Time", asChart: "Show as a chart", asTable: "Show as a table", chartHelp: (title) => `${title}. Left and right arrows read out the values.`,
 	today: "Today", yesterday: "Yesterday", uploading: (percent) => `Uploading, ${percent}%`, conversation: "Conversation", newMessages: "New messages", you: "You", retry: "Not sent. Try again", sending: "Sending", typing: (name) => `${name} is typing`,
 	attach: "Attach files", stop: "Stop the answer", send: "Send", drop: "Drop to attach", steps: (count) => `${count} steps`, allowed: "You allowed this", refused: "You said no", refuse: "No, don't",

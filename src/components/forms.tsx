@@ -170,18 +170,16 @@ export function CodeField({ label, length = 6, error, value, onChange, onComplet
 }
 
 const sameDay = (a?: Date, b?: Date) => !!a && !!b && a.toDateString() === b.toDateString();
-export function DateField({ label, hint, value, onChange, min }: Omit<Common, "error"> & { value: Date; onChange: (value: Date) => void; min?: Date }) {
+export function Calendar({ selected, defaultMonth = selected ?? new Date(), min, max, onSelect, className }: { selected?: Date; defaultMonth?: Date; min?: Date; max?: Date; onSelect: (date: Date) => void; className?: string }) {
 	const { t, locale } = useKit();
 	// 5 January 2026 was a Monday.
 	const dayNames = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 5 + i).toLocaleDateString(locale, { weekday: "short" }));
-	const id = useId();
-	const [open, setOpen] = useState(false);
-	const [month, setMonth] = useState(new Date(value.getFullYear(), value.getMonth(), 1));
+	const [month, setMonth] = useState(new Date(defaultMonth.getFullYear(), defaultMonth.getMonth(), 1));
 	const grid = useRef<HTMLDivElement>(null);
 	const lead = (month.getDay() + 6) % 7;
 	const days = Array.from({ length: Math.ceil((lead + new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()) / 7) * 7 }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i - lead + 1));
 	const turn = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
-	const early = (day: Date) => !!min && day < new Date(min.getFullYear(), min.getMonth(), min.getDate());
+	const early = (day: Date) => (!!min && day < new Date(min.getFullYear(), min.getMonth(), min.getDate())) || (!!max && day > new Date(max.getFullYear(), max.getMonth(), max.getDate()));
 	const move = (event: KeyboardEvent, day: Date) => {
 		const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
 		if (!by) return;
@@ -192,16 +190,28 @@ export function DateField({ label, hint, value, onChange, min }: Omit<Common, "e
 		requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(`[data-day="${to.toDateString()}"]`)?.focus());
 	};
 	return (
-		<Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (next) setMonth(new Date(value.getFullYear(), value.getMonth(), 1)); }}>
+		<div className={`bq-calendar ${className ?? ""}`}>
+			<div className="bq-calendar-top"><b>{month.toLocaleDateString(locale, { month: "long", year: "numeric" }).replace(" г.", "")}</b><Button variant="quiet" size="small" icon="previous" aria-label={t.previousMonth} onClick={() => turn(-1)} /><Button variant="quiet" size="small" icon="next" aria-label={t.nextMonth} onClick={() => turn(1)} /></div>
+			<div className="bq-calendar-days" ref={grid}>
+				{dayNames.map((name) => <span key={name} className="bq-caption">{name}</span>)}
+				{days.map((day) => <button key={day.toDateString()} type="button" className="bq-day bq-num" data-day={day.toDateString()} data-other={day.getMonth() === month.getMonth() ? undefined : ""} data-today={sameDay(day, new Date()) ? "" : undefined} aria-pressed={sameDay(day, selected)} aria-label={day.toLocaleDateString(locale, { day: "numeric", month: "long" })} disabled={early(day)} tabIndex={sameDay(day, selected) || (!days.some((other) => sameDay(other, selected)) && day.getDate() === 1) ? 0 : -1} onKeyDown={(event) => move(event, day)} onClick={() => { onSelect(day); }}>{day.getDate()}</button>)}
+			</div>
+		</div>
+	);
+}
+
+export function DateField({ label, hint, value, onChange, min }: Omit<Common, "error"> & { value: Date; onChange: (value: Date) => void; min?: Date }) {
+	const { locale } = useKit();
+	const id = useId();
+	const [open, setOpen] = useState(false);
+	const popup = useRef<HTMLDivElement>(null);
+	return (
+		<Popover.Root open={open} onOpenChange={setOpen}>
 			<Field id={id} label={label} hint={hint}><Popover.Trigger id={id} className="bq-input bq-select">{value.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "")}<Icon name="calendar" /></Popover.Trigger></Field>
 			<Popover.Portal>
 				<Popover.Positioner className="bq-positioner" sideOffset={6} align="start">
-					<Popover.Popup className="bq-popup bq-calendar" initialFocus={() => grid.current?.querySelector<HTMLElement>("[aria-pressed=true]") ?? true}>
-						<div className="bq-calendar-top"><b>{month.toLocaleDateString(locale, { month: "long", year: "numeric" }).replace(" г.", "")}</b><Button variant="quiet" size="small" icon="previous" aria-label={t.previousMonth} onClick={() => turn(-1)} /><Button variant="quiet" size="small" icon="next" aria-label={t.nextMonth} onClick={() => turn(1)} /></div>
-						<div className="bq-calendar-days" ref={grid}>
-							{dayNames.map((name) => <span key={name} className="bq-caption">{name}</span>)}
-							{days.map((day) => <button key={day.toDateString()} type="button" className="bq-day bq-num" data-day={day.toDateString()} data-other={day.getMonth() === month.getMonth() ? undefined : ""} data-today={sameDay(day, new Date()) ? "" : undefined} aria-pressed={sameDay(day, value)} aria-label={day.toLocaleDateString(locale, { day: "numeric", month: "long" })} disabled={early(day)} tabIndex={sameDay(day, value) || (!days.some((other) => sameDay(other, value)) && day.getDate() === 1) ? 0 : -1} onKeyDown={(event) => move(event, day)} onClick={() => { onChange(day); setOpen(false); }}>{day.getDate()}</button>)}
-						</div>
+					<Popover.Popup ref={popup} className="bq-popup" style={{padding:0}} initialFocus={() => popup.current?.querySelector<HTMLElement>("[aria-pressed=true]") ?? true}>
+						<Calendar selected={value} min={min} onSelect={(day) => { onChange(day); setOpen(false); }} />
 					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

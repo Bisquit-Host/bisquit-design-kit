@@ -56,11 +56,11 @@ html .bq-switch[data-checked] { background: var(--bq-accent); }
 .bq-switch[data-checked] > span { translate: 18px 0; }
 .bq-line:active .bq-switch > span { scale: .86; }
 .bq-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--bq-raised-hover); color: var(--bq-on-accent); transition: background-color .08s, scale var(--bq-flick); }
-html:not(.dark) .bq-check:not([data-checked]) { background: #d6d6d6; }
+html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background: #d6d6d6; }
 .bq-line:active .bq-check { scale: .86; }
-.bq-check[data-checked] { background: var(--bq-accent); }
+.bq-check:is([data-checked], [data-indeterminate]) { background: var(--bq-accent); }
 .bq-check path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .05s; }
-.bq-check[data-checked] path { stroke-dashoffset: 0; transition: stroke-dashoffset .1s ease-out; }
+.bq-check:is([data-checked], [data-indeterminate]) path { stroke-dashoffset: 0; transition: stroke-dashoffset .1s ease-out; }
 
 .bq-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--min, 140px), 1fr)); gap: 8px; }
 .bq-choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 14px; border-radius: 14px; background: var(--bq-raised); text-align: left; font-weight: 500; cursor: pointer; transition: background-color .15s, box-shadow .15s, scale var(--bq-snap); }
