@@ -1,0 +1,94 @@
+import { Button as BaseButton } from "@base-ui/react/button";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { type ComponentProps, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { iconPaths } from "../../generated/icons";
+import type { IconName } from "../../icons";
+import logo from "../assets/logo.webp";
+
+export function Icon({ name, size }: { name: IconName; size?: number }) {
+	return <svg className="bq-icon" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined} dangerouslySetInnerHTML={{ __html: iconPaths[name] }} />;
+}
+
+export function Loader() {
+	return (
+		<svg className="bq-loader" viewBox="0 0 24 24" aria-hidden="true">
+			<circle cx="12" cy="12" r="9" opacity=".22" />
+			<path d="M12 3a9 9 0 0 1 9 9" />
+		</svg>
+	);
+}
+
+type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> & {
+	/** One "main" per screen or card. */
+	variant?: "main" | "neutral" | "quiet" | "danger";
+	size?: "small" | "medium" | "large";
+	icon?: IconName;
+	/** Stretch to the container. */
+	block?: boolean;
+	state?: "idle" | "busy" | "done";
+};
+
+export function Button({ variant = "neutral", size = "medium", icon, block, state = "idle", children, ...props }: ButtonProps) {
+	const hidden = (when: boolean) => ({ "data-hidden": when ? "" : undefined, "aria-hidden": when || undefined });
+	return (
+		<BaseButton className="bq-button" data-variant={variant} data-size={size} data-block={block ? "" : undefined} data-square={children ? undefined : ""} aria-busy={state === "busy"} {...props}>
+			<span className="bq-button-face">
+				<span {...hidden(state !== "idle")}>{icon && <Icon name={icon} />}{children}</span>
+				<span {...hidden(state !== "busy")}>{state === "busy" && <Loader />}</span>
+				<span className="bq-button-done" {...hidden(state !== "done")}><Icon name="check" size={22} /></span>
+			</span>
+		</BaseButton>
+	);
+}
+
+/** A button with only an icon always explains itself on hover and to screen readers. */
+export function IconButton({ label, ...props }: Omit<ButtonProps, "children"> & { icon: IconName; label: string }) {
+	return <Tip label={label}><Button aria-label={label} variant="quiet" {...props} /></Tip>;
+}
+
+export function Tip({ label, children }: { label: string; children: ReactElement }) {
+	return (
+		<Tooltip.Root>
+			<Tooltip.Trigger render={children} />
+			<Tooltip.Portal>
+				<Tooltip.Positioner className="bq-positioner" sideOffset={8}><Tooltip.Popup className="bq-tip">{label}</Tooltip.Popup></Tooltip.Positioner>
+			</Tooltip.Portal>
+		</Tooltip.Root>
+	);
+}
+
+export function Logo() {
+	return <span className="bq-logo"><img src={logo} alt="" />Bisquit.Host</span>;
+}
+
+export function Card({ flush, children, ...props }: ComponentProps<"div"> & { flush?: boolean }) {
+	return <div {...props} className={`bq-card ${props.className ?? ""}`} data-flush={flush ? "" : undefined}>{children}</div>;
+}
+
+export function Row({ icon, title, detail, children, isNew }: { icon?: ReactNode; title: ReactNode; detail?: ReactNode; children?: ReactNode; isNew?: boolean }) {
+	return (
+		<div className="bq-row" data-new={isNew ? "" : undefined}>
+			{icon}
+			<div className="bq-row-body"><b>{title}</b>{detail && <small>{detail}</small>}</div>
+			{children}
+		</div>
+	);
+}
+
+export function CopyText({ text }: { text: string }) {
+	const [copied, setCopied] = useState(false);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(timer.current), []);
+	const copy = async () => {
+		await navigator.clipboard.writeText(text);
+		setCopied(true);
+		clearTimeout(timer.current);
+		timer.current = setTimeout(() => setCopied(false), 1400);
+	};
+	return (
+		<button type="button" className="bq-copy bq-mono" onClick={copy} aria-label={`Скопировать ${text}`}>
+			{text}
+			<span className="bq-copy-icons"><span data-hidden={copied ? "" : undefined}><Icon name="copy" /></span><span data-hidden={copied ? undefined : ""}><Icon name="check" /></span></span>
+		</button>
+	);
+}

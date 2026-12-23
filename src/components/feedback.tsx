@@ -1,0 +1,121 @@
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { Toast } from "@base-ui/react/toast";
+import { type ReactElement, type ReactNode, useId } from "react";
+import type { IconName } from "../../icons";
+import { Button, Icon, Loader } from "./basics";
+
+export type Tone = "neutral" | "success" | "progress" | "attention" | "danger";
+const TONE_ICON: Record<Tone, IconName> = { neutral: "info", success: "success", progress: "info", attention: "attention", danger: "danger" };
+
+/** A dot for a steady state, a spinner while something is under way. */
+export function Status({ tone, pill, children }: { tone: Tone; pill?: boolean; children: ReactNode }) {
+	return <span className="bq-status" data-tone={tone} data-pill={pill ? "" : undefined}>{tone === "progress" ? <Loader /> : <span className="bq-dot" key={tone} />}{children}</span>;
+}
+
+export function Notice({ tone = "neutral", title, children, action }: { tone?: Tone; title: string; children?: ReactNode; action?: ReactNode }) {
+	return <div className="bq-notice" data-tone={tone}><Icon name={TONE_ICON[tone]} /><div><b>{title}</b>{children && <p>{children}</p>}</div>{action}</div>;
+}
+
+export type Metric = "cpu" | "ram" | "disk";
+export function Meter({ metric, label, value, text }: { metric: Metric; label: string; value: number; text: string }) {
+	return (
+		<div className="bq-meter" data-metric={metric} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-valuetext={text}>
+			<span><Icon name={metric} />{label}</span><span className="bq-num">{text}</span>
+			<span className="bq-meter-track"><i style={{ width: `${Math.min(100, Math.max(value, value > 0 ? 2 : 0))}%` }} /></span>
+		</div>
+	);
+}
+
+/** Recent history of one value, 0 to 100. */
+export function Spark({ points, metric }: { points: number[]; metric: Metric }) {
+	const id = useId();
+	const xy = points.map((p, i) => [(i / (points.length - 1)) * 100, 38 - p * 0.36] as const);
+	const line = xy.map(([x, y], i) => {
+		if (i === 0) return `M${x} ${y}`;
+		const [px, py] = xy[i - 1];
+		const mid = (px + x) / 2;
+		return `C${mid} ${py} ${mid} ${y} ${x} ${y}`;
+	}).join("");
+	return (
+		<svg className="bq-spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" data-metric={metric}>
+			<linearGradient id={id} x2="0" y2="1"><stop stopColor="var(--tone)" stopOpacity=".28" /><stop offset="1" stopColor="var(--tone)" stopOpacity="0" /></linearGradient>
+			<path d={`${line}L100 40L0 40Z`} fill={`url(#${id})`} />
+			<path d={line} fill="none" stroke="var(--tone)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+		</svg>
+	);
+}
+
+const money = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const rubles = (value: number) => `${money.format(value).replace("-", "−")} ₽`;
+
+export function Money({ value }: { value: number }) {
+	const text = rubles(value);
+	return (
+		<span className="bq-money">
+			<span style={{ position: "absolute", clipPath: "inset(50%)" }}>{text}</span>
+			{[...text].map((char, i) => {
+				const key = text.length - i;
+				if (!/\d/.test(char)) return <span key={key} aria-hidden="true" style={{ whiteSpace: "pre" }}>{char}</span>;
+				return <span key={key} className="bq-digit" aria-hidden="true"><span style={{ "--n": char } as React.CSSProperties}>{Array.from({ length: 10 }, (_, n) => <i key={n}>{n}</i>)}</span></span>;
+			})}
+		</span>
+	);
+}
+
+/** Ask before anything that can't be undone. The button says what will happen, never "OK". */
+export function ConfirmDialog({ trigger, title, children, confirm, variant = "danger", onConfirm }: { trigger: ReactElement; title: string; children: ReactNode; confirm: string; variant?: "main" | "danger"; onConfirm: () => void }) {
+	return (
+		<BaseDialog.Root>
+			<BaseDialog.Trigger render={trigger} />
+			<BaseDialog.Portal>
+				<BaseDialog.Backdrop className="bq-backdrop" />
+				<BaseDialog.Popup className="bq-dialog">
+					<BaseDialog.Title className="bq-heading">{title}</BaseDialog.Title>
+					<BaseDialog.Description>{children}</BaseDialog.Description>
+					<div className="bq-dialog-actions"><BaseDialog.Close render={<Button variant="quiet">Отмена</Button>} /><BaseDialog.Close render={<Button variant={variant}>{confirm}</Button>} onClick={onConfirm} /></div>
+				</BaseDialog.Popup>
+			</BaseDialog.Portal>
+		</BaseDialog.Root>
+	);
+}
+
+export type MenuEntry = { label: string; icon: IconName; danger?: boolean; onSelect?: () => void } | "separator";
+export function Menu({ trigger, items }: { trigger: ReactElement; items: MenuEntry[] }) {
+	return (
+		<BaseMenu.Root>
+			<BaseMenu.Trigger render={trigger} />
+			<BaseMenu.Portal>
+				<BaseMenu.Positioner className="bq-positioner" sideOffset={6} align="end">
+					<BaseMenu.Popup className="bq-popup">
+						{items.map((item, i) => item === "separator" ? <BaseMenu.Separator key={i} className="bq-separator" /> : <BaseMenu.Item key={item.label} className="bq-item" data-variant={item.danger ? "danger" : undefined} onClick={item.onSelect}><Icon name={item.icon} />{item.label}</BaseMenu.Item>)}
+					</BaseMenu.Popup>
+				</BaseMenu.Positioner>
+			</BaseMenu.Portal>
+		</BaseMenu.Root>
+	);
+}
+
+export const useToast = () => {
+	const { add } = Toast.useToastManager();
+	return (tone: Tone, title: string, description?: string) => add({ title, description, type: tone });
+};
+
+export function Toasts() {
+	const { toasts } = Toast.useToastManager();
+	return (
+		<Toast.Portal>
+			<Toast.Viewport className="bq-toasts">
+				{toasts.map((toast) => (
+					<Toast.Root key={toast.id} toast={toast} className="bq-toast" swipeDirection={["right", "down"]}>
+						<div className="bq-toast-body" data-tone={toast.type}>
+							<Icon name={TONE_ICON[(toast.type ?? "neutral") as Tone]} />
+							<div><Toast.Title render={<b />} /><Toast.Description render={<p />} /></div>
+							<Toast.Close render={<Button variant="quiet" size="small" icon="close" aria-label="Закрыть" />} />
+						</div>
+					</Toast.Root>
+				))}
+			</Toast.Viewport>
+		</Toast.Portal>
+	);
+}

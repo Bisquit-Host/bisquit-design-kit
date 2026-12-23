@@ -1,0 +1,93 @@
+import { describe, expect, test } from "bun:test";
+import { hsl } from "../generate";
+import { accent, amber, dark, light, springAt, springs } from "../tokens";
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const luminance = (hex: string) => {
+	const [r, g, b] = rgb(hex).map((v) => {
+		const c = v / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+};
+/** `top` at `alpha` over `under`, for tinted badges. */
+const mix = (top: string, under: string, alpha: number) => {
+	const [t, u] = [rgb(top), rgb(under)];
+	return `#${t.map((v, i) => Math.round(v * alpha + u[i] * (1 - alpha)).toString(16).padStart(2, "0")).join("")}`;
+};
+
+for (const [name, mode] of Object.entries({ dark, light })) {
+	describe(`${name} mode text is readable (WCAG AA, 4.5:1)`, () => {
+		for (const bg of ["page", "surface", "overlay", "raised"] as const) {
+			for (const fg of ["text", "textSecondary", "textMuted", "link", "success", "progress", "attention", "danger"] as const) {
+				test(`${fg} on ${bg}`, () => {
+					expect(contrast(mode[fg], mode[bg])).toBeGreaterThanOrEqual(4.5);
+				});
+			}
+		}
+		for (const tone of ["success", "progress", "attention", "danger"] as const) {
+			test(`${tone} badge`, () => {
+				expect(contrast(mode[tone], mix(mode[tone], mode.surface, 0.12))).toBeGreaterThanOrEqual(4.5);
+			});
+		}
+		test("amber badge", () => {
+			expect(contrast(mode.link, mix(accent.base, mode.surface, 0.15))).toBeGreaterThanOrEqual(4.5);
+		});
+	});
+}
+
+test("button text is readable at rest and on hover", () => {
+	expect(contrast(accent.on, accent.base)).toBeGreaterThanOrEqual(4.5);
+	expect(contrast(accent.on, accent.hover)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("the amber scale only gets darker", () => {
+	const steps = Object.values(amber).map(luminance);
+	expect(steps).toEqual([...steps].sort((a, b) => b - a));
+});
+
+test("converting to hsl keeps the exact colour", () => {
+	for (const hex of [...Object.values(dark), ...Object.values(light), ...Object.values(accent), ...Object.values(amber)]) {
+		const [h, s, l] = hsl(hex).replaceAll("%", "").split(" ").map(Number);
+		const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+		const back = [0, 8, 4].map((n) => {
+			const k = (n + h / 30) % 12;
+			return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+		});
+		expect(back).toEqual(rgb(hex));
+	}
+});
+
+test("metric colours stand out from cards", () => {
+	for (const mode of [dark, light]) {
+		for (const metric of ["cpu", "ram", "disk"] as const) expect(contrast(mode[metric], mode.surface)).toBeGreaterThanOrEqual(4.5);
+	}
+});
+
+test("springs arrive, and only the reward visibly bounces", () => {
+	const peak = (name: keyof typeof springs) => Math.max(...Array.from({ length: 200 }, (_, i) => springAt(springs[name], i / 200)));
+	for (const name of ["snap", "settle", "bounce"] as const) expect(springAt(springs[name], 1.5)).toBeCloseTo(1, 2);
+	expect(peak("snap")).toBeLessThan(1.05);
+	expect(peak("settle")).toBeLessThan(1.05);
+	expect(peak("bounce")).toBeGreaterThan(1.1);
+});
+
+for (const [name, mode] of Object.entries({ dark, light })) {
+	test(`${name} mode gray controls are visible on the page, on cards and in dialogs`, () => {
+		expect(contrast(mode.raised, mode.page)).toBeGreaterThanOrEqual(1.12);
+		expect(contrast(mode.raised, mode.surface)).toBeGreaterThanOrEqual(1.12);
+		expect(contrast(mode.raisedHover, mode.overlay)).toBeGreaterThanOrEqual(1.2);
+	});
+	test(`${name} mode notice and delete buttons stand out and stay readable`, () => {
+		for (const tone of ["attention", "danger", "success", "progress"] as const) {
+			const button = mix(mode[tone], mode.surface, 0.34);
+			expect(contrast(button, mix(mode[tone], mode.surface, 0.11))).toBeGreaterThanOrEqual(1.35);
+			expect(contrast(mode.text, button)).toBeGreaterThanOrEqual(4.5);
+		}
+		for (const under of [mode.page, mode.surface]) expect(contrast(mode.danger, mix(mode.danger, under, 0.14))).toBeGreaterThanOrEqual(4.5);
+	});
+}

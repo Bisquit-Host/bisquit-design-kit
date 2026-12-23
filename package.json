@@ -1,0 +1,26 @@
+{
+	"name": "bisquit-design-kit",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "bun --port=3310 site/index.html",
+		"generate": "bun generate.ts",
+		"sync": "bun generate.ts --sync",
+		"check": "bun generate.ts --check",
+		"test": "bun test",
+		"typecheck": "tsc",
+		"build": "bun generate.ts && bun build site/index.html --minify --outdir dist"
+	},
+	"dependencies": {
+		"@base-ui/react": "^1.10.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@iconify-json/lucide": "^1.2.169",
+		"@types/bun": "^1.5.0",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"typescript": "^7.1.2"
+	}
+}
