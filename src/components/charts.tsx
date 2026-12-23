@@ -104,7 +104,8 @@ export function Chart({ title, icon, series, labels, axis, format, tick = format
 	const y = (value: number) => TOP + plotH - ((Math.min(value, top) - bottom) / (top - bottom)) * plotH;
 	const slot = plotW / Math.max(1,count);
 	const x = (i: number) => GUTTER + (kind === "bar" ? slot * (i + 0.5) : (plotW * i) / Math.max(1, count - 1));
-	const every = Math.max(1, Math.ceil(count / Math.max(2, Math.floor(plotW / (kind === "bar" ? 46 : 84)))));
+	const labelWidth = Math.max(kind === "bar" ? 46 : 84, ...axis.map(name => name.length * 7 + 12));
+	const every = Math.max(1, Math.ceil(count / Math.max(1, Math.floor(plotW / labelWidth))));
 	const at = index !== null && index >= 0 && index < count ? index : null;
 
 	const find = (event: PointerEvent<SVGSVGElement>) => {
@@ -147,7 +148,7 @@ export function Chart({ title, icon, series, labels, axis, format, tick = format
 					{width > 0 && (
 						<svg width={width} height={height} tabIndex={0} role="application" aria-label={t.chartHelp(title)} onPointerMove={find} onPointerDown={find} onPointerLeave={() => point(null)} onBlur={() => point(null)} onKeyDown={press} data-still={resized ? "" : undefined}>
 							{ticks.map((value,i) => <g key={i}><line x1={GUTTER} x2={width} y1={y(value)} y2={y(value)} className="bq-grid" />{i % 2 === 0 && <text x={GUTTER - 10} y={y(value) + 4} textAnchor="end" className="bq-axis">{tick(value)}</text>}</g>)}
-							{axis.map((name, i) => (count - 1 - i) % every === 0 && <text key={i} x={x(i)} y={height - 6} textAnchor={kind === "line" && i === count - 1 ? "end" : kind === "line" && i === 0 ? "start" : "middle"} className="bq-axis">{name}</text>)}
+							{axis.map((name, i) => (count - 1 - i) % every === 0 && (i === count - 1 || x(count - 1) - x(i) > labelWidth * 1.5 || i === 0) && <text key={i} x={x(i)} y={height - 6} textAnchor={i === count - 1 && (kind === "line" || slot < labelWidth) ? "end" : i === 0 ? "start" : "middle"} className="bq-axis">{name}</text>)}
 							{limit && <g><line x1={GUTTER} x2={width} y1={y(limit.value)} y2={y(limit.value)} className="bq-limit" /><text x={width} y={y(limit.value) + (y(limit.value) < 24 ? 15 : -6)} textAnchor="end" className="bq-axis bq-limit-name">{limit.label}</text></g>}
 							{kind === "line" ? series.map((one) => {
 								const points = one.values.map((value, i): [number, number] | null => (value === null ? null : [x(i), y(value)]));

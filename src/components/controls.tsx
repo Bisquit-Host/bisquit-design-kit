@@ -66,9 +66,9 @@ export function TextField({ label, icon, error, prefix, suffix, hint, id: suppli
 	);
 }
 
-export function Select({ label, options, value, onChange, disabled, readOnly, placeholder, inputRef, name }: { label: string; options: (Option & { disabled?: boolean })[]; disabled?: boolean; readOnly?: boolean; placeholder?: string; inputRef?: React.Ref<HTMLInputElement>; name?: string; value: string; onChange: (value: string) => void }) {
+export function Select({ label, options, value, onChange, disabled, readOnly, placeholder, inputRef, name }: { label: string; options: (Option & { disabled?: boolean })[]; disabled?: boolean; readOnly?: boolean; placeholder?: string; inputRef?: React.Ref<HTMLInputElement>; name?: string; value: string | null; onChange: (value: string) => void }) {
 	return (
-		<BaseSelect.Root disabled={disabled} readOnly={readOnly} inputRef={inputRef} name={name} items={options} value={value} onValueChange={(next) => next && onChange(next)}>
+		<BaseSelect.Root disabled={disabled} readOnly={readOnly} inputRef={inputRef} name={name} items={options} value={value} onValueChange={(next) => next !== null && onChange(next)}>
 			<div className="bq-field">
 				<BaseSelect.Label className="bq-field-label">{label}</BaseSelect.Label>
 				<BaseSelect.Trigger className="bq-input bq-select"><BaseSelect.Value placeholder={placeholder} /><Icon name="choose" /></BaseSelect.Trigger>

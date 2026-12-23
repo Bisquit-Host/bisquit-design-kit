@@ -70,6 +70,8 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-choice:hover { background: var(--bq-raised-hover); }
 .bq-choice:hover small { color: var(--bq-text-secondary); }
 .bq-choice:active { scale: .97; }
+.bq-choice:focus, .bq-switch:focus, .bq-check:focus { outline: 2px solid var(--bq-link); outline-offset: 2px; }
+.bq-choice[data-checked]:focus { box-shadow: none; }
 .bq-choice[data-checked] { background: color-mix(in srgb, var(--bq-accent) 14%, var(--bq-surface)); box-shadow: inset 0 0 0 2px var(--bq-accent); }
 .bq-choice small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--bq-text-muted); }
 .bq-choice-mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-left: auto; border-radius: 99px; background: var(--bq-accent); color: var(--bq-on-accent); scale: 0; transition: scale var(--bq-exit); }
@@ -80,7 +82,7 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-field-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--bq-text-secondary); }
 .bq-input { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--bq-height-medium); padding: 0 14px; border: 0; border-radius: var(--bq-radius-control); background: var(--bq-raised); color: var(--bq-text); box-shadow: inset 0 0 0 2px transparent; transition: background-color .15s, box-shadow .15s; }
 .bq-input:hover { background: var(--bq-raised-hover); }
-.bq-input:is(:focus, :focus-within, [data-popup-open]) { outline: 0; box-shadow: inset 0 0 0 2px var(--bq-link); }
+.bq-input:is(:focus, :focus-within, [data-popup-open]):not(:has(button:focus-visible)) { outline: 0; box-shadow: inset 0 0 0 2px var(--bq-link); }
 .bq-input > input { flex: 1; min-width: 0; height: var(--bq-height-medium); padding: 0; border: 0; outline: 0; background: none; }
 .bq-input ::placeholder { color: var(--bq-text-muted); opacity: 1; }
 .bq-input > .bq-icon { color: var(--bq-text-muted); }
@@ -95,6 +97,7 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-slider-thumb { width: 24px; height: 24px; border-radius: 99px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); transition: scale var(--bq-snap); }
 .bq-slider-thumb:hover { scale: 1.08; }
 .bq-slider-thumb[data-dragging] { scale: 1.2; }
+.bq-slider-thumb input:focus { outline: none; }
 .bq-slider-thumb:focus-within { outline: 2px solid var(--bq-link); outline-offset: 2px; }
 
 /* ---- Tabs and navigation. One highlight slides between items. ---- */

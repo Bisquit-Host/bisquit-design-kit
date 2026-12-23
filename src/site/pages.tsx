@@ -3,7 +3,7 @@ import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
 import { Button, Card, CopyText, Icon, IconButton, Loader, Row } from "../components/basics";
 import { Checkbox, Choices, Select, Slider, Switch, Tabs, TextField } from "../components/controls";
-import { ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../components/feedback";
+import { Dialog, DialogClose, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../components/feedback";
 
 export function Page({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
 	return <><header className="page-head"><h1 className="bq-display">{title}</h1><p>{intro}</p></header>{children}</>;
@@ -86,9 +86,33 @@ export function StatusPage() {
 }
 
 export function Overlays() {
+	const [editing, setEditing] = useState(false);
+	const [enabled, setEnabled] = useState(true);
+	const [name, setName] = useState("Survival");
 	const toast = useToast();
 	return (
 		<Page title="Dialogs, menus, toasts" intro="They grow from what you clicked and leave faster than they came.">
+			<Section title="Edit a server">
+				<Card className="demo">
+					<Dialog open={editing} onOpenChange={setEditing} title={name} trigger={<Button data-example="edit" icon="edit">Изменить</Button>}
+						footer={<><DialogClose render={<Button variant="quiet">Отмена</Button>} /><Button variant="main" form="server-settings" type="submit">Сохранить</Button></>}>
+						<form id="server-settings" className="stack" onSubmit={(event) => {
+							event.preventDefault();
+							setName(String(new FormData(event.currentTarget).get("server")));
+							setEditing(false);
+						}}>
+							<TextField name="server" label="Имя сервера" defaultValue={name} required />
+							<TextField type="password" autoComplete="new-password" label="Пароль" hint="Оставьте пустым, чтобы сохранить прежний" />
+						</form>
+					</Dialog>
+					<Popover trigger={<Button icon="info">Адрес</Button>} title={name}><CopyText text="203.0.113.10:25565" /></Popover>
+					<Menu trigger={<Button icon="more">Параметры</Button>} items={[
+						{ label: "Уведомления", checked: enabled, onCheckedChange: setEnabled },
+						{ label: "Открыть панель", href: "#server" },
+						{ label: "Восстановить", disabled: true },
+					]} />
+				</Card>
+			</Section>
 			<Section title="Dialog" note="Only for things that can't be undone, or a short task. The button names the action."><Card className="demo"><ConfirmDialog trigger={<Button variant="danger" icon="delete">Удалить бэкап</Button>} title="Удалить бэкап?" confirm="Удалить" onConfirm={() => toast("success", "Бэкап удалён")}>«Перед обновлением», 1,2 ГБ. Восстановить его не получится.</ConfirmDialog></Card></Section>
 			<Section title="Menu" note="Dangerous items go last, after a line."><Card className="demo"><Menu trigger={<Button icon="more">Действия</Button>} items={[{ label: "Переименовать", icon: "edit" }, { label: "Скачать", icon: "download" }, { label: "Скопировать адрес", icon: "copy" }, "separator", { label: "Удалить", icon: "delete", danger: true }]} /></Card></Section>
 			<Section title="Toast" note="Confirms something that already happened. Swipe it away, or wait four seconds."><Card className="demo"><Button onClick={() => toast("success", "Настройки сохранены")}>Success</Button><Button onClick={() => toast("danger", "Не удалось сохранить", "Нет связи с сервером. Попробуйте ещё раз.")}>Error</Button></Card></Section>

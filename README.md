@@ -38,6 +38,16 @@ import { Button, KitProvider, useToast } from "@bisquit-host/design-kit";
 - Wherever a component takes an icon, give it a name from `icons.ts` or any icon component of your own.
 - Apps that aren't React take the look only: `tokens.css` for values, or `styles.css` for the `bq-` classes too.
 
+## Composing product screens
+
+Set `brand={{ name, logo }}` on KitProvider. Both values are optional. Change `language` when the product locale changes. Set `--bq-accent`, `--bq-accent-hover` and `--bq-on-accent` on the root for a different action colour. Use `--bq-link` for text contrast.
+
+- Use the main entry for complete controls. Dialog, Drawer and Popover accept `open` and `onOpenChange`. The overlays page shows a form with a submit button in its footer. Menu entries take links, disabled state and checkbox handlers.
+- Use `@bisquit-host/design-kit/parts` with Tailwind for individually styled triggers, panels, fields, grouped selects, table cells and other building blocks. The CSS import order above declares the layers before Tailwind registers its own. Utilities such as `bg-page`, `bg-surface`, `text-text-muted`, `text-link` and `bg-action` follow the selected theme.
+- For React Hook Form, install react-hook-form 7 and import Form, FormField, FormItem, FormLabel, FormControl and FormMessage from `@bisquit-host/design-kit/form`. Inputs accept the caller's ref directly.
+- Pass Table the current page, a controlled `serverSort` and `pagination` for remote data. Use TableLink inside a cell when a row also contains buttons or inputs. Use VirtualRows for fixed-height lists. Chart accepts `embedded` inside an existing card and `renderReadout` for related values.
+- Use `toast` from callbacks outside React and `useToast()` in components. Both share KitProvider's viewport.
+
 ## Release a version
 
 Raise `version` in `package.json`, commit, then push a tag with the same number: `git tag v0.2.0 && git push origin v0.2.0`. GitHub checks it, publishes it and installs it once to be sure. While the version starts with 0, a change that breaks products raises the middle number.

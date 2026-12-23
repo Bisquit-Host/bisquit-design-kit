@@ -9,7 +9,6 @@ import { useKit } from "./provider.tsx";
 export type Column<T> = {
 	key: string;
 	label: string;
-	
 	/** Makes the column sortable. */
 	sort?: (row: T) => string | number;
 	/** Numbers and dates line up on the right. */
@@ -81,6 +80,13 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 	const [shownCount, setShownCount] = useState(count);
 	if (count > 0 && count !== shownCount) setShownCount(count);
 	const picks = !!selected;
+	const visible = rows.map(rowKey);
+	const picked = visible.filter(key => selected?.has(key)).length;
+	const toggleVisible = () => {
+		const next = new Set(selected);
+		for (const key of visible) picked === rows.length ? next.delete(key) : next.add(key);
+		onSelect?.(next);
+	};
 	const width = columns.length + (picks ? 1 : 0) + (actions || renderActions ? 1 : 0);
 
 	// Shift extends the choice of rows, so it must not select the page text as well.
@@ -89,7 +95,7 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 			<table data-list={list ? "" : undefined} className="bq-table" data-dense={dense ? "" : undefined} aria-label={label} aria-busy={loading}>
 				<thead>
 					<tr>
-						{picks && <th className="bq-cell-check"><Check label={t.selectAll} state={count === 0 ? "off" : count === rows.length ? "on" : "some"} onToggle={() => onSelect?.(new Set(count === rows.length ? [] : rows.map(rowKey)))} /></th>}
+						{picks && <th className="bq-cell-check"><Check label={t.selectAll} state={picked === 0 ? "off" : picked === rows.length ? "on" : "some"} onToggle={toggleVisible} /></th>}
 						{columns.map((column) => {
 							const active = sort?.key === column.key;
 							return (

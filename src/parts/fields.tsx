@@ -21,7 +21,7 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 }
 
 const field =
-  "w-full min-w-0 bg-[var(--control-fill,var(--bq-raised))] border-raised-hover rounded-lg border-0 px-2.5 text-base md:text-sm transition-[color,box-shadow] placeholder:text-text-muted outline-none focus-visible:border-action focus-visible:ring-action/50 focus-visible:ring-[3px] aria-invalid:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full min-w-0 bg-[var(--control-fill,var(--bq-raised))] border-raised-hover rounded-lg border-0 px-2.5 text-base md:text-sm transition-[color,box-shadow] placeholder:text-text-muted outline-none focus:border-action focus:ring-action/50 focus:ring-[3px] data-popup-open:ring-action/50 data-popup-open:ring-[3px] aria-invalid:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <Native
@@ -92,7 +92,7 @@ export function Switch({
       data-slot="switch"
       data-size={size}
       className={classes(
-        "bq-switch focus-visible:ring-action/50 focus-visible:ring-3 peer data-disabled:opacity-50",
+        "bq-switch peer data-disabled:opacity-50",
         className,
       )}
       {...props}
@@ -106,7 +106,7 @@ export function Checkbox({ className, ...props }: Check.Root.Props) {
     <Check.Root
       data-slot="checkbox"
       className={classes(
-        "bq-check focus-visible:ring-action/50 focus-visible:ring-3 peer disabled:opacity-50",
+        "bq-check peer disabled:opacity-50",
         className,
       )}
       {...props}
@@ -157,7 +157,7 @@ export function NumberFieldInput({ className, ...props }: ComponentProps<"input"
     <input
       data-slot="input"
       className={classes(
-        "flex h-10 w-full rounded-lg border-0 border-raised-hover bg-[var(--control-fill,var(--bq-raised))] py-2 text-sm text-center ring-offset-page placeholder:text-text-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-lg border-0 border-raised-hover bg-[var(--control-fill,var(--bq-raised))] py-2 text-sm text-center placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-action disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}

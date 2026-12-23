@@ -27,11 +27,11 @@ export function Nav({ label, items, current, onSelect, rail, onNavigate }: { lab
 	const holderId = holder && "id" in holder ? holder.id : undefined;
 	const [open, setOpen] = useState<ReadonlySet<string>>(new Set(holderId ? [holderId] : []));
 	const [previous, setPrevious] = useState(holderId);
- if (holderId !== previous) {
- setPrevious(holderId);
- if (holderId) setOpen(new Set(open).add(holderId));
- }
- const activeItem=highlightedItem(current,holderId,open,!!rail);
+	if (holderId !== previous) {
+		setPrevious(holderId);
+		if (holderId) setOpen(new Set(open).add(holderId));
+	}
+	const activeItem = highlightedItem(current, holderId, open, !!rail);
 	const highlight = useRef<HTMLSpanElement>(null);
 	const ref = useRef<HTMLElement>(null);
 	const lastItem = useRef<HTMLElement | null>(null);
