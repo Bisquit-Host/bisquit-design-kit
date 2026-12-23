@@ -1,0 +1,225 @@
+import { Combobox } from "@base-ui/react/combobox";
+import { NumberField as BaseNumber } from "@base-ui/react/number-field";
+import { OTPField } from "@base-ui/react/otp-field";
+import { Popover } from "@base-ui/react/popover";
+import { type ComponentProps, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import { Button, Card, Icon, IconButton } from "./basics";
+
+/** Label above, hint or error below. Every field in this file is built on it. */
+function Field({ id, label, hint, error, extra, children }: { id: string; label?: string; hint?: ReactNode; error?: string; extra?: ReactNode; children: ReactNode }) {
+	return (
+		<div className="bq-field">
+			{(label || extra) && <div className="bq-field-top">{label && <label className="bq-field-label" htmlFor={id}>{label}</label>}{extra}</div>}
+			{children}
+			{error ? <span className="bq-field-error" id={`${id}-note`}><Icon name="danger" />{error}</span> : hint && <span className="bq-caption" id={`${id}-note`}>{hint}</span>}
+		</div>
+	);
+}
+const noted = (id: string, error?: string, hint?: ReactNode) => ({ id, "aria-invalid": !!error || undefined, "aria-describedby": error || hint ? `${id}-note` : undefined });
+
+type Common = { label?: string; hint?: ReactNode; error?: string };
+
+/** Grows with its text up to `rows`, then scrolls. Counts characters only when the limit gets close. */
+export function TextArea({ label, hint, error, rows = 8, maxLength, ...props }: Common & Omit<ComponentProps<"textarea">, "value"> & { value: string }) {
+	const id = useId();
+	const left = maxLength === undefined ? Number.POSITIVE_INFINITY : maxLength - props.value.length;
+	return (
+		<Field id={id} label={label} hint={hint} error={error} extra={maxLength !== undefined && left <= maxLength * 0.2 && <span className="bq-caption bq-num" data-low={left <= 0 ? "" : undefined}>Осталось {Math.max(0, left)}</span>}>
+			<textarea className="bq-input bq-textarea" maxLength={maxLength} style={{ "--rows": rows } as React.CSSProperties} data-invalid={error ? "" : undefined} {...noted(id, error, hint)} {...props} />
+		</Field>
+	);
+}
+
+/** Hold a button to run through values, or drag across the label. */
+export function NumberField({ label, hint, error, unit, value, onChange, min, max, step = 1, big = step * 10 }: Common & { unit?: string; value: number | null; onChange: (value: number | null) => void; min?: number; max?: number; step?: number; big?: number }) {
+	const id = useId();
+	return (
+		<BaseNumber.Root id={id} value={value} onValueChange={(next) => onChange(next)} min={min} max={max} step={step} largeStep={big} locale="ru-RU">
+			<Field id={id} hint={hint} error={error} extra={label && <BaseNumber.ScrubArea className="bq-scrub"><label className="bq-field-label" htmlFor={id}>{label}</label><BaseNumber.ScrubAreaCursor><Icon name="choose" /></BaseNumber.ScrubAreaCursor></BaseNumber.ScrubArea>}>
+				<BaseNumber.Group className="bq-input bq-number" data-invalid={error ? "" : undefined}>
+					<BaseNumber.Input className="bq-num" aria-invalid={!!error || undefined} aria-describedby={error || hint ? `${id}-note` : undefined} />
+					{unit && <span className="bq-unit">{unit}</span>}
+					<span className="bq-stepper"><BaseNumber.Decrement aria-label="Меньше"><Icon name="remove" size={16} /></BaseNumber.Decrement><BaseNumber.Increment aria-label="Больше"><Icon name="add" size={16} /></BaseNumber.Increment></span>
+				</BaseNumber.Group>
+			</Field>
+		</BaseNumber.Root>
+	);
+}
+
+type Choice = { value: string; label: string };
+/** Several picks from a known list. Typing filters it. */
+export function MultiSelect({ label, hint, error, options, value, onChange, placeholder = "Выберите", none = "Ничего не нашлось" }: Common & { options: Choice[]; value: string[]; onChange: (value: string[]) => void; placeholder?: string; none?: string }) {
+	const id = useId();
+	const box = useRef<HTMLDivElement>(null);
+	const picked = value.map((key) => options.find((option) => option.value === key)).filter((option) => option !== undefined);
+	return (
+		<Combobox.Root items={options} multiple value={picked} onValueChange={(next: Choice[], details) => {
+			// Escape closes the list. By default it would also throw away everything picked so far.
+			if (details.reason === "escape-key") return details.cancel();
+			onChange(next.map((option) => option.value));
+		}} isItemEqualToValue={(a: Choice, b: Choice) => a.value === b.value}>
+			<Field id={id} label={label} hint={hint} error={error}>
+				<Combobox.Chips className="bq-input bq-chips" ref={box} data-invalid={error ? "" : undefined}>
+					{picked.map((option) => <Combobox.Chip key={option.value} className="bq-chip" aria-label={option.label}>{option.label}<Combobox.ChipRemove className="bq-chip-remove" aria-label={`Убрать ${option.label}`}><Icon name="close" size={13} /></Combobox.ChipRemove></Combobox.Chip>)}
+					<Combobox.Input placeholder={picked.length ? "" : placeholder} {...noted(id, error, hint)} />
+					<Combobox.Trigger className="bq-chips-open" aria-label="Показать список"><Icon name="choose" /></Combobox.Trigger>
+				</Combobox.Chips>
+			</Field>
+			<Combobox.Portal>
+				<Combobox.Positioner className="bq-positioner" sideOffset={6} anchor={box}>
+					<Combobox.Popup className="bq-popup bq-options">
+						<Combobox.Empty className="bq-options-none">{none}</Combobox.Empty>
+						<Combobox.List>{(option: Choice) => <Combobox.Item key={option.value} value={option} className="bq-item">{option.label}<Combobox.ItemIndicator className="bq-item-check"><Icon name="check" /></Combobox.ItemIndicator></Combobox.Item>}</Combobox.List>
+					</Combobox.Popup>
+				</Combobox.Positioner>
+			</Combobox.Portal>
+		</Combobox.Root>
+	);
+}
+
+/** Free values: names, addresses, domains. Enter, comma or space adds one; pasting a list adds them all. */
+export function TagsField({ label, hint, value, onChange, check, placeholder }: Omit<Common, "error"> & { value: string[]; onChange: (value: string[]) => void; /** Returns what is wrong with a value, if anything. */ check?: (tag: string) => string | undefined; placeholder?: string }) {
+	const id = useId();
+	const [text, setText] = useState("");
+	const [error, setError] = useState<string>();
+	const [doomed, setDoomed] = useState(false);
+	const input = useRef<HTMLInputElement>(null);
+	const add = (raw: string) => {
+		const next = [...value];
+		const rejected: string[] = [];
+		let problem: string | undefined;
+		for (const tag of raw.split(/[\s,;]+/).filter(Boolean)) {
+			const wrong = check?.(tag);
+			if (wrong) {
+				problem ??= wrong;
+				rejected.push(tag);
+			} else if (!next.includes(tag)) next.push(tag);
+		}
+		setError(problem);
+		setText(rejected.join(" "));
+		if (next.length !== value.length) onChange(next);
+	};
+	const press = (event: KeyboardEvent<HTMLInputElement>) => {
+		if (["Enter", ",", " "].includes(event.key)) {
+			event.preventDefault();
+			if (text.trim()) add(text);
+		} else if (event.key === "Backspace" && !text && value.length) {
+			// The first Backspace marks the last tag, the second removes it.
+			if (doomed) onChange(value.slice(0, -1));
+			setDoomed(!doomed);
+			return;
+		}
+		setDoomed(false);
+	};
+	return (
+		<Field id={id} label={label} hint={hint} error={error}>
+			<div className="bq-input bq-chips" data-invalid={error ? "" : undefined} onMouseDown={(event) => { if (event.target === event.currentTarget) { event.preventDefault(); input.current?.focus(); } }}>
+				{value.map((tag, i) => <span key={tag} className="bq-chip" data-doomed={doomed && i === value.length - 1 ? "" : undefined}>{tag}<button type="button" className="bq-chip-remove" aria-label={`Убрать ${tag}`} onClick={() => { onChange(value.filter((other) => other !== tag)); input.current?.focus(); }}><Icon name="close" size={13} /></button></span>)}
+				<input ref={input} value={text} placeholder={value.length ? "" : placeholder} onKeyDown={press} onChange={(event) => { setText(event.target.value); setError(undefined); }} onPaste={(event) => { event.preventDefault(); add(`${text}${event.clipboardData.getData("text")}`); }} onBlur={() => { setDoomed(false); if (text.trim()) add(text); }} {...noted(id, error, hint)} />
+			</div>
+		</Field>
+	);
+}
+
+export type Pair = { id: string; key: string; value: string };
+/** Names and values, such as environment variables. */
+export function PairsField({ pairs, onChange, fixed }: { pairs: Pair[]; onChange: (pairs: Pair[]) => void; /** Names that belong to the server and can't be renamed or removed. */ fixed?: ReadonlySet<string> }) {
+	const list = useRef<HTMLDivElement>(null);
+	const change = (id: string, part: Partial<Pair>) => onChange(pairs.map((pair) => (pair.id === id ? { ...pair, ...part } : pair)));
+	const add = () => {
+		onChange([...pairs, { id: crypto.randomUUID(), key: "", value: "" }]);
+		requestAnimationFrame(() => [...(list.current?.querySelectorAll(".bq-pair") ?? [])].at(-1)?.querySelector("input")?.focus());
+	};
+	return (
+		<div className="bq-pairs" ref={list}>
+			{pairs.map((pair, i) => {
+				const locked = fixed?.has(pair.key);
+				// Only the later one is wrong.
+				const twice = !!pair.key && pairs.findIndex((other) => other.key === pair.key) < i;
+				return (
+					<div className="bq-pair" key={pair.id}>
+						{locked ? <span className="bq-mono bq-pair-name">{pair.key}</span> : <div className="bq-input" data-invalid={twice ? "" : undefined}><input className="bq-mono" aria-label="Имя" aria-invalid={twice || undefined} placeholder="ИМЯ" value={pair.key} onChange={(event) => change(pair.id, { key: event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_") })} /></div>}
+						<div className="bq-input"><input className="bq-mono" aria-label={`Значение ${pair.key}`} placeholder="значение" value={pair.value} onChange={(event) => change(pair.id, { value: event.target.value })} /></div>
+						{locked ? <span /> : <IconButton size="small" icon="delete" label="Удалить" onClick={() => onChange(pairs.filter((other) => other.id !== pair.id))} />}
+						{twice && <span className="bq-field-error"><Icon name="danger" />Имя {pair.key} уже есть</span>}
+					</div>
+				);
+			})}
+			<div><Button size="small" icon="add" onClick={add}>Добавить</Button></div>
+		</div>
+	);
+}
+
+/** The code from an app or an email. Paste works, and the last digit sends it. */
+export function CodeField({ label, length = 6, error, value, onChange, onComplete, disabled }: { label: string; length?: number; error?: string; value: string; onChange: (value: string) => void; onComplete: (value: string) => void; disabled?: boolean }) {
+	const id = useId();
+	return (
+		<Field id={id} label={label} error={error}>
+			<OTPField.Root id={id} className="bq-code-field" length={length} value={value} onValueChange={onChange} onValueComplete={onComplete} disabled={disabled} data-shake={error ? "" : undefined}>
+				{Array.from({ length }, (_, i) => <OTPField.Input key={i} className="bq-input bq-num" aria-label={`Цифра ${i + 1}`} />)}
+			</OTPField.Root>
+		</Field>
+	);
+}
+
+const sameDay = (a?: Date, b?: Date) => !!a && !!b && a.toDateString() === b.toDateString();
+const DAY_NAMES = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
+export function DateField({ label, hint, value, onChange, min }: Omit<Common, "error"> & { value: Date; onChange: (value: Date) => void; min?: Date }) {
+	const id = useId();
+	const [open, setOpen] = useState(false);
+	const [month, setMonth] = useState(new Date(value.getFullYear(), value.getMonth(), 1));
+	const grid = useRef<HTMLDivElement>(null);
+	const lead = (month.getDay() + 6) % 7;
+	const days = Array.from({ length: Math.ceil((lead + new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()) / 7) * 7 }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i - lead + 1));
+	const turn = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
+	const early = (day: Date) => !!min && day < new Date(min.getFullYear(), min.getMonth(), min.getDate());
+	const move = (event: KeyboardEvent, day: Date) => {
+		const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+		if (!by) return;
+		event.preventDefault();
+		const to = new Date(day.getFullYear(), day.getMonth(), day.getDate() + by);
+		if (early(to)) return;
+		setMonth(new Date(to.getFullYear(), to.getMonth(), 1));
+		requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(`[data-day="${to.toDateString()}"]`)?.focus());
+	};
+	return (
+		<Popover.Root open={open} onOpenChange={(next) => { setOpen(next); if (next) setMonth(new Date(value.getFullYear(), value.getMonth(), 1)); }}>
+			<Field id={id} label={label} hint={hint}><Popover.Trigger id={id} className="bq-input bq-select">{value.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "")}<Icon name="calendar" /></Popover.Trigger></Field>
+			<Popover.Portal>
+				<Popover.Positioner className="bq-positioner" sideOffset={6} align="start">
+					<Popover.Popup className="bq-popup bq-calendar" initialFocus={() => grid.current?.querySelector<HTMLElement>("[aria-pressed=true]") ?? true}>
+						<div className="bq-calendar-top"><b>{month.toLocaleDateString("ru-RU", { month: "long", year: "numeric" }).replace(" г.", "")}</b><Button variant="quiet" size="small" icon="previous" aria-label="Предыдущий месяц" onClick={() => turn(-1)} /><Button variant="quiet" size="small" icon="next" aria-label="Следующий месяц" onClick={() => turn(1)} /></div>
+						<div className="bq-calendar-days" ref={grid}>
+							{DAY_NAMES.map((name) => <span key={name} className="bq-caption">{name}</span>)}
+							{days.map((day) => <button key={day.toDateString()} type="button" className="bq-day bq-num" data-day={day.toDateString()} data-other={day.getMonth() === month.getMonth() ? undefined : ""} data-today={sameDay(day, new Date()) ? "" : undefined} aria-pressed={sameDay(day, value)} aria-label={day.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} disabled={early(day)} tabIndex={sameDay(day, value) || (!days.some((other) => sameDay(other, value)) && day.getDate() === 1) ? 0 : -1} onKeyDown={(event) => move(event, day)} onClick={() => { onChange(day); setOpen(false); }}>{day.getDate()}</button>)}
+						</div>
+					</Popover.Popup>
+				</Popover.Positioner>
+			</Popover.Portal>
+		</Popover.Root>
+	);
+}
+
+/** One group of settings. */
+export function Settings({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+	return <Card className="bq-settings"><h3 className="bq-heading">{title}</h3>{note && <p className="bq-secondary">{note}</p>}{children}</Card>;
+}
+
+/** What it is on the left, the control on the right. On phones the control goes underneath. */
+export function Setting({ title, detail, wide, children }: { title: string; detail?: ReactNode; /** Long controls take the whole width. */ wide?: boolean; children: ReactNode }) {
+	return <div className="bq-setting" data-wide={wide ? "" : undefined}><div><b>{title}</b>{detail && <p>{detail}</p>}</div><div>{children}</div></div>;
+}
+
+/** Appears once something differs from what is saved, and leaves when it no longer does. */
+export function SaveBar({ changes, state = "idle", onSave, onReset }: { changes: number; state?: "idle" | "busy" | "done"; onSave: () => void; onReset: () => void }) {
+	const [shown, setShown] = useState(changes);
+	if (changes > 0 && changes !== shown) setShown(changes);
+	const open = changes > 0 || state !== "idle";
+	return (
+		<div className="bq-save" data-open={open ? "" : undefined} inert={!open} role="region" aria-label="Несохранённые изменения">
+			<span>Не сохранено: <span className="bq-num">{shown}</span></span>
+			<Button size="small" variant="quiet" disabled={state !== "idle"} onClick={onReset}>Сбросить</Button>
+			<Button size="small" variant="main" state={state} onClick={onSave}>Сохранить</Button>
+		</div>
+	);
+}

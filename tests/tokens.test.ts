@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { hsl } from "../generate";
-import { accent, amber, dark, light, springAt, springs } from "../tokens";
+import { niceMax } from "../src/components/charts";
+import { accent, amber, dark, light, series, springAt, springs } from "../tokens";
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 const luminance = (hex: string) => {
@@ -93,3 +94,14 @@ for (const [name, mode] of Object.entries({ dark, light })) {
 		expect(contrast(mode.textSecondary, mode.raisedHover)).toBeGreaterThanOrEqual(4.5);
 	});
 }
+
+test("chart axes end on round numbers above the data", () => {
+	expect([0, 0.7, 7, 97, 211, 250, 1287].map(niceMax)).toEqual([1, 0.8, 8, 100, 250, 300, 1500]);
+	for (let value = 1; value < 5000; value += 7) expect(niceMax(value)).toBeGreaterThan(value);
+});
+
+test("chart series are visible on cards", () => {
+	expect(series.dark.length).toBe(series.light.length);
+	for (const hex of series.dark) expect(contrast(hex, dark.surface)).toBeGreaterThanOrEqual(3);
+	for (const hex of series.light) expect(contrast(hex, light.surface)).toBeGreaterThanOrEqual(2);
+});

@@ -22,8 +22,8 @@ export function Notice({ tone = "neutral", title, children, action }: { tone?: T
 }
 
 /** Folds its content away when `open` turns false. `gap` is the space the parent puts after it. */
-export function Reveal({ open, gap = 0, children }: { open: boolean; gap?: number; children: ReactNode }) {
-	return <div className="bq-reveal" data-open={open ? "" : undefined} inert={!open} style={{ "--gap": `${gap}px` } as React.CSSProperties}><div>{children}</div></div>;
+export function Reveal({ open, gap = 0, late, children }: { open: boolean; gap?: number; /** Wait until people have seen what made it unnecessary. */ late?: boolean; children: ReactNode }) {
+	return <div className="bq-reveal" data-open={open ? "" : undefined} data-late={late ? "" : undefined} inert={!open} style={{ "--gap": `${gap}px` } as React.CSSProperties}><div>{children}</div></div>;
 }
 
 export type Metric = "cpu" | "ram" | "disk";

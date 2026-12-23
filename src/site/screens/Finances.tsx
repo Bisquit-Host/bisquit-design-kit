@@ -36,7 +36,7 @@ export function FinancesScreen() {
 	return (
 		<Shell label="Разделы кабинета" items={CLIENT_NAV} start="finances">
 				<h2 className="bq-title">Финансы</h2>
-				<Reveal open={short} gap={16}><Notice tone="attention" title="25 декабря не хватит на продление" action={<Button size="small" onClick={() => setAmount("500")}>Добавить 500 ₽</Button>}>Survival стоит 690 ₽ в месяц, на балансе {rubles(shortBalance)}.</Notice></Reveal>
+				<Reveal late open={short} gap={16}><Notice tone="attention" title="25 декабря не хватит на продление" action={<Button size="small" onClick={() => setAmount("500")}>Добавить 500 ₽</Button>}>Survival стоит 690 ₽ в месяц, на балансе {rubles(shortBalance)}.</Notice></Reveal>
 				<div className="finances">
 					<div className="stack">
 						<Card>

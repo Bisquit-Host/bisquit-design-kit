@@ -144,3 +144,9 @@ export function springCss(spring: { stiffness: number; damping: number }) {
 	points[32] = 1;
 	return { ms: Math.round(seconds * 1000), ease: `linear(${points.join(", ")})` };
 }
+
+/**
+ * Lines and bars that share one chart, in this order and never more than four; the rest becomes "Other".
+ * Checked for colour-blind readers next to each other. CPU, RAM and disk are not, so they never share a chart.
+ */
+export const series = { dark: ["#3987e5", "#d95926", "#199e70", "#c98500"], light: ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"], other: "#8a8a8a" };
