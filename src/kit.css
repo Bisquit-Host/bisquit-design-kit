@@ -445,6 +445,12 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 
 /* ---- Charts ---- */
 .bq-chart { display: grid; gap: 12px; min-width: 0; padding: 18px 20px 12px; }
+.bq-chart[data-embedded] { background: transparent; padding: 0; border-radius: 0; overflow: visible; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.bq-chart[data-embedded] .bq-chart-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.bq-chart[data-embedded] .bq-chart-top { align-items:center; min-height:32px; }
+.bq-chart[data-embedded] .bq-chart-top > .bq-button, .bq-chart[data-embedded] .bq-chart-table { margin:0; }
+.bq-chart[data-embedded] .bq-readout { margin:0; font-size:13px; column-gap:12px; }
+.bq-chart[data-embedded] .bq-readout b { font-size:14px; line-height:20px; letter-spacing:normal; }
 .bq-chart-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .bq-chart-top > .bq-button { margin: -4px -8px 0 0; }
 .bq-chart-title { display: flex; align-items: center; gap: 8px; font: 500 15px/22px var(--bq-font); color: var(--bq-text-secondary); } .bq-chart-title > .bq-icon { color: var(--tone, var(--bq-text-muted)); }
 .bq-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: 2px; }
