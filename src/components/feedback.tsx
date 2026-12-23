@@ -123,6 +123,17 @@ export function Menu({ trigger, items, side = "bottom", title }: { trigger: Reac
 	);
 }
 
+/** Queries and other code outside React can post to the same viewport. */
+export const toastManager = Toast.createToastManager();
+type Options = { description?: ReactNode; duration?: number };
+const notify = (type: Tone, timeout?: number) => (title: ReactNode, { description, duration = timeout }: Options = {}) =>
+	toastManager.add({ title, type, description, timeout: duration });
+export const toast = {
+	success: notify("success"), error: notify("danger"), warning: notify("attention"),
+	message: notify("neutral"), info: notify("neutral"), loading: notify("progress", 0),
+	dismiss: toastManager.close,
+};
+
 export const useToast = () => {
 	const { add } = Toast.useToastManager();
 	return (tone: Tone, title: string, description?: string) => add({ title, description, type: tone });

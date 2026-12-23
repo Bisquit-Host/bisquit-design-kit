@@ -3,7 +3,6 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { type ComponentProps, type ComponentType, type CSSProperties, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { iconPaths } from "../../generated/icons.ts";
 import type { IconName } from "../../icons.ts";
-import { logo } from "../../generated/logo.ts";
 import { useKit } from "./provider.tsx";
 
 /** A name from the kit, or any icon component when the kit has none for it. */
@@ -16,9 +15,9 @@ export function Icon({ name, size }: { name: IconLike; size?: number }) {
 	return <svg className="bq-icon" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined} dangerouslySetInnerHTML={{ __html: iconPaths[name] }} />;
 }
 
-export function Loader() {
+export function Loader({ className = "" }: { className?: string }) {
 	return (
-		<svg className="bq-loader" viewBox="0 0 24 24" aria-hidden="true">
+		<svg className={`bq-loader ${className}`} viewBox="0 0 24 24" aria-hidden="true">
 			<circle cx="12" cy="12" r="9" opacity=".22" />
 			<path d="M12 3a9 9 0 0 1 9 9" />
 		</svg>
@@ -64,8 +63,9 @@ export function Tip({ label, side = "top", children }: { label: string; side?: "
 	);
 }
 
-export function Logo() {
-	return <span className="bq-logo"><img src={logo} alt="" /><span>Bisquit.Host</span></span>;
+export function Logo({ className }: { className?: string }) {
+	const { brand } = useKit();
+	return <div className={className ?? "bq-logo"}><img width={32} height={32} src={brand.logo} alt="" /><span>{brand.name}</span></div>;
 }
 
 export function Avatar({ name }: { name: string }) {

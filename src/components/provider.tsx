@@ -1,18 +1,24 @@
 import { Toast } from "@base-ui/react/toast";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { type ComponentProps, type ComponentType, createContext, type ReactNode, use, useMemo } from "react";
-import { Toasts } from "./feedback.tsx";
+import { logo } from "../../generated/logo.ts";
+import { Toasts, toastManager } from "./feedback.tsx";
 import { type Language, LOCALES, type Messages, messages } from "./messages.ts";
 
 export type LinkComponent = ComponentType<ComponentProps<"a">>;
-type Kit = { t: Messages; locale: string; Link: LinkComponent | "a"; go: (href: string) => void };
+export type Brand = { name: string; logo: string };
+const bisquit = { name: "Bisquit.Host", logo };
+type Kit = { brand: Brand; t: Messages; locale: string; Link: LinkComponent | "a"; go: (href: string) => void };
 const leave = (href: string) => location.assign(href);
-const KitContext = createContext<Kit>({ t: messages.ru, locale: LOCALES.ru, Link: "a", go: leave });
+const KitContext = createContext<Kit>({ brand: bisquit, t: messages.ru, locale: LOCALES.ru, Link: "a", go: leave });
 /** The words, locale and links the kit's own components use. Yours may use them too. */
 export const useKit = () => use(KitContext);
 
 /** Goes around the whole app, once. */
-export function KitProvider({ language = "ru", link = "a", navigate = leave, children }: {
+export function KitProvider({ brand = bisquit, tooltipDelay = 350, toastTimeout = 4000, language = "ru", link = "a", navigate = leave, children }: {
+	brand?: Brand;
+	tooltipDelay?: number;
+	toastTimeout?: number;
 	language?: Language;
 	/** Your router's link, taking `href`. Without it links reload the page. */
 	link?: LinkComponent | "a";
@@ -20,6 +26,6 @@ export function KitProvider({ language = "ru", link = "a", navigate = leave, chi
 	navigate?: (href: string) => void;
 	children: ReactNode;
 }) {
-	const kit = useMemo(() => ({ t: messages[language], locale: LOCALES[language], Link: link, go: navigate }), [language, link, navigate]);
-	return <KitContext value={kit}><Tooltip.Provider delay={350}><Toast.Provider timeout={4000}>{children}<Toasts /></Toast.Provider></Tooltip.Provider></KitContext>;
+	const kit = useMemo(() => ({ brand, t: messages[language], locale: LOCALES[language], Link: link, go: navigate }), [brand, language, link, navigate]);
+	return <KitContext value={kit}><Tooltip.Provider delay={tooltipDelay}><Toast.Provider toastManager={toastManager} timeout={toastTimeout}>{children}<Toasts /></Toast.Provider></Tooltip.Provider></KitContext>;
 }
