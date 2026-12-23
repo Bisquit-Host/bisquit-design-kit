@@ -176,6 +176,7 @@ export function ChatLog({
 	renderList?: (renderRow: (index: number) => ReactNode) => ReactNode;
 }) {
 	const kit = useKit();
+	const ownAuthors = new Set(items.flatMap((item) => ("event" in item || !item.mine ? [] : [item.authorId ?? item.from])));
 	const renderRow = (i: number) => {
 		const item = items[i],
 			before = items[i - 1];
@@ -189,7 +190,13 @@ export function ChatLog({
 						{item.event}, {time(item.at, kit.locale)}
 					</span>
 				) : (
-					<Turn item={item} joined={together(before, item)} continues={together(item, items[i + 1])} onRetry={onRetry} />
+					<Turn
+						showAuthor={!item.mine || ownAuthors.size > 1}
+						item={item}
+						joined={together(before, item)}
+						continues={together(item, items[i + 1])}
+						onRetry={onRetry}
+					/>
 				)}
 			</Fragment>
 		);
@@ -217,11 +224,13 @@ export function ChatLog({
 	);
 }
 function Turn({
+	showAuthor,
 	item,
 	joined,
 	continues,
 	onRetry,
 }: {
+	showAuthor: boolean;
 	item: Message;
 	joined: boolean;
 	continues: boolean;
@@ -256,9 +265,9 @@ function Turn({
 				}
 			}}
 		>
-			<span className="bq-message-face">{!continues && (item.avatar ?? <Avatar name={item.from} />)}</span>
+			{showAuthor && <span className="bq-message-face">{!continues && (item.avatar ?? <Avatar name={item.from} />)}</span>}
 			<div>
-				{!joined && (
+				{showAuthor && !joined && (
 					<span className="bq-message-name">
 						<b>{item.from}</b>
 						{item.role && <span className="bq-caption">{item.role}</span>}

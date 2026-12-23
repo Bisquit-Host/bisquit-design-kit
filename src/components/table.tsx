@@ -11,6 +11,8 @@ export type Column<T> = {
 	label: ReactNode;
 	hidden?: boolean;
 	fold?: "early" | "middle" | "late";
+	/** Include units and other context that normally comes from the heading. */
+	renderDetail?: (row: T) => ReactNode;
 	/** A plain-text name in narrow rows when the heading is rich. */
 	name?: string;
 	/** Makes the column sortable. */
@@ -172,11 +174,14 @@ export function Table<T>({
 						<tr>
 							{picks && (
 								<th className="bq-cell-check">
-									<Check
-										label={t.selectAll}
-										state={picked === 0 ? "off" : picked === rows.length ? "on" : "some"}
-										onToggle={toggleVisible}
-									/>
+									<label className="bq-select-all">
+										<Check
+											label={t.selectAll}
+											state={picked === 0 ? "off" : picked === rows.length ? "on" : "some"}
+											onToggle={toggleVisible}
+										/>
+										<span>{t.selectAll}</span>
+									</label>
 								</th>
 							)}
 							{columns.map((column) => {
@@ -274,7 +279,7 @@ export function Table<T>({
 																	.filter((c) => c.fold)
 																	.map((c) => (
 																		<span key={c.key} data-show={c.fold}>
-																			{c.renderCell(row)}
+																			{(c.renderDetail ?? c.renderCell)(row)}
 																		</span>
 																	))}
 															</div>
@@ -381,20 +386,32 @@ export function Pagination({
 export function InlineInput({
 	className,
 	onCancel,
+	onBlur,
 	onKeyDown,
 	...props
 }: React.ComponentProps<"input"> & { onCancel?: () => void }) {
+	const cancelling = useRef(false);
 	return (
 		<input
 			{...props}
+			onBlur={(event) => {
+				if (!cancelling.current) onBlur?.(event);
+			}}
 			className={`bq-inline-input ${className ?? ""}`}
 			onKeyDown={(event) => {
 				onKeyDown?.(event);
 				if (event.defaultPrevented) return;
 				if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur();
 				if (event.key === "Escape" && onCancel) {
-					onCancel();
-					event.currentTarget.blur();
+					event.preventDefault();
+					event.stopPropagation();
+					cancelling.current = true;
+					try {
+						onCancel();
+						event.currentTarget.blur();
+					} finally {
+						cancelling.current = false;
+					}
 				}
 			}}
 		/>

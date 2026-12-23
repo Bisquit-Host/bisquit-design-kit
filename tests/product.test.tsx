@@ -177,3 +177,13 @@ test("a controlled composer keeps its draft while a file uploads", () => {
 	expect(html).toContain(">reply</textarea>");
 	expect(html).toContain("disabled");
 });
+
+test("a single sender on my side needs no avatar slot or byline; staff sharing that side do", () => {
+	const mine = { mine: true, from: "Staff", at: new Date(), text: "Reply" };
+	const first = { ...mine, id: "1", authorId: "a" };
+	const render = (second: string) => renderToStaticMarkup(<ChatLog items={[first, { ...mine, id: "2", authorId: second }]} />);
+	expect(render("a")).not.toContain("bq-message-face");
+	expect(render("a")).not.toContain("bq-message-name");
+	expect(render("b").match(/bq-message-face/g)).toHaveLength(2);
+	expect(render("b").match(/bq-message-name/g)).toHaveLength(2);
+});
