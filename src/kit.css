@@ -1,3 +1,5 @@
+/* First in every file: whichever loads first, components win over page defaults. */
+@layer bq-base, bq;
 /* Component styles for every Bisquit product. Plain CSS on purpose: React, Svelte and Mantine can all use it.
    Values come from generated/bisquit.css. Motion: --bq-flick for switches, checkboxes, menus and dialogs, --bq-snap to press and slide, --bq-settle for toasts and amounts,
    --bq-bounce for rewards, --bq-exit to leave. */

@@ -37,3 +37,10 @@ test("links go through the product's router", () => {
 test("money keeps its currency and a real minus", () => {
 	expect(page("en")).toContain("−€1,214.50");
 });
+
+test("page defaults never win over components, whichever file loads first", async () => {
+	for (const file of ["base.css", "kit.css"]) {
+		const css = (await Bun.file(`${import.meta.dir}/../src/${file}`).text()).replaceAll(/\/\*[\s\S]*?\*\//g, "").trim();
+		expect(css).toStartWith("@layer bq-base, bq;");
+	}
+});
