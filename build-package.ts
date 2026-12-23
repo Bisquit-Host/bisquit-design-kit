@@ -16,4 +16,8 @@ await Bun.write("dist/tailwind.css", (await Promise.all(entries.map(file => read
 await Bun.write("dist/base.css", await read("src/base.css"));
 await Bun.write("dist/THIRD_PARTY_NOTICES.txt", `Icons: Lucide, https://lucide.dev, ISC License\n\n${await read("licenses/lucide.txt")}\nFonts: Onest and JetBrains Mono, SIL Open Font License 1.1. The licenses are next to the fonts.\n`);
 if ((await read("dist/styles.css")).includes("@import")) throw new Error("styles.css still imports another file");
+for (const name of ["styles", "base", "tailwind"]) {
+	const css = (await read(`dist/${name}.css`)).replaceAll(/\/\*[\s\S]*?\*\//g, "").trim();
+	if (!css.startsWith("@layer bq-base, bq;\n@layer bq, components, utilities;")) throw new Error(`Missing layer order in ${name}.css`);
+}
 console.log("dist is ready");

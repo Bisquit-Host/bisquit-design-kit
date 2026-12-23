@@ -21,14 +21,14 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 }
 
 const field =
-  "w-full min-w-0 bg-[var(--control-fill,var(--bq-raised))] border-raised-hover rounded-lg border-0 px-2.5 text-base md:text-sm transition-[color,box-shadow] placeholder:text-text-muted outline-none focus:border-action focus:ring-action/50 focus:ring-[3px] data-popup-open:ring-action/50 data-popup-open:ring-[3px] aria-invalid:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full min-w-0 bg-[var(--control-fill,var(--bq-raised))] border-raised-hover rounded-lg border-0 px-2.5 transition-[color,box-shadow] placeholder:text-text-muted outline-none focus:border-action focus:ring-action/50 focus:ring-[3px] data-popup-open:ring-action/50 data-popup-open:ring-[3px] aria-invalid:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <Native
       data-slot="input"
       className={classes(
         field,
-        "h-10 py-1 file:h-7 file:text-sm file:font-medium file:text-text file:inline-flex file:border-0 disabled:pointer-events-none",
+        "h-10 py-1 text-base md:text-sm file:h-7 file:text-sm file:font-medium file:text-text file:inline-flex file:border-0 disabled:pointer-events-none",
         className,
       )}
       {...props}
@@ -39,7 +39,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
-      className={classes(field, "flex field-sizing-content min-h-16 py-2", className)}
+      className={classes(field, "flex text-base md:text-sm field-sizing-content min-h-16 py-2", className)}
       {...props}
     />
   );
