@@ -370,7 +370,7 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .bq-row[data-new] { animation: bq-row-in var(--bq-settle) backwards; }
 
 /* ---- Status ---- */
-.bq-status { --tone: var(--bq-text-muted); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--tone); overflow-wrap: anywhere; white-space: normal; }
+.bq-status { --tone: var(--bq-text-muted); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--tone); overflow-wrap: normal; white-space: normal; }
 .bq-status[data-pill] { padding: 3px 10px; border-radius: 99px; font-size: 13px; line-height: 18px; background: color-mix(in srgb, var(--tone) 14%, transparent); }
 [data-tone="success"] { --tone: var(--bq-success) !important; } [data-tone="progress"] { --tone: var(--bq-progress) !important; }
 [data-tone="attention"] { --tone: var(--bq-attention) !important; } [data-tone="danger"] { --tone: var(--bq-danger) !important; }

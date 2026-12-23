@@ -166,7 +166,7 @@ export function Table<T>({
 				<TableGrid
 					dense={dense}
 					ruled={ruled}
-					data-stack={!list && columns.length > 2 ? "" : undefined}
+					data-stack={!list && width > 2 ? "" : undefined}
 					aria-label={label}
 					aria-busy={loading}
 				>
