@@ -1,5 +1,6 @@
 /* First in every file: whichever loads first, components win over page defaults. */
 @layer bq-base, bq;
+@layer bq, components, utilities;
 /* Page defaults for apps without Tailwind, whose own reset does the same job. */
 @layer bq-base {
 	*, ::before, ::after { box-sizing: border-box; }

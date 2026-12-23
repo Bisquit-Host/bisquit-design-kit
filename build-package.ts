@@ -10,7 +10,7 @@ const read = (path: string) => Bun.file(path).text();
 const tokens = `${await read("generated/bisquit.css")}\n${await read("generated/charts.css")}`.replaceAll("../fonts/", "./fonts/");
 const components = (await read("src/kit.css")).replaceAll(/^@import .*\n/gm, "");
 await Bun.write("dist/tokens.css", tokens);
-await Bun.write("dist/styles.css", `@layer bq-base, bq;\n${tokens}\n${components.replace("@layer bq-base, bq;\n", "")}`);
+await Bun.write("dist/styles.css", `@layer bq-base, bq;\n@layer bq, components, utilities;\n${tokens}\n${components.replace("@layer bq-base, bq;\n", "")}`);
 const entries = ["tailwind.css", "parts/controls.css", "parts/table.css", "parts/navigation.css"];
 await Bun.write("dist/tailwind.css", (await Promise.all(entries.map(file => read("src/" + file)))).join("\n"));
 await Bun.write("dist/base.css", await read("src/base.css"));

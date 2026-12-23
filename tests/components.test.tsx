@@ -39,8 +39,9 @@ test("money keeps its currency and a real minus", () => {
 });
 
 test("page defaults never win over components, whichever file loads first", async () => {
-	for (const file of ["base.css", "kit.css"]) {
+	for (const file of ["base.css", "kit.css", "tailwind.css", ...new Bun.Glob("parts/*.css").scanSync({cwd: import.meta.dir + "/../src"})]) {
 		const css = (await Bun.file(`${import.meta.dir}/../src/${file}`).text()).replaceAll(/\/\*[\s\S]*?\*\//g, "").trim();
-		expect(css).toStartWith("@layer bq-base, bq;");
+		expect(css).toStartWith("@layer bq-base, bq;\n@layer bq, components, utilities;");
+		if (file.startsWith("parts/")) expect(css).toContain("@layer bq {");
 	}
 });

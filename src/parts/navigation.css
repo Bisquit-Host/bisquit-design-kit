@@ -1,3 +1,7 @@
+@layer bq-base, bq;
+@layer bq, components, utilities;
+
+@layer bq {
 .bq-nav {
 	position: relative;
 	display: grid;
@@ -366,4 +370,6 @@
 }
 [data-slot="sheet-content"] .bq-nav-highlight {
 	background: var(--bq-raised-hover);
+}
+
 }

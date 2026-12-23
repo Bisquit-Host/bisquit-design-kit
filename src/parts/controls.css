@@ -1,3 +1,7 @@
+@layer bq-base, bq;
+@layer bq, components, utilities;
+
+@layer bq {
 .kit-button {
 	transition:
 		background-color 0.15s,
@@ -149,4 +153,6 @@
 html:not(.dark) .bq-tabs-highlight {
 	background: var(--bq-surface);
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
 }

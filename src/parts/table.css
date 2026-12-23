@@ -1,3 +1,7 @@
+@layer bq-base, bq;
+@layer bq, components, utilities;
+
+@layer bq {
 @supports (corner-shape: superellipse(1.4)){.bq-table-box[data-list]{corner-shape:superellipse(1.4)}}
 .bq-table-box[data-list] {width:100%; min-width:0; border-radius:var(--bq-radius-card);background:var(--bq-surface);padding:8px;}
 .bq-table-box[data-list] .bq-table {font-size:15px;}
@@ -579,4 +583,6 @@
 }
 .bq-table[data-list] .bq-detail-second {
 	white-space: nowrap;
+}
+
 }

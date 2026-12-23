@@ -18,7 +18,7 @@ bun add @bisquit-host/design-kit
 
 ```css
 /* With Tailwind. This order lets utilities adjust kit components, and not the other way round. */
-@layer theme, base, bq, components, utilities;
+@layer theme, base, bq-base, bq, components, utilities;
 @import "tailwindcss";
 @import "@bisquit-host/design-kit/styles.css";
 @import "@bisquit-host/design-kit/tailwind.css";
