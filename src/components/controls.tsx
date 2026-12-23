@@ -127,6 +127,8 @@ export function Choices<T extends string>({
 }
 
 export function TextField({
+	labelAction,
+	passwordVisibility,
 	label,
 	icon,
 	error,
@@ -137,13 +139,21 @@ export function TextField({
 	type,
 	className,
 	...props
-}: Common & Omit<ComponentProps<"input">, "prefix"> & { prefix?: ReactNode; icon?: IconLike; suffix?: ReactNode }) {
+}: Common &
+	Omit<ComponentProps<"input">, "prefix"> & {
+		labelAction?: ReactNode;
+		passwordVisibility?: { visible: boolean; label?: string; onChange: (visible: boolean) => void };
+		prefix?: ReactNode;
+		icon?: IconLike;
+		suffix?: ReactNode;
+	}) {
 	const generated = useId();
 	const id = supplied ?? generated;
 	const { t } = useKit();
-	const [visible, setVisible] = useState(false);
+	const [revealed, setVisible] = useState(false);
+	const visible = passwordVisibility?.visible ?? revealed;
 	return (
-		<Field id={id} {...{ label, hint, error, className }}>
+		<Field id={id} extra={labelAction} {...{ label, hint, error, className }}>
 			<div className="bq-input" data-invalid={error ? "" : undefined}>
 				{icon && <Icon name={icon} />}
 				{prefix}
@@ -153,8 +163,9 @@ export function TextField({
 					<button
 						type="button"
 						disabled={props.disabled}
-						aria-label={visible ? t.hidePassword : t.showPassword}
-						onClick={() => setVisible(!visible)}
+						aria-label={passwordVisibility?.label ?? (visible ? t.hidePassword : t.showPassword)}
+						aria-pressed={visible}
+						onClick={() => (passwordVisibility?.onChange ?? setVisible)(!visible)}
 					>
 						<Icon name={visible ? "hide" : "show"} />
 					</button>
