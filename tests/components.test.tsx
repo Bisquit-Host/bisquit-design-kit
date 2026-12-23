@@ -70,6 +70,7 @@ test("no component has words written into it", async () => {
 test("links go through the product's router", () => {
 	const html = page("en");
 	expect(html).toContain('<a data-router="" href="/overview">');
+	expect(html).toContain('data-ruled=""');
 	expect(html).toMatch(/<a data-router="" class="bq-table-open" href="\/servers\/a">/);
 	expect(html).toMatch(/<a data-router="" href="\/" class="bq-nav-item"/);
 });

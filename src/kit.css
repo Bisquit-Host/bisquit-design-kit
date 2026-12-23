@@ -214,16 +214,19 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 .bq-table[data-dense] td { height: 44px; }
 .bq-table :is(th, td)[data-align="end"] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bq-table td:first-child { border-radius: 14px 0 0 14px; } .bq-table td:last-child { border-radius: 0 14px 14px 0; }
-.bq-table tbody tr { position: relative; }
-.bq-table tbody tr:has([aria-pressed=true]) td { background:var(--bq-raised); }
+.bq-table tbody tr { position: relative; --row-fill: transparent; }
+.bq-table tbody tr > td { background: var(--row-fill); }
+.bq-table tbody tr:has([aria-pressed=true]) { --row-fill: var(--bq-raised); }
 .bq-table td > :is(div,span) + :is(div,span) { margin-top: 2px; }
-:is([data-dense] .bq-table, .bq-table[data-ruled], .bq-table:has(tbody tr:nth-child(9))) tbody tr + tr > td:first-child::before {
+.bq-table[data-ruled] tbody tr + tr > td:first-child::before {
  content: ""; position: absolute; inset: 0 12px auto; height: 1px; background: var(--bq-border); pointer-events: none;
 }
 .bq-table tbody tr:is(:hover, [data-selected], :has([data-popup-open])) > td:first-child::before,
 .bq-table tbody tr:is(:hover, [data-selected], :has([data-popup-open])) + tr > td:first-child::before { opacity: 0; }
 .bq-table tr:is([data-opens],:has(.bq-table-open)) :is(button, input, a, [role=checkbox], [role=switch]):not(.bq-table-open) { position: relative; z-index: 1; }
-.bq-folded { display: grid; grid-template-columns: repeat(2, fit-content(50%)); font-size: 13px; line-height: 18px; color: var(--bq-text-muted); }
+.bq-folded { display: grid; text-align: left; white-space: normal; grid-template-columns: repeat(2, fit-content(50%)); font-size: 13px; line-height: 18px; color: var(--bq-text-muted); }
+.bq-folded > span:only-child { grid-column: 1 / -1; margin-right: 0; }
+.bq-folded:has(> span:only-child) { grid-template-columns: minmax(0, 1fr); }
 .bq-folded > span { display: none; margin: 2px 10px 0 0; overflow-wrap: anywhere; }
 @container (max-width: 1100px) { .bq-table [data-fold="early"] { display: none; } .bq-folded > [data-show="early"] { display: inline-block; } }
 @container (max-width: 950px) { .bq-table [data-fold="middle"] { display: none; } .bq-folded > [data-show="middle"] { display: inline-block; } }
@@ -233,18 +236,16 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
  .bq-table[data-stack] :is(thead, tbody) { display: block; }
  .bq-table[data-stack] thead tr { display: flex; flex-wrap: wrap; align-items: center; }
  .bq-table[data-stack] th:not(.bq-cell-check, :has(button)) { display: none; }
- .bq-table[data-stack] tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 0; padding: 12px 0; border-radius: 14px; }
- .bq-table[data-stack] tbody td { height: auto; padding-block: 0; grid-column: 2; overflow-wrap: anywhere; white-space: normal; }
+ .bq-table[data-stack] tbody tr { background: var(--row-fill); transition: background-color .12s; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 0; padding: 12px 0; border-radius: 14px; }
+ .bq-table[data-stack] tbody td { background: transparent; height: auto; padding-block: 0; grid-column: 2; overflow-wrap: anywhere; white-space: normal; }
  .bq-table[data-stack] td.bq-cell-check { grid-column: 1; grid-row: 1; }
  .bq-table[data-stack] td:not([data-primary], .bq-cell-check, .bq-cell-menu, .bq-row-actions) { grid-column: 2 / -1; }
  .bq-table[data-stack] td:is(.bq-cell-menu,.bq-row-actions) { grid-column: 3; grid-row: 1; }
  .bq-table[data-stack] td[data-label]:not([data-primary]) { text-align: right; }
  .bq-table[data-stack] td[data-label]:not([data-primary])::before { content: attr(data-label); float: left; color: var(--bq-text-muted); margin-right: 6px; font-size: 13px; }
- .bq-table[data-stack] tbody tr[data-selected] { background: color-mix(in srgb, var(--bq-accent) 13%, var(--bq-surface)); }
- .bq-table[data-stack] tbody tr:is([data-selected], :hover) td { background: transparent; }
 }
-.bq-table tbody tr:is([data-opens], :has(.bq-check,.bq-table-open)):hover td, .bq-table tr:has([data-popup-open]) td { background: var(--bq-raised); }
-.bq-table tr[data-selected] td, .bq-table tbody tr[data-selected]:hover td { background: color-mix(in srgb, var(--bq-accent) 13%, var(--bq-surface)); }
+.bq-table tbody tr:is([data-opens], :has(.bq-check,.bq-table-open)):hover, .bq-table tr:has([data-popup-open]) { --row-fill: var(--bq-raised); }
+.bq-table tbody tr[data-selected], .bq-table tbody tr[data-selected]:hover { --row-fill: color-mix(in srgb, var(--bq-accent) 13%, var(--bq-surface)); }
 /* Neighbouring selected rows join into one block. */
 .bq-table tr[data-selected] + tr[data-selected] td { border-top-left-radius: 0; border-top-right-radius: 0; }
 .bq-table tr[data-selected]:has(+ tr[data-selected]) td { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -264,7 +265,7 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 .bq-table .bq-button[data-variant="quiet"]:is(:hover, [data-popup-open]) { --fg: var(--bq-text); background: var(--bq-raised-hover); }
 /* The name opens the row, and its click area is the whole row. */
 .bq-table-open { display: block; min-width: 0; overflow-wrap: anywhere; text-align: left; color: inherit; }
-.bq-table td > .bq-status { display: flex; }
+.bq-table td > .bq-status { vertical-align: middle; }
 .bq-table-open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
 .bq-table-open:focus-visible { outline: 0; } .bq-table-open:focus-visible::after { outline: 2px solid var(--bq-link); outline-offset: -2px; }
 .bq-name-cell { display: flex; align-items: center; gap: 12px; }
@@ -352,7 +353,7 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 .bq-avatar[data-size="small"] { width: 24px; height: 24px; font-size: 11px; }
 .bq-avatar[data-size="large"] { width: 48px; height: 48px; font-size: 17px; }
 .bq-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-.bq-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--tone, var(--bq-text-secondary)); background: color-mix(in srgb, currentColor 12%, transparent); }
+.bq-badge { width: fit-content; max-width: 100%; flex: none; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--bq-text-secondary); background: color-mix(in srgb, currentColor 12%, transparent); }
 .bq-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px; }
 .bq-metric > div:nth-child(2) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .bq-metric strong { font-size: 24px; line-height: 32px; font-weight: 600; font-variant-numeric: proportional-nums; overflow-wrap: anywhere; }
@@ -369,11 +370,11 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .bq-row[data-new] { animation: bq-row-in var(--bq-settle) backwards; }
 
 /* ---- Status ---- */
-.bq-status { --tone: var(--bq-text-muted); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--tone); white-space: nowrap; }
+.bq-status { --tone: var(--bq-text-muted); display: inline-flex; align-items: center; gap: 7px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--tone); overflow-wrap: anywhere; white-space: normal; }
 .bq-status[data-pill] { padding: 3px 10px; border-radius: 99px; font-size: 13px; line-height: 18px; background: color-mix(in srgb, var(--tone) 14%, transparent); }
 [data-tone="success"] { --tone: var(--bq-success) !important; } [data-tone="progress"] { --tone: var(--bq-progress) !important; }
 [data-tone="attention"] { --tone: var(--bq-attention) !important; } [data-tone="danger"] { --tone: var(--bq-danger) !important; }
-.bq-dot { position: relative; width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
+.bq-dot { flex: none; position: relative; width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
 /* One ripple when a server comes online, then it stays still. */
 [data-tone="success"][data-changed] > .bq-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: bq-ripple .9s ease-out backwards; }
 [data-tone="success"][data-changed] > .bq-dot { animation: bq-pop var(--bq-bounce); }

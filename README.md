@@ -79,14 +79,14 @@ bun run check      # fail if such a copy no longer matches
 - The sidebar has the page's colour and no line. Content sits on cards. A page without natural cards (file list, editor, long table) goes in one large card.
 - Sidebar group titles only when they add something ("Minecraft"). The first group never has one.
 - Never use the page colour as decoration on a card. Fills on cards go lighter, except code wells and the selected tab.
-- Tables use a quiet header and no trailing arrow. Admin tables and lists over eight rows have inset hairlines that disappear beside selected and hovered rows. Dense rows have at least 20px between entries, 2px between lines, and minimum heights of 44, 62 and 80px for one, two and three lines. Put at most two facts on a detail line. Give comparable values their own columns and fold them into the detail at narrow widths. Flags are 16px.
+- Tables use a quiet header and no trailing arrow. Every table sits in a card and has inset hairlines that disappear beside selected and hovered rows. Dense rows have at least 20px between entries, 2px between lines, and minimum heights of 44, 62 and 80px for one, two and three lines. Put at most two facts on a detail line. Give comparable values their own columns and fold them into the detail at narrow widths. Flags are 16px.
 - ChatLog groups consecutive messages from the same author. Use body for rendered markdown, actions for the message menu and files for attachments. Composer accepts controlled drafts, extra actions and sendWith="mod-enter" for Ctrl or Cmd with Enter. On phones toasts stack from the top so dialog buttons stay visible.
 - A chart's readout sits above it and switches to the moment under the pointer; nothing floats over the data. Series colours keep their fixed order, four at most. CPU, RAM and disk never share a chart. A gap means no data, never zero.
 - Settings save through one bar that appears when something changed. A switch that works at once never waits for it.
 - People speak in bubbles, the assistant writes on the page. It asks before changing anything, and the answer stays visible.
 - Breadcrumbs above a title list only the parents. A folder path also ends with the current folder.
 - Menu groups fold in place without a guide line. A folded group carries the highlight of its open page.
-- A status dot ripples when something changes, never on page load.
+- Use neutral, content-sized badges for categories and Status for states. A status dot ripples when something changes, never on page load.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.

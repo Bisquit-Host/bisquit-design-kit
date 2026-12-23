@@ -184,19 +184,9 @@ export function Avatar({
 export function Skeleton({ className = "", ...props }: ComponentProps<"span">) {
 	return <span aria-hidden="true" className={`bq-skeleton ${className}`} {...props} />;
 }
-export function Badge({
-	title,
-	tone = "neutral",
-	children,
-	className = "",
-}: {
-	tone?: import("./feedback.tsx").Tone;
-	title?: string;
-	children: ReactNode;
-	className?: string;
-}) {
+export function Badge({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
 	return (
-		<span title={title} className={`bq-badge ${className}`} data-tone={tone}>
+		<span title={title} className={`bq-badge ${className}`}>
 			{children}
 		</span>
 	);

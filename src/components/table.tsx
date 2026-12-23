@@ -165,7 +165,7 @@ export function Table<T>({
 			<div className="bq-table-scroll">
 				<TableGrid
 					dense={dense}
-					ruled={ruled ?? rows.length > 8}
+					ruled={ruled}
 					data-stack={!list && columns.length > 2 ? "" : undefined}
 					aria-label={label}
 					aria-busy={loading}
@@ -422,7 +422,7 @@ export function InlineInput({
 export function TableGrid({
 	className = "",
 	dense,
-	ruled,
+	ruled = true,
 	children,
 	...props
 }: React.ComponentProps<"table"> & { dense?: boolean; ruled?: boolean }) {

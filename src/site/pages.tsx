@@ -1,4 +1,4 @@
-import { Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../index";
+import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../index";
 import { type ReactNode, useState } from "react";
 import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
@@ -59,6 +59,7 @@ export function StatusPage() {
 		<Page title="Status and data" intro="Four colors, four meanings. A word always goes with them.">
 			<Section title="Status">
 				<Card flush>
+					<Row title="Category" detail="Labels describe a role or type"><Badge>Администратор</Badge></Row>
 					<Row title="Green" detail="It works: online, paid, saved"><Status tone="success" pill>Работает</Status></Row>
 					<Row title="Blue" detail="Something is happening, no need to act: starting, installing"><Status tone="progress" pill>Запускается</Status></Row>
 					<Row title="Orange" detail="You need to do something: unpaid, expiring"><Status tone="attention" pill>Ждёт оплаты</Status></Row>

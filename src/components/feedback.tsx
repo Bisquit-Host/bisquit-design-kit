@@ -4,7 +4,7 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Toast } from "@base-ui/react/toast";
 import { type ComponentProps, type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import type { IconName } from "../../icons.ts";
-import { Button, Icon, type IconLike, Loader } from "./basics.tsx";
+import { Button, Icon, type IconLike } from "./basics.tsx";
 import { useKit } from "./provider.tsx";
 
 export type Tone = "neutral" | "success" | "progress" | "attention" | "danger";
@@ -24,7 +24,7 @@ export function Status({ tone, pill, children }: { tone: Tone; pill?: boolean; c
 	if (!changed && tone !== first) setChanged(true);
 	return (
 		<span className="bq-status" data-tone={tone} data-changed={changed ? "" : undefined} data-pill={pill ? "" : undefined}>
-			{tone === "progress" ? <Loader /> : <span className="bq-dot" key={tone} />}
+			<span className="bq-dot" key={tone} />
 			{children}
 		</span>
 	);
