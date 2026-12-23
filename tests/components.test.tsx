@@ -18,7 +18,13 @@ const page = (language: Language) =>
 				bulk={<i />}
 			/>
 			<Pagination page={2} total={90} size={10} onChange={() => {}} />
-			<Sidebar label="Main" items={[{ id: "x", label: "Home", icon: "home", href: "/" }]} current="x" onRailChange={() => {}} />
+			<Sidebar
+				home="/overview"
+				label="Main"
+				items={[{ id: "x", label: "Home", icon: "home", href: "/" }]}
+				current="x"
+				onRailChange={() => {}}
+			/>
 			<Chart
 				title="Load"
 				labels={["a", "b"]}
@@ -49,6 +55,7 @@ test("no component has words written into it", async () => {
 
 test("links go through the product's router", () => {
 	const html = page("en");
+	expect(html).toContain('<a data-router="" href="/overview">');
 	expect(html).toMatch(/<a data-router="" class="bq-table-open" href="\/servers\/a">/);
 	expect(html).toMatch(/<a data-router="" href="\/" class="bq-nav-item"/);
 });

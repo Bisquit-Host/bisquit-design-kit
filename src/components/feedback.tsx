@@ -463,7 +463,7 @@ export function Menu({
 	align?: "start" | "end" | "center";
 	className?: string;
 	side?: "bottom" | "right" | "top";
-	title?: string;
+	title?: ReactNode;
 }) {
 	return (
 		<BaseMenu.Root open={open} onOpenChange={onOpenChange}>

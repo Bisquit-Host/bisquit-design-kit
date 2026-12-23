@@ -45,7 +45,7 @@ export function Controls() {
 				<Card className="two"><Switch defaultChecked>Продлевать автоматически</Switch><Checkbox defaultChecked>Сделать бэкап перед установкой</Checkbox></Card>
 			</Section>
 			<Section title="Tabs" note="The highlight slides, so you see where you moved.">
-				<Card className="demo"><Tabs label="Сеть" value={tab} onChange={setTab} tabs={[{ value: "ports", label: "Порты", icon: "network" }, { value: "firewall", label: "Файрвол", icon: "protection" }, { value: "domains", label: "Домены", icon: "globe" }]} /></Card>
+				<Card className="demo"><Tabs compact label="Сеть" value={tab} onChange={setTab} tabs={[{ value: "ports", label: "Порты", icon: "network" }, { value: "firewall", label: "Файрвол", icon: "protection" }, { value: "domains", label: "Домены", icon: "globe" }]} /></Card>
 			</Section>
 		</Page>
 	);

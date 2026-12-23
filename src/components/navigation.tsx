@@ -212,11 +212,13 @@ export function Nav({
 
 /** The whole left column: logo, navigation and account. Folds to a rail of icons with its button or Ctrl/⌘ B. */
 export function Sidebar({
+	home,
 	rail,
 	onRailChange,
 	footer,
 	...nav
 }: {
+	home?: string;
 	label: string;
 	items: NavEntry[];
 	current: string;
@@ -225,7 +227,7 @@ export function Sidebar({
 	onRailChange?: (rail: boolean) => void;
 	footer?: ReactNode;
 }) {
-	const { t } = useKit();
+	const { t, Link } = useKit();
 	useEffect(() => {
 		if (!onRailChange) return;
 		const press = (event: KeyboardEvent) => {
@@ -239,7 +241,13 @@ export function Sidebar({
 	return (
 		<aside className="bq-sidebar" data-rail={rail ? "" : undefined}>
 			<div className="bq-sidebar-top">
-				<Logo />
+				{home ? (
+					<Link href={home}>
+						<Logo />
+					</Link>
+				) : (
+					<Logo />
+				)}
 				{onRailChange && (
 					<IconButton
 						size="small"
@@ -259,6 +267,7 @@ export function Sidebar({
 }
 
 export function AccountButton({
+	showIdentity,
 	name,
 	detail,
 	avatar,
@@ -267,12 +276,24 @@ export function AccountButton({
 	name: string;
 	detail: string;
 	avatar: ReactNode;
+	showIdentity?: boolean;
 	items: MenuEntry[];
 }) {
 	const { t } = useKit();
 	return (
 		<Menu
 			side="top"
+			title={
+				showIdentity ? (
+					<span className="bq-account">
+						{avatar}
+						<span>
+							<b>{name}</b>
+							<small>{detail}</small>
+						</span>
+					</span>
+				) : undefined
+			}
 			trigger={
 				<button type="button" className="bq-account" aria-label={t.account(name)}>
 					{avatar}
