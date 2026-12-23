@@ -202,8 +202,8 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 }
 .bq-kbd { padding: 1px 6px; border-radius: 6px; background: var(--bq-raised-hover); color: var(--bq-text-secondary); font: 500 12px/18px var(--bq-font); }
 .bq-empty { display: grid; justify-items: center; gap: 4px; padding: 40px 24px 48px; text-align: center; }
-.bq-empty > .bq-icon { margin-bottom: 8px; color: var(--bq-text-muted); }
-.bq-empty b { font-weight: 600; } .bq-empty p { max-width: 44ch; color: var(--bq-text-secondary); text-wrap: balance; } .bq-empty .bq-button { margin-top: 14px; }
+.bq-empty > .bq-icon, .bq-empty > .bq-icon-slot > .bq-icon { margin-bottom: 8px; color: var(--bq-text-muted); }
+.bq-empty h3 { font: inherit; font-weight: 600; } .bq-empty p { max-width: 44ch; color: var(--bq-text-secondary); text-wrap: balance; } .bq-empty-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
 
 /* ---- Tables. The same rows as everywhere else, only with columns: no lines, no bold header, no arrows. ---- */
 .bq-table-scroll { overflow-x:auto; }
@@ -348,6 +348,7 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 /* ---- Cards and rows ---- */
 .bq-card-heading { flex-wrap: wrap; margin-bottom: 16px; }
 .bq-card-heading .bq-caption { margin-top: 4px; }
+.bq-avatar[data-size="profile"] { width: 80px; height: 80px; font-size: 24px; }
 .bq-avatar[data-size="small"] { width: 24px; height: 24px; font-size: 11px; }
 .bq-avatar[data-size="large"] { width: 48px; height: 48px; font-size: 17px; }
 .bq-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }

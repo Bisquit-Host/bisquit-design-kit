@@ -163,7 +163,7 @@ export function Avatar({
 }: {
 	name: string;
 	src?: string | null;
-	size?: "small" | "medium" | "large";
+	size?: "small" | "medium" | "large" | "profile";
 	className?: string;
 }) {
 	const [failed, setFailed] = useState<string>();
@@ -208,22 +208,22 @@ export function Kbd({ children }: { children: ReactNode }) {
 
 /** Says why it's empty and what to do about it. */
 export function Empty({
-	icon,
+	icon = "inbox",
 	title,
 	children,
 	action,
 }: {
-	icon: IconLike;
+	icon?: IconLike;
 	title: string;
 	children?: ReactNode;
 	action?: ReactNode;
 }) {
 	return (
-		<div className="bq-empty">
+		<div className="bq-empty" aria-live="polite">
 			<Icon name={icon} size={28} />
-			<b>{title}</b>
+			<h3>{title}</h3>
 			{children && <p>{children}</p>}
-			{action}
+			{action && <div className="bq-empty-actions">{action}</div>}
 		</div>
 	);
 }

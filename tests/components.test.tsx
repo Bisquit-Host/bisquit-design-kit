@@ -1,6 +1,19 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Chart, ChatLog, Composer, KitProvider, type Language, Money, Pagination, SaveBar, Sidebar, Table } from "../src/index";
+import {
+	Empty,
+	Tabs,
+	Chart,
+	ChatLog,
+	Composer,
+	KitProvider,
+	type Language,
+	Money,
+	Pagination,
+	SaveBar,
+	Sidebar,
+	Table,
+} from "../src/index";
 
 const page = (language: Language) =>
 	renderToStaticMarkup(
@@ -17,6 +30,7 @@ const page = (language: Language) =>
 				actions={() => []}
 				bulk={<i />}
 			/>
+			<Empty title="No servers" action={<button>Retry</button>} />
 			<Pagination page={2} total={90} size={10} onChange={() => {}} />
 			<Sidebar
 				home="/overview"
@@ -58,6 +72,23 @@ test("links go through the product's router", () => {
 	expect(html).toContain('<a data-router="" href="/overview">');
 	expect(html).toMatch(/<a data-router="" class="bq-table-open" href="\/servers\/a">/);
 	expect(html).toMatch(/<a data-router="" href="\/" class="bq-nav-item"/);
+});
+
+test("compact tabs keep names accessible and disabled destinations inert", () => {
+	const html = renderToStaticMarkup(
+		<Tabs
+			compact
+			value="active"
+			label="Services"
+			onChange={() => {}}
+			tabs={[
+				{ value: "active", label: "Active", icon: "servers" },
+				{ value: "gone", label: "Deleted", icon: "cloud", disabled: true },
+			]}
+		/>,
+	);
+	expect(html).toContain('class="bq-sr-only">Deleted</span>');
+	expect(html).toContain("data-disabled");
 });
 
 test("money keeps its currency and a real minus", () => {

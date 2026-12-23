@@ -14,7 +14,7 @@ export const icons = {
 	// Signs
 	check: "check", success: "circle-check", attention: "triangle-alert", danger: "circle-alert", info: "info", lock: "lock", key: "key-round",
 	passkey: "fingerprint-pattern", protection: "shield-check", card: "credit-card", gift: "gift", tag: "tag", globe: "globe", star: "star",
-	bell: "bell", calendar: "calendar", chat: "message-circle", link: "link", file: "file", moneyIn: "arrow-down-left", moneyOut: "arrow-up-right",
+	inbox: "inbox", bell: "bell", calendar: "calendar", chat: "message-circle", link: "link", file: "file", moneyIn: "arrow-down-left", moneyOut: "arrow-up-right",
 	next: "chevron-right", expand: "chevron-down", choose: "chevrons-up-down", dark: "moon", light: "sun", menu: "menu", collapse: "panel-left", attach: "paperclip", retry: "refresh-cw", table: "table-2", chart: "chart-line", wrench: "wrench", down: "arrow-down", forms: "sliders-horizontal", sortUp: "arrow-up", sortDown: "arrow-down", previous: "chevron-left", folder: "folder", code: "file-code", archiveFile: "file-archive", image: "image", language: "languages", type: "type", color: "palette", shape: "shapes",
 } as const;
 export type IconName = keyof typeof icons;
