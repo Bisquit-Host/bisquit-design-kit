@@ -140,16 +140,16 @@ export function Icons() {
 	);
 }
 
-const SPRING_USE: Record<keyof typeof springs, string> = { snap: "Presses, switches, sliding highlights", settle: "Dialogs, menus and toasts arriving, amounts rolling", bounce: "Rewards: a check mark, a finished payment" };
+const SPRING_USE: Record<keyof typeof springs, string> = { flick: "Switches, checkboxes, menus, dialogs", snap: "Presses, sliding highlights", settle: "Toasts arriving, amounts rolling, new rows", bounce: "Rewards: a check mark, a finished payment" };
 export function Motion() {
 	const [on, setOn] = useState(false);
 	return (
 		<Page title="Motion" intro="Springs, not timers. Things arrive with a little weight and leave quickly. Nothing moves just to decorate.">
-			<Section title="Three springs" note={<Button size="small" icon="start" onClick={() => setOn(!on)}>Play</Button>}>
+			<Section title="Four springs" note={<Button size="small" icon="start" onClick={() => setOn(!on)}>Play</Button>}>
 				<Card className="stack">{(Object.keys(springs) as (keyof typeof springs)[]).map((name) => <div className="spring" key={name}><div><b>{capital(name)}</b><p className="bq-caption">{SPRING_USE[name]}</p></div><div className="spring-lane" data-on={on ? "" : undefined}><i style={{ transition: `left var(--bq-${name})` }} /></div><span className="bq-caption bq-num">stiffness {springs[name].stiffness}<br />damping {springs[name].damping}<br />{springCss(springs[name]).ms} ms</span></div>)}</Card>
 			</Section>
 			<Section title="Rules"><Card flush>
-				<Row title="Answer the press first" detail="Scale to 96% within 70 ms, before anything loads" /><Row title="Come from where you were called" detail="Menus grow out of their button, toasts from their corner" /><Row title={`Leave in ${exit.ms} ms`} detail="No bounce on the way out" /><Row title="Move one thing instead of two" detail="A single highlight slides between tabs; it doesn't fade out and in" /><Row title="Loop only while waiting" detail="Spinners and skeletons are the only things that repeat" /><Row title="Respect reduced motion" detail="Everything lands instantly, the spinner fades instead of turning" />
+				<Row title="Answer the press first" detail="Scale to 96% within 70 ms, before anything loads" /><Row title="Come from where you were called" detail="Menus grow out of their button, toasts from their corner" /><Row title={`Leave in ${exit.ms} ms`} detail="No bounce on the way out" /><Row title="Move one thing instead of two" detail="A single highlight slides between tabs; it doesn't fade out and in" /><Row title="Loop only while waiting" detail="Only spinners and skeletons repeat. Live graphs slide because time does" /><Row title="Respect reduced motion" detail="Everything lands instantly, the spinner fades instead of turning" />
 			</Card></Section>
 		</Page>
 	);

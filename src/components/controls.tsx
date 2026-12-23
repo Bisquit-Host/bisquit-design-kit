@@ -92,7 +92,7 @@ export function Slider({ label, ...props }: { label: string; value: number; min:
 
 export function Tabs({ label, tabs, value, onChange }: { label: string; tabs: { value: string; label: string; icon?: IconName }[]; value: string; onChange: (value: string) => void }) {
 	return (
-		<BaseTabs.Root value={value} onValueChange={(next) => onChange(String(next))}>
+		<BaseTabs.Root className="bq-tabs-root" value={value} onValueChange={(next) => onChange(String(next))}>
 			<BaseTabs.List className="bq-tabs" aria-label={label} activateOnFocus>
 				{tabs.map((tab) => <BaseTabs.Tab key={tab.value} value={tab.value} className="bq-tab">{tab.icon && <Icon name={tab.icon} />}{tab.label}</BaseTabs.Tab>)}
 				<BaseTabs.Indicator className="bq-tabs-highlight" />

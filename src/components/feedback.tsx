@@ -1,7 +1,7 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Toast } from "@base-ui/react/toast";
-import { type ReactElement, type ReactNode, useId } from "react";
+import { type ReactElement, type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import type { IconName } from "../../icons";
 import { Button, Icon, Loader } from "./basics";
 
@@ -17,6 +17,11 @@ export function Notice({ tone = "neutral", title, children, action }: { tone?: T
 	return <div className="bq-notice" data-tone={tone}><Icon name={TONE_ICON[tone]} /><div><b>{title}</b>{children && <p>{children}</p>}</div>{action}</div>;
 }
 
+/** Folds its content away when `open` turns false. `gap` is the space the parent puts after it. */
+export function Reveal({ open, gap = 0, children }: { open: boolean; gap?: number; children: ReactNode }) {
+	return <div className="bq-reveal" data-open={open ? "" : undefined} inert={!open} style={{ "--gap": `${gap}px` } as React.CSSProperties}><div>{children}</div></div>;
+}
+
 export type Metric = "cpu" | "ram" | "disk";
 export function Meter({ metric, label, value, text }: { metric: Metric; label: string; value: number; text: string }) {
 	return (
@@ -27,10 +32,22 @@ export function Meter({ metric, label, value, text }: { metric: Metric; label: s
 	);
 }
 
-/** Recent history of one value, 0 to 100. */
-export function Spark({ points, metric }: { points: number[]; metric: Metric }) {
+/**
+ * Recent history of one value, 0 to 100, sliding left at a steady speed.
+ * Give it a new array every `every` ms with the oldest point dropped and the newest added. The newest waits just
+ * outside the right edge and slides in, and each curve depends only on its own two points, so nothing already
+ * on screen ever changes shape.
+ */
+export function Spark({ points, metric, every = 1000 }: { points: number[]; metric: Metric; every?: number }) {
 	const id = useId();
-	const xy = points.map((p, i) => [(i / (points.length - 1)) * 100, 38 - p * 0.36] as const);
+	const slide = useRef<SVGGElement>(null);
+	const step = 100 / (points.length - 2);
+	useLayoutEffect(() => {
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const run = slide.current?.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-step}px)` }], { duration: every, fill: "forwards" });
+		return () => run?.cancel();
+	}, [points, step, every]);
+	const xy = points.map((p, i) => [i * step, 38 - p * 0.36] as const);
 	const line = xy.map(([x, y], i) => {
 		if (i === 0) return `M${x} ${y}`;
 		const [px, py] = xy[i - 1];
@@ -39,9 +56,11 @@ export function Spark({ points, metric }: { points: number[]; metric: Metric }) 
 	}).join("");
 	return (
 		<svg className="bq-spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" data-metric={metric}>
-			<linearGradient id={id} x2="0" y2="1"><stop stopColor="var(--tone)" stopOpacity=".28" /><stop offset="1" stopColor="var(--tone)" stopOpacity="0" /></linearGradient>
-			<path d={`${line}L100 40L0 40Z`} fill={`url(#${id})`} />
-			<path d={line} fill="none" stroke="var(--tone)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+			<linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="40"><stop stopColor="var(--tone)" stopOpacity=".32" /><stop offset="1" stopColor="var(--tone)" stopOpacity="0" /></linearGradient>
+			<g ref={slide}>
+				<path d={`${line}V40H0Z`} fill={`url(#${id})`} />
+				<path d={line} fill="none" stroke="var(--tone)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+			</g>
 		</svg>
 	);
 }
@@ -86,7 +105,7 @@ export function Menu({ trigger, items }: { trigger: ReactElement; items: MenuEnt
 		<BaseMenu.Root>
 			<BaseMenu.Trigger render={trigger} />
 			<BaseMenu.Portal>
-				<BaseMenu.Positioner className="bq-positioner" sideOffset={6} align="end">
+				<BaseMenu.Positioner className="bq-positioner" sideOffset={6} align="start">
 					<BaseMenu.Popup className="bq-popup">
 						{items.map((item, i) => item === "separator" ? <BaseMenu.Separator key={i} className="bq-separator" /> : <BaseMenu.Item key={item.label} className="bq-item" data-variant={item.danger ? "danger" : undefined} onClick={item.onSelect}><Icon name={item.icon} />{item.label}</BaseMenu.Item>)}
 					</BaseMenu.Popup>

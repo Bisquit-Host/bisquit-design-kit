@@ -116,9 +116,11 @@ export const type = {
 
 /** Physical values, so native apps can run the same springs. Mass is always 1. */
 export const springs = {
-	/** Presses, switches, sliding highlights. Barely overshoots. */
+	/** Anything you are waiting on: switches, checkboxes, menus, dialogs. Over before you look for it. */
+	flick: { stiffness: 1100, damping: 58 },
+	/** Presses and sliding highlights. Barely overshoots. */
 	snap: { stiffness: 520, damping: 34 },
-	/** Dialogs, menus and toasts arriving. */
+	/** Toasts arriving, amounts rolling, new rows. */
 	settle: { stiffness: 300, damping: 28 },
 	/** Small rewards: a check mark, a finished payment. */
 	bounce: { stiffness: 420, damping: 17 },

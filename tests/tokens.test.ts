@@ -70,7 +70,8 @@ test("metric colours stand out from cards", () => {
 
 test("springs arrive, and only the reward visibly bounces", () => {
 	const peak = (name: keyof typeof springs) => Math.max(...Array.from({ length: 200 }, (_, i) => springAt(springs[name], i / 200)));
-	for (const name of ["snap", "settle", "bounce"] as const) expect(springAt(springs[name], 1.5)).toBeCloseTo(1, 2);
+	for (const name of ["flick", "snap", "settle", "bounce"] as const) expect(springAt(springs[name], 1.5)).toBeCloseTo(1, 2);
+	expect(peak("flick")).toBeLessThan(1.02);
 	expect(peak("snap")).toBeLessThan(1.05);
 	expect(peak("settle")).toBeLessThan(1.05);
 	expect(peak("bounce")).toBeGreaterThan(1.1);
@@ -88,6 +89,7 @@ for (const [name, mode] of Object.entries({ dark, light })) {
 			expect(contrast(button, mix(mode[tone], mode.surface, 0.11))).toBeGreaterThanOrEqual(1.35);
 			expect(contrast(mode.text, button)).toBeGreaterThanOrEqual(4.5);
 		}
-		for (const under of [mode.page, mode.surface]) expect(contrast(mode.danger, mix(mode.danger, under, 0.14))).toBeGreaterThanOrEqual(4.5);
+		for (const under of [mode.page, mode.surface, mode.overlay]) expect(contrast(mode.danger, mix(mode.danger, under, 0.19))).toBeGreaterThanOrEqual(4.5);
+		expect(contrast(mode.textSecondary, mode.raisedHover)).toBeGreaterThanOrEqual(4.5);
 	});
 }

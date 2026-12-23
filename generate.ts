@@ -1,11 +1,13 @@
 /**
  * Turns tokens.ts and icons.ts into files the products can read.
  *   bun run generate   write generated/ only
- *   bun run sync       also copy into the product repos next to this one
+ *   bun run sync       also copy into the product repos
  *   bun run check      fail if a product's copy has drifted
+ * Name products to limit it, and give a path to use another checkout:
+ *   bun run sync clientarea landing=/path/to/worktree
  */
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { icons as lucide } from "@iconify-json/lucide";
 import { icons, solid } from "./icons";
 import { accent, amber, dark, exit, font, height, light, type Mode, radius, springCss, springs } from "./tokens";
@@ -76,12 +78,12 @@ ${unicodeRange(range)}
 }`
 	).join("\n");
 
-/** Plain CSS variables: used by this site, and by anything new. */
-function plainCss(): string {
+/** Every value as a plain CSS variable. All web products get this, whatever else they need. */
+function plainCss(fonts: string, darkSelector: string): string {
 	const mode = (m: Mode) =>
 		lines(Object.fromEntries(Object.entries(m).map(([k, v]) => [`bq-${kebab(k)}`, v])), "\t");
 	return `/* ${NOTE} */
-${fontFaces("../fonts")}
+${fontFaces(fonts)}
 
 :root {
 	color-scheme: light;
@@ -98,7 +100,7 @@ ${lines(Object.fromEntries(Object.entries(springs).map(([k, v]) => [`bq-${k}`, `
 ${mode(light)}
 }
 
-.dark {
+${darkSelector} {
 	color-scheme: dark;
 ${mode(dark)}
 }
@@ -147,15 +149,14 @@ function clientareaCss(): string {
 			},
 			"\t\t"
 		);
-	return `/* ${NOTE} */
-${fontFaces("/fonts/bisquit")}
-
+	return `${plainCss("/fonts/bisquit", ".dark")}
 @theme {
 	--font-sans: ${font.stack};
 	/* Amber buttons and amber text need different shades in light mode, so
 	   \`text-primary\` reads its own variable while \`bg-primary\` stays the accent. */
 	--text-color-primary: hsl(var(--primary-text));
 	--color-primary-hover: hsl(var(--primary-hover));
+${["cpu", "ram", "disk", "progress", "attention", "overlay", "raised", "raised-hover"].map((n) => `\t--color-${n}: var(--bq-${n});`).join("\n")}
 ${lines(Object.fromEntries(Object.entries(amber).map(([k, v]) => [`color-main-${k}`, v])), "\t")}
 }
 
@@ -211,31 +212,36 @@ function panelTs(): string {
 	return `// ${NOTE}\nexport const BISQUIT_KIT = ${body};\n`;
 }
 
-/** Ready for the desktop app. Not synced yet: that move also needs a shared button there. */
+/** Colours, corners, sizes and springs for the Rust desktop app. */
 function desktopRs(): string {
-	const pairs: Record<string, string> = {
-		bg_primary: dark.page,
-		bg_secondary: dark.surface,
-		bg_overlay: dark.overlay,
-		bg_tertiary: dark.raised,
-		bg_hover: dark.raisedHover,
-		border_default: dark.border,
-		accent: accent.base,
-		accent_hover: accent.hover,
-		on_accent: accent.on,
-		link: dark.link,
-		text_primary: dark.text,
-		text_secondary: dark.textSecondary,
-		text_muted: dark.textMuted,
-		success: dark.success,
-		warning: dark.attention,
-		danger: dark.danger,
-		info: dark.progress,
-	};
-	const fns = Object.entries(pairs)
-		.map(([name, hex]) => `pub fn ${name}() -> Hsla {\n    rgb(0x${hex.slice(1)}).into()\n}`)
-		.join("\n");
-	return `//! ${NOTE}\n\nuse gpui::{Hsla, rgb};\n\n${fns}\n`;
+	const upper = (name: string) => kebab(name).replaceAll("-", "_").toUpperCase();
+	const colors = { accent: accent.base, accentHover: accent.hover, onAccent: accent.on, ...dark };
+	const f = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
+	return `//! ${NOTE}
+#![allow(dead_code, reason = "The whole kit is listed, including values not used yet")]
+
+/// Colours as 0xRRGGBB.
+pub mod color {
+${Object.entries(colors).map(([name, hex]) => `    pub const ${upper(name)}: u32 = 0x${hex.slice(1)};`).join("\n")}
+}
+
+/// Corner radii in pixels.
+pub mod radius {
+${Object.entries(radius).map(([name, px]) => `    pub const ${upper(name)}: f32 = ${f(px)};`).join("\n")}
+}
+
+/// Control heights in pixels.
+pub mod height {
+${Object.entries(height).map(([name, px]) => `    pub const ${upper(name)}: f32 = ${f(px)};`).join("\n")}
+}
+
+/// Springs with a mass of 1, as (stiffness, damping).
+pub mod spring {
+${Object.entries(springs).map(([name, { stiffness, damping }]) => `    pub const ${upper(name)}: (f32, f32) = (${f(stiffness)}, ${f(damping)});`).join("\n")}
+    /// Leaving takes this long and never bounces.
+    pub const EXIT_MS: u64 = ${exit.ms};
+}
+`;
 }
 
 /** Every kit icon as SVG markup on a 24 grid with a 2px line. */
@@ -250,50 +256,70 @@ function iconsTs(): string {
 
 export const outputs = {
 	"generated/icons.ts": iconsTs(),
-	"generated/bisquit.css": plainCss(),
+	"generated/bisquit.css": plainCss("../fonts", ".dark"),
+	"generated/landing.css": plainCss("/fonts", ".dark"),
 	"generated/clientarea.css": clientareaCss(),
+	"generated/panel.css": plainCss("./fonts", 'html[data-mantine-color-scheme="dark"]'),
 	"generated/panel.ts": panelTs(),
 	"generated/desktop.rs": desktopRs(),
 };
 
-const CLIENTAREA = join(home, "WebstormProjects/bisquit-billing-frontend");
-const PANEL = join(home, "RustroverProjects/calagopus-bisquit/backend-extensions/dev_yolki_brix/frontend/src");
 const FONTS = FACES.map(([, file]) => `${file}.woff2`);
+const ONEST = FONTS.filter((f) => f.startsWith("onest"));
 
-/** source in this repo -> destination in a product */
-export const targets: [string, string][] = [
-	["generated/clientarea.css", join(CLIENTAREA, "src/app/assets/inc/bisquit-kit.css")],
-	["generated/panel.ts", join(PANEL, "bisquit-kit.ts")],
-	...FONTS.map((f): [string, string] => [`fonts/${f}`, join(CLIENTAREA, "public/fonts/bisquit", f)]),
-	// The panel already ships its own JetBrains Mono.
-	...FONTS.filter((f) => f.startsWith("onest")).map((f): [string, string] => [`fonts/${f}`, join(PANEL, "fonts", f)]),
-];
+/** Where each product lives, and which file here becomes which file there. */
+const products: Record<string, { root: string; files: [from: string, to: string][] }> = {
+	clientarea: {
+		root: join(home, "WebstormProjects/bisquit-billing-frontend"),
+		files: [["generated/clientarea.css", "src/app/assets/inc/bisquit-kit.css"], ...FONTS.map((f): [string, string] => [`fonts/${f}`, `public/fonts/bisquit/${f}`])],
+	},
+	panel: {
+		root: join(home, "RustroverProjects/calagopus-bisquit"),
+		// The panel already ships its own JetBrains Mono, under the same file names.
+		files: ["panel.ts", "panel.css"]
+			.map((f): [string, string] => [`generated/${f}`, `backend-extensions/dev_yolki_brix/frontend/src/bisquit-kit.${f.split(".")[1]}`])
+			.concat(ONEST.map((f): [string, string] => [`fonts/${f}`, `backend-extensions/dev_yolki_brix/frontend/src/fonts/${f}`])),
+	},
+	landing: {
+		root: join(home, "WebstormProjects/bisquit-landing-sveltekit"),
+		files: [["generated/landing.css", "src/bisquit-kit.css"], ...FONTS.map((f): [string, string] => [`fonts/${f}`, `static/fonts/${f}`])],
+	},
+	desktop: {
+		root: join(home, "RustroverProjects/bisquit-app"),
+		files: [["generated/desktop.rs", "crates/bisquit-desktop/src/kit.rs"]],
+	},
+};
 
 if (import.meta.main) {
-	const root = import.meta.dir;
-	const [flag] = process.argv.slice(2);
+	const [flag, ...only] = process.argv.slice(2);
 	if (flag !== "--check") {
-		for (const [path, text] of Object.entries(outputs)) await Bun.write(join(root, path), text);
+		for (const [path, text] of Object.entries(outputs)) await Bun.write(join(import.meta.dir, path), text);
 	}
-	let drifted = 0;
-	if (flag) {
-		for (const [from, to] of targets) {
+	let failed = false;
+	const chosen = flag ? (only.length ? only : Object.keys(products)) : [];
+	for (const entry of chosen) {
+		const [name, path] = entry.split("=");
+		const product = products[name];
+		const root = path || product?.root;
+		if (!product || !(await Bun.file(join(root, ".gitignore")).exists())) {
+			console.error(product ? `not found: ${root}` : `unknown product "${name}", use one of: ${Object.keys(products).join(", ")}`);
+			failed = true;
+			continue;
+		}
+		for (const [from, to] of product.files) {
 			const generated = outputs[from as keyof typeof outputs];
-			const want = generated ? new TextEncoder().encode(generated) : await Bun.file(join(root, from)).bytes();
-			const file = Bun.file(to);
-			const same = (await file.exists()) && Buffer.from(want).equals(Buffer.from(await file.bytes()));
-			if (same) continue;
+			const want = generated ? new TextEncoder().encode(generated) : await Bun.file(join(import.meta.dir, from)).bytes();
+			const file = Bun.file(join(root, to));
+			if ((await file.exists()) && Buffer.from(want).equals(Buffer.from(await file.bytes()))) continue;
 			if (flag === "--check") {
-				drifted++;
-				console.error(`out of date: ${to}`);
-			} else if (await Bun.file(join(dirname(to), "../../package.json")).exists() || await Bun.$`test -d ${dirname(dirname(to))}`.quiet().nothrow().then((r) => r.exitCode === 0)) {
-				await Bun.write(to, want);
-				console.log(`wrote ${to}`);
+				failed = true;
+				console.error(`${name}: out of date: ${to}`);
 			} else {
-				console.error(`skipped, project not found: ${to}`);
+				await Bun.write(file, want);
+				console.log(`${name}: wrote ${to}`);
 			}
 		}
 	}
-	if (drifted) process.exit(1);
+	if (failed) process.exit(1);
 	console.log(flag === "--check" ? "products match the kit" : "generated");
 }

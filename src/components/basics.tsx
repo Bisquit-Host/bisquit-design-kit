@@ -28,14 +28,14 @@ type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> & {
 	state?: "idle" | "busy" | "done";
 };
 
-export function Button({ variant = "neutral", size = "medium", icon, block, state = "idle", children, ...props }: ButtonProps) {
+export function Button({ variant = "neutral", size = "medium", icon, block, state = "idle", children, onClick, ...props }: ButtonProps) {
 	const hidden = (when: boolean) => ({ "data-hidden": when ? "" : undefined, "aria-hidden": when || undefined });
 	return (
-		<BaseButton className="bq-button" data-variant={variant} data-size={size} data-block={block ? "" : undefined} data-square={children ? undefined : ""} aria-busy={state === "busy"} {...props}>
+		<BaseButton className="bq-button" data-variant={variant} data-size={size} data-block={block ? "" : undefined} data-square={children ? undefined : ""} aria-busy={state === "busy"} aria-disabled={state !== "idle" || undefined} {...props} onClick={state === "idle" ? onClick : (event) => event.preventDefault()}>
 			<span className="bq-button-face">
 				<span {...hidden(state !== "idle")}>{icon && <Icon name={icon} />}{children}</span>
 				<span {...hidden(state !== "busy")}>{state === "busy" && <Loader />}</span>
-				<span className="bq-button-done" {...hidden(state !== "done")}><Icon name="check" size={22} /></span>
+				<span className="bq-button-done" {...hidden(state !== "done")}><Icon name="check" size={20} /></span>
 			</span>
 		</BaseButton>
 	);

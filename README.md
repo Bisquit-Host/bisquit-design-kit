@@ -8,7 +8,7 @@ bun run generate   # after editing tokens.ts or icons.ts
 bun test           # readable contrast, exact colours, springs that settle
 bun run typecheck
 bun run build      # static site in dist/
-bun run sync       # copy generated values into the product repos
+bun run sync       # copy generated values into the product repos (or: bun run sync landing=/path/to/checkout)
 bun run check      # fail if a product's copy no longer matches
 ```
 
@@ -19,3 +19,12 @@ bun run check      # fail if a product's copy no longer matches
 - `src/site/screens`: whole product screens built only from the kit
 
 Product repos are looked up under your home folder; set `BISQUIT_PROJECTS` to use another base folder.
+
+## Rules the code can't show
+
+- One amber button per screen or card. Repeated actions in a list are gray.
+- The sidebar has the page's colour and no line. Content sits on cards. A page without natural cards (file list, editor, long table) goes in one large card.
+- Sidebar group titles only when they add something ("Minecraft"). The first group never has one.
+- Gray controls need a stronger fill on tinted or floating backgrounds.
+- A busy button ignores every press, including the keyboard.
+- Things that finish or fail to load must not shift what is already on screen.
