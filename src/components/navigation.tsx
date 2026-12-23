@@ -290,6 +290,8 @@ export function AccountButton({
 
 /** A panel that slides in from an edge: the sidebar on phones, filters, details. */
 export function Drawer({
+	description,
+	size = "small",
 	trigger,
 	title,
 	side = "left",
@@ -303,6 +305,8 @@ export function Drawer({
 	onOpenChange?: (open: boolean) => void;
 	trigger?: ReactElement;
 	title: ReactNode;
+	description?: ReactNode;
+	size?: "small" | "large";
 	side?: "left" | "right";
 	className?: string;
 	footer?: ReactNode;
@@ -320,11 +324,16 @@ export function Drawer({
 			{trigger && <Dialog.Trigger render={trigger} />}
 			<Dialog.Portal>
 				<Dialog.Backdrop className="bq-backdrop" />
-				<Dialog.Popup className={`bq-drawer ${className}`} data-side={side}>
+				<Dialog.Popup className={`bq-drawer ${className}`} data-side={side} data-size={size}>
 					<div className="bq-drawer-top">
 						<Dialog.Title className="bq-heading">{title}</Dialog.Title>
 						<Dialog.Close render={<Button variant="quiet" size="small" icon="close" aria-label={t.close} />} />
 					</div>
+					{description && (
+						<Dialog.Description render={<div />} className="bq-secondary">
+							{description}
+						</Dialog.Description>
+					)}
 					{typeof children === "function" ? children(() => setOpen(false)) : children}
 					{footer && <div className="bq-dialog-actions">{footer}</div>}
 				</Dialog.Popup>

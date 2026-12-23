@@ -31,6 +31,8 @@ export function Status({ tone, pill, children }: { tone: Tone; pill?: boolean; c
 }
 
 export function Notice({
+	onDismiss,
+	dismissLabel,
 	tone = "neutral",
 	title,
 	children,
@@ -42,7 +44,10 @@ export function Notice({
 	title?: ReactNode;
 	children?: ReactNode;
 	action?: ReactNode;
+	onDismiss?: () => void;
+	dismissLabel?: string;
 }) {
+	const { t } = useKit();
 	return (
 		<div className={`bq-notice ${className}`} role="alert" data-tone={tone}>
 			<Icon name={TONE_ICON[tone]} />
@@ -50,7 +55,14 @@ export function Notice({
 				{title && <b>{title}</b>}
 				{children && <div className="bq-notice-body">{children}</div>}
 			</div>
-			{action}
+			{(action || onDismiss) && (
+				<div className="bq-notice-action">
+					{action}
+					{onDismiss && (
+						<Button variant="quiet" icon="close" size="small" aria-label={dismissLabel ?? t.close} onClick={onDismiss} />
+					)}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -290,6 +302,7 @@ export function Popover({
 
 /** Controlled callers decide when a successful mutation can close the dialog. */
 export function ConfirmDialog({
+	submit,
 	open,
 	onOpenChange,
 	confirm,
@@ -300,6 +313,7 @@ export function ConfirmDialog({
 	onConfirm,
 	...props
 }: Omit<DialogProps, "footer" | "onSubmit"> & {
+	submit?: boolean;
 	confirm?: ReactNode;
 	cancel?: ReactNode;
 	disabled?: boolean;
@@ -332,6 +346,14 @@ export function ConfirmDialog({
 		<Dialog
 			{...props}
 			open={open ?? local}
+			onSubmit={
+				submit
+					? (event) => {
+							event.preventDefault();
+							void run();
+						}
+					: undefined
+			}
 			onOpenChange={change}
 			busy={waiting}
 			hideClose
@@ -346,7 +368,13 @@ export function ConfirmDialog({
 						{cancel ?? t.cancel}
 					</Button>
 					{confirm && (
-						<Button variant={variant} disabled={disabled} state={waiting ? "busy" : "idle"} onClick={run}>
+						<Button
+							variant={variant}
+							disabled={disabled}
+							state={waiting ? "busy" : "idle"}
+							type={submit ? "submit" : "button"}
+							onClick={submit ? undefined : run}
+						>
 							{confirm}
 						</Button>
 					)}

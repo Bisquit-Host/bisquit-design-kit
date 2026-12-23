@@ -305,6 +305,8 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 
 /* ---- Drawer ---- */
 .bq-drawer { position: fixed; z-index: 41; top: 8px; bottom: 8px; left: 8px; display: flex; flex-direction: column; gap: 12px; width: min(304px, calc(100vw - 56px)); padding: 14px 12px; border-radius: 24px; background: var(--bq-overlay); outline: 0; overflow: auto; transition: translate var(--bq-snap); }
+.bq-drawer[data-size="large"] { width: min(500px, calc(100vw - 16px)); padding: 20px; }
+.bq-drawer[data-size="large"] .bq-drawer-top {padding-left:0}
 .bq-drawer[data-side="right"] { left: auto; right: 8px; }
 .bq-drawer[data-starting-style], .bq-drawer[data-ending-style] { translate: calc(-100% - 16px) 0; }
 .bq-drawer[data-side="right"]:is([data-starting-style], [data-ending-style]) { translate: calc(100% + 16px) 0; }
@@ -370,6 +372,8 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 [data-tone="success"][data-changed] > .bq-dot { animation: bq-pop var(--bq-bounce); }
 
 .bq-notice { --tone: var(--bq-text); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--tone) 11%, var(--bq-surface)); }
+.bq-notice-action { display:flex; gap: 8px; align-items:center; flex-wrap:wrap; }
+@media (max-width:560px) { .bq-notice-action {grid-column:2 / -1;} }
 .bq-notice > .bq-icon { font-size: 20px; color: var(--tone); }
 .bq-notice b { display: block; font-weight: 600; }
 .bq-notice-body { font-size: 14px; line-height: 20px; color: var(--bq-text-secondary); }
