@@ -9,8 +9,10 @@ import { classes, section } from "./styles.tsx";
 
 const buttons = {
   default: "bg-action text-on-action hover:bg-action-hover",
-  outline: "bg-raised text-text hover:bg-raised-hover",
-  secondary: "bg-raised text-text hover:bg-raised-hover",
+  outline:
+    "bg-[var(--control-fill,var(--bq-raised))] text-text hover:bg-[var(--control-hover,var(--bq-raised-hover))]",
+  secondary:
+    "bg-[var(--control-fill,var(--bq-raised))] text-text hover:bg-[var(--control-hover,var(--bq-raised-hover))]",
   ghost:
     "hover:bg-raised hover:text-text dark:hover:bg-raised/50 aria-expanded:bg-raised aria-expanded:text-text",
   destructive:
@@ -81,37 +83,30 @@ export function Button({
   );
 }
 
-const badges = {
-  default: "bg-raised text-text [a]:hover:bg-raised/80",
-  secondary: "bg-raised text-text [a]:hover:bg-raised/80",
-  destructive:
-    "bg-danger/10 [a]:hover:bg-danger/20 focus-visible:ring-danger/20 dark:focus-visible:ring-danger/40 text-danger dark:bg-danger/20",
-  outline: "bg-raised text-text [a]:hover:bg-raised [a]:hover:text-text-muted",
-  ghost: "hover:bg-raised hover:text-text-muted dark:hover:bg-raised/50",
-  link: "text-link underline-offset-4 hover:underline",
-  // States. In a table these become a dot and a word; the variants above stay tags.
-  success: "bg-success/10 text-success",
-  progress: "bg-progress/10 text-progress",
-  attention: "bg-attention/10 text-attention",
-  off: "bg-raised text-text-muted",
-};
+type BadgeTone =
+  | "default"
+  | "secondary"
+  | "outline"
+  | "destructive"
+  | "ghost"
+  | "link"
+  | "success"
+  | "progress"
+  | "attention"
+  | "off";
 export function Badge({
   variant = "default",
   className,
   render,
   ...props
-}: useRender.ComponentProps<"span"> & { variant?: keyof typeof badges }) {
+}: useRender.ComponentProps<"span"> & { variant?: BadgeTone }) {
   return useRender({
     defaultTagName: "span",
     render,
     state: { slot: "badge", variant },
     props: {
       ...props,
-      className: classes(
-        "h-5 gap-1 rounded-sm px-2 py-0.5 text-xs font-medium transition-all has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&>svg]:size-3! inline-flex items-center justify-center w-fit whitespace-nowrap shrink-0 [&>svg]:pointer-events-none focus-visible:border-action focus-visible:ring-action/50 focus-visible:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger transition-colors overflow-hidden group/badge",
-        badges[variant],
-        className,
-      ),
+      className: classes("bq-badge", className),
     },
   });
 }
@@ -145,7 +140,7 @@ export function Alert({
       data-slot="alert"
       data-tone={variant === "default" ? "attention" : variant}
       className={classes(
-        "grid gap-0.5 px-4 text-left text-sm has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 w-full relative group/alert",
+        "grid px-4 text-left text-sm *:[svg]:row-span-2 *:[svg]:translate-y-0.5 w-full relative group/alert",
         className,
       )}
       {...props}
@@ -172,11 +167,11 @@ export const CardFooter = section(
 );
 export const AlertTitle = section(
   "alert-title",
-  "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:hover:text-text [&_a]:underline [&_a]:underline-offset-3",
+  "group-has-[>svg]/alert:col-start-2 [&_a]:hover:text-text [&_a]:underline [&_a]:underline-offset-3",
 );
 export const AlertDescription = section(
   "alert-description",
-  "text-text-muted text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:hover:text-text [&_a]:underline [&_a]:underline-offset-3",
+  "text-sm text-balance md:text-pretty [&_p:not(:last-child)]:mb-4 [&_a]:hover:text-text [&_a]:underline [&_a]:underline-offset-3",
 );
 export function Skeleton(props: ComponentProps<"div">) {
   return (

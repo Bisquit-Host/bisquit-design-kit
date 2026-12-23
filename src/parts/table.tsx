@@ -40,7 +40,7 @@ function Table({
         data-slot="table"
         data-layout={layout}
         ref={table}
-        className={classes("bq-table caption-bottom text-[15px]", className)}
+        className={classes("bq-table caption-bottom", className)}
         {...props}
       />
     </div>
@@ -163,18 +163,16 @@ export function VirtualRows<T>({
   return (
     <div ref={ref} style={style} className="overflow-auto">
       <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer
-          .getVirtualItems()
-          .map(({ index, size, start }) =>
-            children(rows[index], {
-              height: size,
-              left: 0,
-              top: 0,
-              position: "absolute",
-              transform: "translateY(" + start + "px)",
-              width: "100%",
-            }),
-          )}
+        {virtualizer.getVirtualItems().map(({ index, size, start }) =>
+          children(rows[index], {
+            height: size,
+            left: 0,
+            top: 0,
+            position: "absolute",
+            transform: "translateY(" + start + "px)",
+            width: "100%",
+          }),
+        )}
       </div>
     </div>
   );

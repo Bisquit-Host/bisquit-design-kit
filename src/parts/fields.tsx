@@ -21,7 +21,7 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 }
 
 const field =
-  "w-full min-w-0 bg-raised border-raised-hover rounded-lg border-0 px-2.5 text-base md:text-sm transition-[color,box-shadow] placeholder:text-text-muted outline-none focus-visible:border-action focus-visible:ring-action/50 focus-visible:ring-[3px] aria-invalid:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full min-w-0 bg-[var(--control-fill,var(--bq-raised))] border-raised-hover rounded-lg border-0 px-2.5 text-base md:text-sm transition-[color,box-shadow] placeholder:text-text-muted outline-none focus-visible:border-action focus-visible:ring-action/50 focus-visible:ring-[3px] aria-invalid:ring-[3px] aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-50";
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <Native
@@ -157,7 +157,7 @@ export function NumberFieldInput({ className, ...props }: ComponentProps<"input"
     <input
       data-slot="input"
       className={classes(
-        "flex h-10 w-full rounded-lg border-0 border-raised-hover bg-raised py-2 text-sm text-center ring-offset-page placeholder:text-text-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-lg border-0 border-raised-hover bg-[var(--control-fill,var(--bq-raised))] py-2 text-sm text-center ring-offset-page placeholder:text-text-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -279,7 +279,7 @@ export function SelectItem({ children, className, ...props }: List.Item.Props) {
     <List.Item
       data-slot="select-item"
       className={classes(
-        "focus:bg-raised focus:text-text focus:**:text-text gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "focus:bg-[var(--control-fill,var(--bq-raised))] focus:text-text focus:**:text-text gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm [&_svg:not([class*='size-'])]:size-4 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       {...props}

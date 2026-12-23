@@ -130,13 +130,7 @@ export const AlertDialogFooter = section(
 export const SheetHeader = section("sheet-header", "gap-1.5 p-4 flex flex-col");
 export const SheetFooter = section("sheet-footer", "gap-2 p-4 mt-auto flex flex-col");
 export function DialogTitle({ className, ...props }: Modal.Title.Props) {
-  return (
-    <Modal.Title
-      data-slot="dialog-title"
-      className={classes("leading-none font-medium", className)}
-      {...props}
-    />
-  );
+  return <Modal.Title data-slot="dialog-title" className={className} {...props} />;
 }
 export function AlertDialogTitle({ className, ...props }: Modal.Title.Props) {
   return (

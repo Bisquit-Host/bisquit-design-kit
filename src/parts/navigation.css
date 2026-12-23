@@ -176,7 +176,7 @@
 	overflow: hidden auto;
 	scrollbar-width: none;
 }
-.bq-account [data-slot="avatar"] {
+.bq-account > [data-slot="avatar"] {
 	flex: none;
 	display: grid;
 	place-items: center;
@@ -205,7 +205,7 @@
 .bq-account:is(:hover, [data-popup-open]) {
 	background: var(--bq-raised);
 }
-.bq-account > div {
+.bq-account > div:not([data-slot="avatar"]) {
 	flex: 1;
 	min-width: 0;
 	transition: opacity 0.12s;
@@ -345,7 +345,7 @@
 	color: var(--bq-text-secondary);
 	font: 500 12px/18px var(--bq-font);
 }
-.bq-sidebar[data-rail] .bq-account > div {
+.bq-sidebar[data-rail] .bq-account > div:not([data-slot="avatar"]) {
 	display: none;
 }
 .bq-sidebar[data-rail] .bq-account > svg {
