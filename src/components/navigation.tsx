@@ -440,13 +440,27 @@ export function PageHeader({
 }
 
 /** Questions, or settings most people skip. */
-export function Accordion({ items }: { items: { title: string; body: ReactNode }[] }) {
+export function Accordion({
+	items,
+}: {
+	items: readonly ({ body: ReactNode } & (
+		| { title: string; id?: string }
+		| { title: ReactNode; id: string; interactive?: boolean }
+	))[];
+}) {
 	return (
 		<BaseAccordion.Root className="bq-accordion">
 			{items.map((item) => (
-				<BaseAccordion.Item key={item.title} value={item.title} className="bq-accordion-item">
+				<BaseAccordion.Item
+					key={item.id ?? String(item.title)}
+					value={item.id ?? String(item.title)}
+					className="bq-accordion-item"
+				>
 					<BaseAccordion.Header render={<h3 />}>
-						<BaseAccordion.Trigger className="bq-accordion-trigger">
+						<BaseAccordion.Trigger
+							{...("interactive" in item && item.interactive ? { nativeButton: false, render: <div /> } : {})}
+							className="bq-accordion-trigger"
+						>
 							{item.title}
 							<Icon name="add" size={18} />
 						</BaseAccordion.Trigger>

@@ -155,7 +155,17 @@ export function Logo({ className }: { className?: string }) {
 	);
 }
 
-export function Avatar({ name, src, className = "" }: { name: string; src?: string | null; className?: string }) {
+export function Avatar({
+	name,
+	src,
+	size,
+	className = "",
+}: {
+	name: string;
+	src?: string | null;
+	size?: "small" | "medium" | "large";
+	className?: string;
+}) {
 	const [failed, setFailed] = useState<string>();
 	const initials = name
 		.trim()
@@ -165,7 +175,7 @@ export function Avatar({ name, src, className = "" }: { name: string; src?: stri
 		.join("")
 		.toUpperCase();
 	return (
-		<span className={`bq-avatar ${className}`} aria-hidden="true">
+		<span data-size={size} className={`bq-avatar ${className}`} aria-hidden="true">
 			{src && src !== failed ? <img alt="" src={src} onError={() => setFailed(src)} /> : initials}
 		</span>
 	);
@@ -175,16 +185,18 @@ export function Skeleton({ className = "", ...props }: ComponentProps<"span">) {
 	return <span aria-hidden="true" className={`bq-skeleton ${className}`} {...props} />;
 }
 export function Badge({
+	title,
 	tone = "neutral",
 	children,
 	className = "",
 }: {
 	tone?: import("./feedback.tsx").Tone;
+	title?: string;
 	children: ReactNode;
 	className?: string;
 }) {
 	return (
-		<span className={`bq-badge ${className}`} data-tone={tone}>
+		<span title={title} className={`bq-badge ${className}`} data-tone={tone}>
 			{children}
 		</span>
 	);

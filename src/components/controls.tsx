@@ -297,6 +297,7 @@ export function Slider({
 }
 
 export function Tabs({
+	compact,
 	label,
 	tabs,
 	value,
@@ -305,7 +306,8 @@ export function Tabs({
 }: {
 	label: string;
 	className?: string;
-	tabs: readonly { value: string; label: ReactNode; content?: ReactNode; icon?: IconLike }[];
+	compact?: boolean;
+	tabs: readonly { value: string; disabled?: boolean; label: ReactNode; content?: ReactNode; icon?: IconLike }[];
 	value: string;
 	onChange: (value: string) => void;
 }) {
@@ -329,9 +331,9 @@ export function Tabs({
 		<BaseTabs.Root className={`bq-tabs-root ${className ?? ""}`} value={value} onValueChange={(next) => onChange(String(next))}>
 			<BaseTabs.List ref={strip} className="bq-tabs" aria-label={label} activateOnFocus>
 				{tabs.map((tab) => (
-					<BaseTabs.Tab key={tab.value} value={tab.value} className="bq-tab">
+					<BaseTabs.Tab key={tab.value} value={tab.value} disabled={tab.disabled} className="bq-tab">
 						{tab.icon && <Icon name={tab.icon} />}
-						{tab.label}
+						{compact && tab.icon && tab.value !== value ? <span className="bq-sr-only">{tab.label}</span> : tab.label}
 					</BaseTabs.Tab>
 				))}
 				<BaseTabs.Indicator className="bq-tabs-highlight" />

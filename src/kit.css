@@ -117,9 +117,11 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-inline-input::-webkit-inner-spin-button { appearance: none; }
 .bq-inline-input:is(:focus, :hover) { background: var(--bq-raised-hover); }
 .bq-tabs-root { min-width: 0; max-width: 100%; }
+.bq-sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 .bq-tabs { position: relative; display: inline-flex; padding: 4px; border-radius: 14px; background: var(--bq-raised); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .bq-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 14px; border-radius: 10px; font: 600 14px/20px var(--bq-font); color: var(--bq-text-muted); white-space: nowrap; transition: color .15s; }
-.bq-tab:is(:hover, [data-active]) { color: var(--bq-text); }
+.bq-tab[data-disabled] { opacity: .5; cursor: not-allowed; }
+.bq-tab:not([data-disabled]):is(:hover, [data-active]) { color: var(--bq-text); }
 .bq-tabs-highlight { position: absolute; left: 0; top: 0; width: var(--active-tab-width); height: var(--active-tab-height); translate: var(--active-tab-left) var(--active-tab-top); border-radius: 10px; background: var(--bq-page); transition: translate var(--bq-snap), width var(--bq-snap); }
 html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
 
@@ -344,6 +346,8 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 /* ---- Cards and rows ---- */
 .bq-card-heading { flex-wrap: wrap; margin-bottom: 16px; }
 .bq-card-heading .bq-caption { margin-top: 4px; }
+.bq-avatar[data-size="small"] { width: 24px; height: 24px; font-size: 11px; }
+.bq-avatar[data-size="large"] { width: 48px; height: 48px; font-size: 17px; }
 .bq-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .bq-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--tone, var(--bq-text-secondary)); background: color-mix(in srgb, currentColor 12%, transparent); }
 .bq-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px; }
