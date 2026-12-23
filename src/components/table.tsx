@@ -11,6 +11,8 @@ export type Column<T> = {
 	label: string;
 	/** Makes the column sortable. */
 	sort?: (row: T) => string | number;
+	/** Sort this column remotely without a local comparator. */
+	sortable?: boolean;
 	/** Numbers and dates line up on the right. */
 	align?: "end";
 	/** Leaves first (1) or second (2) when the table gets narrow. The first column never leaves. */
@@ -100,7 +102,7 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 							const active = sort?.key === column.key;
 							return (
 								<th key={column.key} scope="col" data-align={column.align} data-drop={column.drop} aria-sort={active ? (sort.down ? "descending" : "ascending") : undefined}>
-									{column.sort ? <button type="button" className="bq-sort" data-active={active ? "" : undefined} data-down={active && sort.down ? "" : undefined} onClick={() => setSort({ key: column.key, down: active ? !sort.down : false })}>{column.label}<Icon name="sortUp" size={14} /></button> : column.label}
+									{column.sort || (serverSort && column.sortable) ? <button type="button" className="bq-sort" data-active={active ? "" : undefined} data-down={active && sort.down ? "" : undefined} onClick={() => setSort({ key: column.key, down: active ? !sort.down : false })}>{column.label}<Icon name="sortUp" size={14} /></button> : column.label}
 								</th>
 							);
 						})}
@@ -114,11 +116,12 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, 
 						return (
 							<tr key={key} data-key={key} data-selected={on ? "" : undefined} data-opens={href || onOpen ? "" : undefined}>
 								{picks && <td className="bq-cell-check"><Check label={t.select(rowName?.(row) ?? key)} state={on ? "on" : "off"} onToggle={(shift) => toggleRow(index, shift)} /></td>}
-								{columns.map((column, i) => (
-									<td key={column.key} data-align={column.align} data-drop={column.drop}>
-										{i === 0 && href ? <Link className="bq-table-open" href={href(row)}>{(column.renderCell ?? column.cell)(row)}</Link> : i === 0 && onOpen ? <button type="button" className="bq-table-open" onClick={() => onOpen(row)}>{(column.renderCell ?? column.cell)(row)}</button> : (column.renderCell ?? column.cell)(row)}
-									</td>
-								))}
+								{columns.map((column, i) => {
+									const cell = (column.renderCell ?? column.cell)(row);
+									return <td key={column.key} data-align={column.align} data-drop={column.drop}>
+										{i === 0 && href ? <Link className="bq-table-open" href={href(row)}>{cell}</Link> : i === 0 && onOpen ? <button type="button" className="bq-table-open" onClick={() => onOpen(row)}>{cell}</button> : cell}
+									</td>;
+								})}
 								{renderActions ? <td className="bq-cell-menu">{renderActions(row)}</td> : actions && <td className="bq-cell-menu"><Menu trigger={<Button variant="quiet" size="small" icon="more" aria-label={t.actionsFor(rowName?.(row) ?? key)} />} items={actions(row)} /></td>}
 							</tr>
 						);

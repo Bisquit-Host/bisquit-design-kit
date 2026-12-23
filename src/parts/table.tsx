@@ -177,3 +177,30 @@ export function VirtualRows<T>({
     </div>
   );
 }
+
+/** Edit in place. The owner handles parsing, validation and the save on blur. */
+export function InlineInput({
+  className,
+  onCancel,
+  onKeyDown,
+  ...props
+}: React.ComponentProps<"input"> & { onCancel?: () => void }) {
+  return (
+    <input
+      {...props}
+      className={classes(
+        "hover:border-raised-hover focus:border-action h-7 min-w-0 rounded-md border border-transparent bg-transparent px-1.5 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none",
+        className,
+      )}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented) return;
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) event.currentTarget.blur();
+        if (event.key === "Escape" && onCancel) {
+          onCancel();
+          event.currentTarget.blur();
+        }
+      }}
+    />
+  );
+}

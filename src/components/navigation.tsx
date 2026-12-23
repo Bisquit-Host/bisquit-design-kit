@@ -87,7 +87,7 @@ export function Nav({ label, items, current, onSelect, rail, onNavigate }: { lab
 	};
 	return (
 		<nav className="bq-nav" aria-label={label} ref={ref} data-rail={rail ? "" : undefined}>
-			
+
 			{items.map((item) => {
 				if ("title" in item) return <span key={item.title} className="bq-nav-title"><span>{item.title}</span></span>;
 				const face = <>{typeof item.icon === "string" ? <Icon name={item.icon} size={19} /> : <item.icon className="bq-icon" />}<span className="bq-nav-label">{item.label}</span>{item.badge !== undefined && <span className="bq-count bq-num">{item.badge}</span>}</>;

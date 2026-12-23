@@ -42,7 +42,7 @@ test("the controller binds the label and passes the value and name to the actual
 
 test("a server sort describes the current page without sorting it a second time", () => {
 	const html = renderToStaticMarkup(<Table label="Names" rows={["Bob", "Amy"]} rowKey={name => name}
-		columns={[{ key: "name", label: "Name", sort: name => name, renderCell: name => <><TableLink href={"/"+name}>{name}</TableLink><Input defaultValue={name} /></> }]}
+		columns={[{ key: "name", label: "Name", sortable:true, renderCell: name => <><TableLink href={"/"+name}>{name}</TableLink><Input defaultValue={name} /></> }]}
 		serverSort={{value:{ key: "name", down: false }, onChange: () => {}}}
 		pagination={{page:2, pages:4, size:2, total:8, onChange: () => {}}} />);
 	expect(html).toContain('aria-sort="ascending"');
@@ -66,4 +66,3 @@ test("the busy control disables native form submission", () => {
 	expect(html).toContain('disabled=""');
 	expect(html).toContain('aria-busy="true"');
 });
-
