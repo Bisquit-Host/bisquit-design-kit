@@ -111,12 +111,14 @@ export function AccountButton({ name, detail, avatar, items }: { name: string; d
 }
 
 /** A panel that slides in from an edge: the sidebar on phones, filters, details. */
-export function Drawer({ trigger, title, side = "left", children }: { trigger: ReactElement; title: string; side?: "left" | "right"; children: (close: () => void) => ReactNode }) {
+export function Drawer({ trigger, title, side = "left", children, open: controlled, onOpenChange }: { open?: boolean; onOpenChange?: (open: boolean) => void; trigger?: ReactElement; title: string; side?: "left" | "right"; children: (close: () => void) => ReactNode }) {
 	const { t } = useKit();
-	const [open, setOpen] = useState(false);
+	const [local, setLocal] = useState(false);
+	const open = controlled ?? local;
+	const setOpen = (next: boolean) => { if (controlled === undefined) setLocal(next); onOpenChange?.(next); };
 	return (
 		<Dialog.Root open={open} onOpenChange={setOpen}>
-			<Dialog.Trigger render={trigger} />
+			{trigger && <Dialog.Trigger render={trigger} />}
 			<Dialog.Portal>
 				<Dialog.Backdrop className="bq-backdrop" />
 				<Dialog.Popup className="bq-drawer" data-side={side}>

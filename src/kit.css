@@ -347,6 +347,7 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .bq-popup[data-starting-style] { opacity: 0; scale: .95; }
 .bq-popup[data-ending-style] { opacity: 0; scale: .97; transition: scale var(--bq-exit), opacity var(--bq-exit); }
 .bq-positioner { z-index: 50; outline: 0; }
+.bq-item[data-disabled] { opacity: .5; cursor: default; }
 .bq-item { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 10px; border-radius: 10px; font-weight: 500; cursor: pointer; outline: 0; user-select: none; }
 .bq-item > .bq-icon { color: var(--bq-text-muted); }
 .bq-item[data-highlighted] { background: var(--bq-raised-hover); }

@@ -1,5 +1,6 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
+import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Toast } from "@base-ui/react/toast";
 import { type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import type { IconName } from "../../icons.ts";
@@ -88,25 +89,56 @@ export function Money({ value, currency = "RUB" }: { value: number; currency?: C
 	);
 }
 
+type Overlay = { trigger?: ReactElement; title: ReactNode; children: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void };
+export function Dialog({ trigger, title, children, footer, ...control }: Overlay & { footer?: ReactNode }) {
+	return <BaseDialog.Root {...control}>
+		{trigger && <BaseDialog.Trigger render={trigger} />}
+		<BaseDialog.Portal>
+			<BaseDialog.Backdrop className="bq-backdrop" />
+			<BaseDialog.Popup className="bq-dialog">
+				<BaseDialog.Title className="bq-heading">{title}</BaseDialog.Title>
+				{children}
+				{footer && <div className="bq-dialog-actions">{footer}</div>}
+			</BaseDialog.Popup>
+		</BaseDialog.Portal>
+	</BaseDialog.Root>;
+}
+export const DialogClose = BaseDialog.Close;
+
+export function Popover({ trigger, title, children, ...control }: Overlay & { trigger: ReactElement }) {
+	return <BasePopover.Root {...control}>
+		<BasePopover.Trigger render={trigger} />
+		<BasePopover.Portal>
+			<BasePopover.Positioner className="bq-positioner" sideOffset={6} align="start">
+				<BasePopover.Popup className="bq-popup">
+					<BasePopover.Title className="bq-popup-title">{title}</BasePopover.Title>
+					{children}
+				</BasePopover.Popup>
+			</BasePopover.Positioner>
+		</BasePopover.Portal>
+	</BasePopover.Root>;
+}
+
 /** Ask before anything that can't be undone. The button says what will happen, never "OK". */
 export function ConfirmDialog({ trigger, title, children, confirm, variant = "danger", onConfirm }: { trigger: ReactElement; title: string; children: ReactNode; confirm: string; variant?: "main" | "danger"; onConfirm: () => void }) {
 	const { t } = useKit();
-	return (
-		<BaseDialog.Root>
-			<BaseDialog.Trigger render={trigger} />
-			<BaseDialog.Portal>
-				<BaseDialog.Backdrop className="bq-backdrop" />
-				<BaseDialog.Popup className="bq-dialog">
-					<BaseDialog.Title className="bq-heading">{title}</BaseDialog.Title>
-					<BaseDialog.Description>{children}</BaseDialog.Description>
-					<div className="bq-dialog-actions"><BaseDialog.Close render={<Button variant="quiet">{t.cancel}</Button>} /><BaseDialog.Close render={<Button variant={variant}>{confirm}</Button>} onClick={onConfirm} /></div>
-				</BaseDialog.Popup>
-			</BaseDialog.Portal>
-		</BaseDialog.Root>
-	);
+	return <Dialog trigger={trigger} title={title} footer={<>
+		<DialogClose render={<Button variant="quiet">{t.cancel}</Button>} />
+		<DialogClose render={<Button variant={variant}>{confirm}</Button>} onClick={onConfirm} />
+	</>}><BaseDialog.Description>{children}</BaseDialog.Description></Dialog>;
 }
 
-export type MenuEntry = { label: string; icon?: IconLike; danger?: boolean; checked?: boolean; onSelect?: () => void } | "separator";
+export type MenuEntry = { label: string; icon?: IconLike; danger?: boolean; disabled?: boolean; href?: string; checked?: boolean; onCheckedChange?: (checked: boolean) => void; onSelect?: () => void } | "separator";
+function Entry({ item }: { item: Exclude<MenuEntry, "separator"> }) {
+	const { Link } = useKit();
+	const content = <>{item.icon && <Icon name={item.icon} />}{item.label}</>;
+	const shared = { className: "bq-item", disabled: item.disabled, "data-variant": item.danger ? "danger" : undefined, onClick: item.onSelect };
+	if (item.checked !== undefined) return <BaseMenu.CheckboxItem {...shared} checked={item.checked} onCheckedChange={item.onCheckedChange}>
+		{content}<BaseMenu.CheckboxItemIndicator className="bq-item-check"><Icon name="check" /></BaseMenu.CheckboxItemIndicator>
+	</BaseMenu.CheckboxItem>;
+	return <BaseMenu.Item {...shared} render={item.href && !item.disabled ? <Link href={item.href} /> : undefined}>{content}</BaseMenu.Item>;
+}
+
 export function Menu({ trigger, items, side = "bottom", title }: { trigger: ReactElement; items: MenuEntry[]; side?: "bottom" | "right" | "top"; title?: string }) {
 	return (
 		<BaseMenu.Root>
@@ -115,7 +147,7 @@ export function Menu({ trigger, items, side = "bottom", title }: { trigger: Reac
 				<BaseMenu.Positioner className="bq-positioner" side={side} sideOffset={6} align="start">
 					<BaseMenu.Popup className="bq-popup">
 						{title && <span className="bq-popup-title">{title}</span>}
-						{items.map((item, i) => item === "separator" ? <BaseMenu.Separator key={i} className="bq-separator" /> : <BaseMenu.Item key={item.label} className="bq-item" data-variant={item.danger ? "danger" : undefined} onClick={item.onSelect}>{item.icon && <Icon name={item.icon} />}{item.label}{item.checked && <span className="bq-item-check"><Icon name="check" /></span>}</BaseMenu.Item>)}
+						{items.map((item, i) => item === "separator" ? <BaseMenu.Separator key={i} className="bq-separator" /> : <Entry key={item.label} item={item} />)}
 					</BaseMenu.Popup>
 				</BaseMenu.Positioner>
 			</BaseMenu.Portal>
