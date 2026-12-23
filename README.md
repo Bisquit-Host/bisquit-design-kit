@@ -22,7 +22,8 @@ Product repos are looked up under your home folder; set `BISQUIT_PROJECTS` to us
 
 ## Rules the code can't show
 
-- One amber button per screen or card. Repeated actions in a list are gray.
+- One amber button per screen or card. Repeated actions in a list are gray, except buying: in a price list every plan in stock is amber and sold-out ones are gray.
+- Amber fills a whole surface only in landing heroes. On it, text and the main button are dark (#1c1100).
 - The sidebar has the page's colour and no line. Content sits on cards. A page without natural cards (file list, editor, long table) goes in one large card.
 - Sidebar group titles only when they add something ("Minecraft"). The first group never has one.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
