@@ -16,7 +16,7 @@ export const useKit = () => use(KitContext);
 
 /** Goes around the whole app, once. */
 export function KitProvider({ brand = bisquit, tooltipDelay = 350, toastTimeout = 4000, language = "ru", link = "a", navigate = leave, children }: {
-	brand?: Brand;
+	brand?: Partial<Brand>;
 	tooltipDelay?: number;
 	toastTimeout?: number;
 	language?: Language;
@@ -26,6 +26,6 @@ export function KitProvider({ brand = bisquit, tooltipDelay = 350, toastTimeout 
 	navigate?: (href: string) => void;
 	children: ReactNode;
 }) {
-	const kit = useMemo(() => ({ brand, t: messages[language], locale: LOCALES[language], Link: link, go: navigate }), [brand, language, link, navigate]);
+	const kit = useMemo(() => ({ brand: {name: brand.name ?? bisquit.name, logo: brand.logo ?? bisquit.logo}, t: messages[language], locale: LOCALES[language], Link: link, go: navigate }), [brand, language, link, navigate]);
 	return <KitContext value={kit}><Tooltip.Provider delay={tooltipDelay}><Toast.Provider toastManager={toastManager} timeout={toastTimeout}>{children}<Toasts /></Toast.Provider></Tooltip.Provider></KitContext>;
 }
