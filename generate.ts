@@ -260,7 +260,11 @@ function chartsCss(): string {
 	return `/* ${NOTE} */\n:root {\n${list(series.light)}\n\t--bq-series-other: ${series.other};\n}\n\n.dark {\n${list(series.dark)}\n}\n`;
 }
 
+/** The logo travels inside the code, so a product needs no asset setup for it. */
+const logoTs = async () => `// ${NOTE}\nexport const logo = "data:image/webp;base64,${Buffer.from(await Bun.file(join(import.meta.dir, "src/assets/logo.webp")).arrayBuffer()).toString("base64")}";\n`;
+
 export const outputs = {
+	"generated/logo.ts": await logoTs(),
 	"generated/charts.css": chartsCss(),
 	"generated/icons.ts": iconsTs(),
 	"generated/bisquit.css": plainCss("../fonts", ".dark"),

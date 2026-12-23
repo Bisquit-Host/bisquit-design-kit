@@ -1,7 +1,21 @@
 {
-	"name": "bisquit-design-kit",
-	"private": true,
+	"name": "@bisquit-host/design-kit",
+	"version": "0.1.0",
+	"description": "Colors, type, motion and React components for Bisquit products",
 	"type": "module",
+	"license": "UNLICENSED",
+	"repository": { "type": "git", "url": "git+https://github.com/Bisquit-Host/bisquit-design-kit.git" },
+	"publishConfig": { "registry": "https://npm.pkg.github.com" },
+	"files": ["dist"],
+	"sideEffects": ["**/*.css"],
+	"exports": {
+		".": { "types": "./dist/src/index.d.ts", "default": "./dist/src/index.js" },
+		"./tokens": { "types": "./dist/tokens.d.ts", "default": "./dist/tokens.js" },
+		"./styles.css": "./dist/styles.css",
+		"./tokens.css": "./dist/tokens.css",
+		"./base.css": "./dist/base.css",
+		"./package.json": "./package.json"
+	},
 	"scripts": {
 		"dev": "bun --port=3310 site/index.html",
 		"generate": "bun generate.ts",
@@ -9,18 +23,19 @@
 		"check": "bun generate.ts --check",
 		"test": "bun test",
 		"typecheck": "tsc",
-		"build": "bun generate.ts && bun build site/index.html --minify --outdir dist"
+		"build": "bun build-package.ts",
+		"build:site": "bun generate.ts && bun build site/index.html --minify --outdir dist-site",
+		"prepack": "bun run build"
 	},
-	"dependencies": {
-		"@base-ui/react": "^1.10.0",
-		"react": "^19.3.1",
-		"react-dom": "^19.3.1"
-	},
+	"peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+	"dependencies": { "@base-ui/react": "^1.10.0" },
 	"devDependencies": {
 		"@iconify-json/lucide": "^1.2.169",
 		"@types/bun": "^1.5.0",
 		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
 		"typescript": "^7.1.2"
 	}
 }

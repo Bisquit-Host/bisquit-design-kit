@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Card } from "../components/basics";
 import { Breakdown, Chart } from "../components/charts";
 import { Approval, ChatLog, CodeBlock, Composer, FileChip, Steps } from "../components/chat";
-import { rubles } from "../components/feedback";
+import { rubles } from "./format";
 import { CodeField, DateField, MultiSelect, NumberField, TagsField, TextArea } from "../components/forms";
 import { Page, Section } from "./pages";
 import { useUploads } from "./screens/Ticket";

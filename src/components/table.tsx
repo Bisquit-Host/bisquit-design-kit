@@ -1,8 +1,9 @@
 import { Checkbox } from "@base-ui/react/checkbox";
 import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { springCss, springs } from "../../tokens";
-import { Button, Icon, IconButton } from "./basics";
-import { Menu, type MenuEntry } from "./feedback";
+import { springCss, springs } from "../../tokens.ts";
+import { Button, Icon, IconButton } from "./basics.tsx";
+import { Menu, type MenuEntry } from "./feedback.tsx";
+import { useKit } from "./provider.tsx";
 
 export type Column<T> = {
 	key: string;
@@ -29,12 +30,14 @@ function Check({ label, state, onToggle }: { label: string; state: "on" | "off" 
  * Rows of things you can open, sort and act on.
  * The first column carries the name, with what used to be extra columns underneath it.
  */
-export function Table<T>({ label, rows, columns, rowKey, rowName, onOpen, actions, selected, onSelect, bulk, loading, empty, dense, defaultSort }: {
+export function Table<T>({ label, rows, columns, rowKey, rowName, href, onOpen, actions, selected, onSelect, bulk, loading, empty, dense, defaultSort }: {
 	label: string; rows: T[]; columns: Column<T>[]; rowKey: (row: T) => string; rowName: (row: T) => string;
-	onOpen?: (row: T) => void; actions?: (row: T) => MenuEntry[];
+	/** Where a row leads. A real link, so it opens in a new tab too. */
+	href?: (row: T) => string; onOpen?: (row: T) => void; actions?: (row: T) => MenuEntry[];
 	selected?: ReadonlySet<string>; onSelect?: (keys: Set<string>) => void; bulk?: ReactNode;
 	loading?: boolean; empty?: ReactNode; dense?: boolean; defaultSort?: Sort;
 }) {
+	const { t, locale, Link } = useKit();
 	const [sort, setSort] = useState(defaultSort);
 	const body = useRef<HTMLTableSectionElement>(null);
 	const tops = useRef(new Map<string, number>());
@@ -44,10 +47,10 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, onOpen, action
 		if (!by || !sort) return rows;
 		return rows.toSorted((a, b) => {
 			const [x, y] = [by(a), by(b)];
-			const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "ru", { numeric: true });
+			const order = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), locale, { numeric: true });
 			return sort.down ? -order : order;
 		});
-	}, [rows, columns, sort]);
+	}, [rows, columns, sort, locale]);
 	const order = sorted.map(rowKey).join("\n");
 
 	// Rows travel to their new place, so you can follow the one you were looking at.
@@ -86,7 +89,7 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, onOpen, action
 			<table className="bq-table" data-dense={dense ? "" : undefined} aria-label={label} aria-busy={loading}>
 				<thead>
 					<tr>
-						{picks && <th className="bq-cell-check"><Check label="Выбрать все" state={count === 0 ? "off" : count === rows.length ? "on" : "some"} onToggle={() => onSelect?.(new Set(count === rows.length ? [] : rows.map(rowKey)))} /></th>}
+						{picks && <th className="bq-cell-check"><Check label={t.selectAll} state={count === 0 ? "off" : count === rows.length ? "on" : "some"} onToggle={() => onSelect?.(new Set(count === rows.length ? [] : rows.map(rowKey)))} /></th>}
 						{columns.map((column) => {
 							const active = sort?.key === column.key;
 							return (
@@ -95,7 +98,7 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, onOpen, action
 								</th>
 							);
 						})}
-						{actions && <th className="bq-cell-menu"><span className="bq-hidden">Действия</span></th>}
+						{actions && <th className="bq-cell-menu"><span className="bq-hidden">{t.actions}</span></th>}
 					</tr>
 				</thead>
 				<tbody ref={body}>
@@ -103,21 +106,21 @@ export function Table<T>({ label, rows, columns, rowKey, rowName, onOpen, action
 						const key = rowKey(row);
 						const on = !!selected?.has(key);
 						return (
-							<tr key={key} data-key={key} data-selected={on ? "" : undefined} data-opens={onOpen ? "" : undefined}>
-								{picks && <td className="bq-cell-check"><Check label={`Выбрать ${rowName(row)}`} state={on ? "on" : "off"} onToggle={(shift) => toggleRow(index, shift)} /></td>}
+							<tr key={key} data-key={key} data-selected={on ? "" : undefined} data-opens={href || onOpen ? "" : undefined}>
+								{picks && <td className="bq-cell-check"><Check label={t.select(rowName(row))} state={on ? "on" : "off"} onToggle={(shift) => toggleRow(index, shift)} /></td>}
 								{columns.map((column, i) => (
 									<td key={column.key} data-align={column.align} data-drop={column.drop}>
-										{i === 0 && onOpen ? <button type="button" className="bq-table-open" onClick={() => onOpen(row)}>{column.cell(row)}</button> : column.cell(row)}
+										{i === 0 && href ? <Link className="bq-table-open" href={href(row)}>{column.cell(row)}</Link> : i === 0 && onOpen ? <button type="button" className="bq-table-open" onClick={() => onOpen(row)}>{column.cell(row)}</button> : column.cell(row)}
 									</td>
 								))}
-								{actions && <td className="bq-cell-menu"><Menu trigger={<Button variant="quiet" size="small" icon="more" aria-label={`Действия: ${rowName(row)}`} />} items={actions(row)} /></td>}
+								{actions && <td className="bq-cell-menu"><Menu trigger={<Button variant="quiet" size="small" icon="more" aria-label={t.actionsFor(rowName(row))} />} items={actions(row)} /></td>}
 							</tr>
 						);
 					})}
 				</tbody>
 			</table>
 			{!loading && rows.length === 0 && empty}
-			{bulk && <div className="bq-bulk" data-open={count > 0 ? "" : undefined} inert={count === 0}><span className="bq-num">Выбрано: {shownCount}</span>{bulk}<IconButton size="small" icon="close" label="Снять выделение" onClick={() => onSelect?.(new Set())} /></div>}
+			{bulk && <div className="bq-bulk" data-open={count > 0 ? "" : undefined} inert={count === 0}><span className="bq-num">{t.selected(shownCount)}</span>{bulk}<IconButton size="small" icon="close" label={t.clearSelection} onClick={() => onSelect?.(new Set())} /></div>}
 		</div>
 	);
 }
@@ -128,14 +131,15 @@ export function NameCell({ icon, name, detail }: { icon?: ReactNode; name: React
 }
 
 export function Pagination({ page, pages, total, size, onChange }: { page: number; pages: number; total: number; size: number; onChange: (page: number) => void }) {
+	const { t } = useKit();
 	const near = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1);
 	return (
-		<nav className="bq-pagination" aria-label="Страницы">
-			<span className="bq-caption bq-num">{(page - 1) * size + 1}–{Math.min(page * size, total)} из {total}</span>
+		<nav className="bq-pagination" aria-label={t.pages}>
+			<span className="bq-caption bq-num">{t.range((page - 1) * size + 1, Math.min(page * size, total), total)}</span>
 			<div>
-				<IconButton size="small" icon="previous" label="Назад" disabled={page === 1} onClick={() => onChange(page - 1)} />
-				{near.map((n, i) => <span key={n} className="bq-page-slot">{i > 0 && n - near[i - 1] > 1 && <span className="bq-page-gap">…</span>}<button type="button" className="bq-page bq-num" aria-current={n === page ? "page" : undefined} aria-label={`Страница ${n}`} onClick={() => onChange(n)}>{n}</button></span>)}
-				<IconButton size="small" icon="next" label="Вперёд" disabled={page === pages} onClick={() => onChange(page + 1)} />
+				<IconButton size="small" icon="previous" label={t.back} disabled={page === 1} onClick={() => onChange(page - 1)} />
+				{near.map((n, i) => <span key={n} className="bq-page-slot">{i > 0 && n - near[i - 1] > 1 && <span className="bq-page-gap">…</span>}<button type="button" className="bq-page bq-num" aria-current={n === page ? "page" : undefined} aria-label={t.page(n)} onClick={() => onChange(n)}>{n}</button></span>)}
+				<IconButton size="small" icon="next" label={t.forward} disabled={page === pages} onClick={() => onChange(page + 1)} />
 			</div>
 		</nav>
 	);

@@ -1,11 +1,18 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { type ComponentProps, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
-import { iconPaths } from "../../generated/icons";
-import type { IconName } from "../../icons";
-import logo from "../assets/logo.webp";
+import { type ComponentProps, type ComponentType, type CSSProperties, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { iconPaths } from "../../generated/icons.ts";
+import type { IconName } from "../../icons.ts";
+import { logo } from "../../generated/logo.ts";
+import { useKit } from "./provider.tsx";
 
-export function Icon({ name, size }: { name: IconName; size?: number }) {
+/** A name from the kit, or any icon component when the kit has none for it. */
+export type IconLike = IconName | ComponentType<{ className?: string; style?: CSSProperties }>;
+export function Icon({ name, size }: { name: IconLike; size?: number }) {
+	if (typeof name !== "string") {
+		const Custom = name;
+		return <span className="bq-icon-slot" aria-hidden="true"><Custom className="bq-icon" style={size ? { width: size, height: size } : undefined} /></span>;
+	}
 	return <svg className="bq-icon" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined} dangerouslySetInnerHTML={{ __html: iconPaths[name] }} />;
 }
 
@@ -22,7 +29,7 @@ type ButtonProps = Omit<ComponentProps<typeof BaseButton>, "className"> & {
 	/** One "main" per screen or card. */
 	variant?: "main" | "neutral" | "quiet" | "danger";
 	size?: "small" | "medium" | "large";
-	icon?: IconName;
+	icon?: IconLike;
 	/** Stretch to the container. */
 	block?: boolean;
 	state?: "idle" | "busy" | "done";
@@ -42,7 +49,7 @@ export function Button({ variant = "neutral", size = "medium", icon, block, stat
 }
 
 /** A button with only an icon always explains itself on hover and to screen readers. */
-export function IconButton({ label, side, ...props }: Omit<ButtonProps, "children"> & { icon: IconName; label: string; side?: "top" | "right" }) {
+export function IconButton({ label, side, ...props }: Omit<ButtonProps, "children"> & { icon: IconLike; label: string; side?: "top" | "right" }) {
 	return <Tip label={label} side={side}><Button aria-label={label} variant="quiet" {...props} /></Tip>;
 }
 
@@ -70,7 +77,7 @@ export function Kbd({ children }: { children: ReactNode }) {
 }
 
 /** Says why it's empty and what to do about it. */
-export function Empty({ icon, title, children, action }: { icon: IconName; title: string; children?: ReactNode; action?: ReactNode }) {
+export function Empty({ icon, title, children, action }: { icon: IconLike; title: string; children?: ReactNode; action?: ReactNode }) {
 	return <div className="bq-empty"><Icon name={icon} size={28} /><b>{title}</b>{children && <p>{children}</p>}{action}</div>;
 }
 
@@ -89,6 +96,7 @@ export function Row({ icon, title, detail, children, isNew }: { icon?: ReactNode
 }
 
 export function CopyText({ text }: { text: string }) {
+	const { t } = useKit();
 	const [copied, setCopied] = useState(false);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => () => clearTimeout(timer.current), []);
@@ -99,7 +107,7 @@ export function CopyText({ text }: { text: string }) {
 		timer.current = setTimeout(() => setCopied(false), 1400);
 	};
 	return (
-		<button type="button" className="bq-copy bq-mono" onClick={copy} aria-label={`Скопировать ${text}`}>
+		<button type="button" className="bq-copy bq-mono" onClick={copy} aria-label={t.copyText(text)}>
 			{text}
 			<span className="bq-copy-icons"><span data-hidden={copied ? "" : undefined}><Icon name="copy" /></span><span data-hidden={copied ? undefined : ""}><Icon name="check" /></span></span>
 		</button>

@@ -1,0 +1,39 @@
+import { expect, test } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Chart, ChatLog, Composer, KitProvider, type Language, Money, Pagination, SaveBar, Sidebar, Table } from "../src/index";
+
+const page = (language: Language) => renderToStaticMarkup(
+	<KitProvider language={language} link={(props) => <a data-router="" {...props} />}>
+		<Table label="Servers" rows={[{ id: "a" }]} columns={[{ key: "id", label: "Id", cell: (row) => row.id }]} rowKey={(row) => row.id} rowName={(row) => row.id} href={(row) => `/servers/${row.id}`} selected={new Set()} onSelect={() => {}} actions={() => []} bulk={<i />} />
+		<Pagination page={2} pages={9} total={90} size={10} onChange={() => {}} />
+		<Sidebar label="Main" items={[{ id: "x", label: "Home", icon: "home", href: "/" }]} current="x" onRailChange={() => {}} />
+		<Chart title="Load" labels={["a", "b"]} axis={["a", "b"]} series={[{ key: "l", label: "Load", color: "red", values: [1, null] }]} format={String} summaryLabel="now" />
+		<ChatLog items={[{ id: "1", from: "Ann", mine: true, at: new Date(), text: "Hi", state: "failed" }]} typing="Ann" />
+		<Composer placeholder="Write" onSend={() => {}} onAddFiles={() => {}} />
+		<SaveBar changes={2} onSave={() => {}} onReset={() => {}} />
+		<Money value={-1214.5} currency="EUR" />
+	</KitProvider>
+);
+
+test("components speak only the chosen language", () => {
+	expect(page("en")).not.toMatch(/[А-Яа-яЁё]/);
+	expect(page("ru")).toContain("Сохранить");
+});
+
+test("no component has words written into it", async () => {
+	for (const name of ["basics", "charts", "chat", "controls", "feedback", "forms", "navigation", "table"]) {
+		// " г." is what Russian dates end with. The code removes it.
+		const text = (await Bun.file(`${import.meta.dir}/../src/components/${name}.tsx`).text()).replaceAll('" г."', "");
+		expect(`${name}: ${text.match(/[А-Яа-яЁё]+/)?.[0] ?? "none"}`).toBe(`${name}: none`);
+	}
+});
+
+test("links go through the product's router", () => {
+	const html = page("en");
+	expect(html).toMatch(/<a data-router="" class="bq-table-open" href="\/servers\/a">/);
+	expect(html).toMatch(/<a data-router="" href="\/" class="bq-nav-item"/);
+});
+
+test("money keeps its currency and a real minus", () => {
+	expect(page("en")).toContain("−€1,214.50");
+});

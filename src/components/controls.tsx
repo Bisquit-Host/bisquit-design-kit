@@ -6,8 +6,7 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type ComponentProps, type ReactNode, useId } from "react";
-import type { IconName } from "../../icons";
-import { Icon } from "./basics";
+import { Icon, type IconLike } from "./basics.tsx";
 
 type Toggle = { children: ReactNode; checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (on: boolean) => void };
 
@@ -42,7 +41,7 @@ export function Choices<T extends string>({ label, options, value, onChange, min
 	);
 }
 
-export function TextField({ label, icon, error, suffix, ...props }: ComponentProps<"input"> & { label?: string; icon?: IconName; error?: string; suffix?: ReactNode }) {
+export function TextField({ label, icon, error, suffix, ...props }: ComponentProps<"input"> & { label?: string; icon?: IconLike; error?: string; suffix?: ReactNode }) {
 	const id = useId();
 	return (
 		<div className="bq-field">
@@ -90,7 +89,7 @@ export function Slider({ label, ...props }: { label: string; value: number; min:
 	);
 }
 
-export function Tabs({ label, tabs, value, onChange }: { label: string; tabs: { value: string; label: string; icon?: IconName }[]; value: string; onChange: (value: string) => void }) {
+export function Tabs({ label, tabs, value, onChange }: { label: string; tabs: { value: string; label: string; icon?: IconLike }[]; value: string; onChange: (value: string) => void }) {
 	return (
 		<BaseTabs.Root className="bq-tabs-root" value={value} onValueChange={(next) => onChange(String(next))}>
 			<BaseTabs.List className="bq-tabs" aria-label={label} activateOnFocus>

@@ -1,7 +1,7 @@
 import { createContext, type KeyboardEvent, type PointerEvent, type ReactNode, use, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { IconName } from "../../icons";
-import { Card, Icon, IconButton } from "./basics";
-import { Table } from "./table";
+import { Card, Icon, IconButton, type IconLike } from "./basics.tsx";
+import { useKit } from "./provider.tsx";
+import { Table } from "./table.tsx";
 
 export type Series = { key: string; label: string; /** A CSS colour: a metric's own, or one of --bq-series-1 to 4. */ color: string; values: (number | null)[] };
 type Pointer = { index: number | null; point: (index: number | null) => void };
@@ -62,7 +62,7 @@ const TOP = 10;
  * or the whole period, and switch to the moment you point at. That keeps the data uncovered and works by touch.
  */
 export function Chart({ title, icon, series, labels, axis, format, tick = format, kind = "line", summary, summaryLabel, max, limit, height = 200, loading }: {
-	title: string; icon?: IconName; series: Series[];
+	title: string; icon?: IconLike; series: Series[];
 	/** Full name of each moment, for the readout. */
 	labels: string[];
 	/** Short name under the axis. Only some are drawn. */
@@ -72,6 +72,7 @@ export function Chart({ title, icon, series, labels, axis, format, tick = format
 	summary?: (series: Series) => string; summaryLabel: string;
 	max?: number; limit?: { value: number; label: string }; height?: number; loading?: boolean;
 }) {
+	const { t } = useKit();
 	const id = useId();
 	const shared = use(Shared);
 	const own = useState<number | null>(null);
@@ -108,7 +109,7 @@ export function Chart({ title, icon, series, labels, axis, format, tick = format
 	const read = (one: Series) => {
 		if (at === null) return summary ? summary(one) : format(one.values.findLast((v) => v !== null) ?? 0);
 		const value = one.values[at];
-		return value === null ? "нет данных" : format(value);
+		return value === null ? t.noData : format(value);
 	};
 	const barWidth = Math.min(24, Math.max(3, slot - 2));
 
@@ -122,14 +123,14 @@ export function Chart({ title, icon, series, labels, axis, format, tick = format
 						<span className="bq-caption">{at === null ? summaryLabel : labels[at]}</span>
 					</div>
 				</div>
-				<IconButton size="small" icon={asTable ? "chart" : "table"} label={asTable ? "Показать графиком" : "Показать таблицей"} onClick={() => setAsTable(!asTable)} />
+				<IconButton size="small" icon={asTable ? "chart" : "table"} label={asTable ? t.asChart : t.asTable} onClick={() => setAsTable(!asTable)} />
 			</div>
 			{asTable ? (
-				<div className="bq-chart-table" style={{ height }}><Table label={title} dense rows={labels.map((label, i) => ({ label, i })).reverse()} rowKey={(row) => String(row.i)} rowName={(row) => row.label} columns={[{ key: "at", label: "Время", cell: (row) => row.label }, ...series.map((one) => ({ key: one.key, label: series.length > 1 ? one.label : "Значение", align: "end" as const, cell: (row: { i: number }) => { const value = one.values[row.i]; return value === null ? "нет данных" : format(value); } }))]} /></div>
+				<div className="bq-chart-table" style={{ height }}><Table label={title} dense rows={labels.map((label, i) => ({ label, i })).reverse()} rowKey={(row) => String(row.i)} rowName={(row) => row.label} columns={[{ key: "at", label: t.time, cell: (row) => row.label }, ...series.map((one) => ({ key: one.key, label: series.length > 1 ? one.label : t.value, align: "end" as const, cell: (row: { i: number }) => { const value = one.values[row.i]; return value === null ? t.noData : format(value); } }))]} /></div>
 			) : (
 				<div ref={box} className="bq-plot" style={{ height }}>
 					{width > 0 && (
-						<svg width={width} height={height} tabIndex={0} role="application" aria-label={`${title}. Стрелки влево и вправо показывают значения.`} onPointerMove={find} onPointerDown={find} onPointerLeave={() => point(null)} onBlur={() => point(null)} onKeyDown={press} data-still={resized ? "" : undefined}>
+						<svg width={width} height={height} tabIndex={0} role="application" aria-label={t.chartHelp(title)} onPointerMove={find} onPointerDown={find} onPointerLeave={() => point(null)} onBlur={() => point(null)} onKeyDown={press} data-still={resized ? "" : undefined}>
 							{[0, 0.25, 0.5, 0.75, 1].map((part) => <g key={part}><line x1={GUTTER} x2={width} y1={y(top * part)} y2={y(top * part)} className="bq-grid" />{part % 0.5 === 0 && <text x={GUTTER - 10} y={y(top * part) + 4} textAnchor="end" className="bq-axis">{tick(top * part)}</text>}</g>)}
 							{axis.map((name, i) => (count - 1 - i) % every === 0 && <text key={i} x={x(i)} y={height - 6} textAnchor={kind === "line" && i === count - 1 ? "end" : kind === "line" && i === 0 ? "start" : "middle"} className="bq-axis">{name}</text>)}
 							{limit && <g><line x1={GUTTER} x2={width} y1={y(limit.value)} y2={y(limit.value)} className="bq-limit" /><text x={width} y={y(limit.value) + (y(limit.value) < 24 ? 15 : -6)} textAnchor="end" className="bq-axis bq-limit-name">{limit.label}</text></g>}

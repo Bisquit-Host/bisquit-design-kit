@@ -2,8 +2,9 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Toast } from "@base-ui/react/toast";
 import { type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
-import type { IconName } from "../../icons";
-import { Button, Icon, Loader } from "./basics";
+import type { IconName } from "../../icons.ts";
+import { Button, Icon, type IconLike, Loader } from "./basics.tsx";
+import { useKit } from "./provider.tsx";
 
 export type Tone = "neutral" | "success" | "progress" | "attention" | "danger";
 const TONE_ICON: Record<Tone, IconName> = { neutral: "info", success: "success", progress: "info", attention: "attention", danger: "danger" };
@@ -69,14 +70,15 @@ export function Spark({ points, metric, every = 1000 }: { points: number[]; metr
 	);
 }
 
-const money = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const rubles = (value: number) => `${money.format(value).replace("-", "−")} ₽`;
+export type Currency = "RUB" | "EUR" | "USD";
+export const formatMoney = (value: number, currency: Currency = "RUB", locale = "ru-RU") => new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol" }).format(value).replace("-", "−");
 
-export function Money({ value }: { value: number }) {
-	const text = rubles(value);
+/** Digits roll to the new amount. */
+export function Money({ value, currency = "RUB" }: { value: number; currency?: Currency }) {
+	const text = formatMoney(value, currency, useKit().locale);
 	return (
 		<span className="bq-money">
-			<span style={{ position: "absolute", clipPath: "inset(50%)" }}>{text}</span>
+			<span className="bq-hidden">{text}</span>
 			{[...text].map((char, i) => {
 				const key = text.length - i;
 				if (!/\d/.test(char)) return <span key={key} aria-hidden="true" style={{ whiteSpace: "pre" }}>{char}</span>;
@@ -88,6 +90,7 @@ export function Money({ value }: { value: number }) {
 
 /** Ask before anything that can't be undone. The button says what will happen, never "OK". */
 export function ConfirmDialog({ trigger, title, children, confirm, variant = "danger", onConfirm }: { trigger: ReactElement; title: string; children: ReactNode; confirm: string; variant?: "main" | "danger"; onConfirm: () => void }) {
+	const { t } = useKit();
 	return (
 		<BaseDialog.Root>
 			<BaseDialog.Trigger render={trigger} />
@@ -96,14 +99,14 @@ export function ConfirmDialog({ trigger, title, children, confirm, variant = "da
 				<BaseDialog.Popup className="bq-dialog">
 					<BaseDialog.Title className="bq-heading">{title}</BaseDialog.Title>
 					<BaseDialog.Description>{children}</BaseDialog.Description>
-					<div className="bq-dialog-actions"><BaseDialog.Close render={<Button variant="quiet">Отмена</Button>} /><BaseDialog.Close render={<Button variant={variant}>{confirm}</Button>} onClick={onConfirm} /></div>
+					<div className="bq-dialog-actions"><BaseDialog.Close render={<Button variant="quiet">{t.cancel}</Button>} /><BaseDialog.Close render={<Button variant={variant}>{confirm}</Button>} onClick={onConfirm} /></div>
 				</BaseDialog.Popup>
 			</BaseDialog.Portal>
 		</BaseDialog.Root>
 	);
 }
 
-export type MenuEntry = { label: string; icon?: IconName; danger?: boolean; checked?: boolean; onSelect?: () => void } | "separator";
+export type MenuEntry = { label: string; icon?: IconLike; danger?: boolean; checked?: boolean; onSelect?: () => void } | "separator";
 export function Menu({ trigger, items, side = "bottom", title }: { trigger: ReactElement; items: MenuEntry[]; side?: "bottom" | "right" | "top"; title?: string }) {
 	return (
 		<BaseMenu.Root>
@@ -126,6 +129,7 @@ export const useToast = () => {
 };
 
 export function Toasts() {
+	const { t } = useKit();
 	const { toasts } = Toast.useToastManager();
 	return (
 		<Toast.Portal>
@@ -135,7 +139,7 @@ export function Toasts() {
 						<div className="bq-toast-body" data-tone={toast.type}>
 							<Icon name={TONE_ICON[(toast.type ?? "neutral") as Tone]} />
 							<div><Toast.Title render={<b />} /><Toast.Description render={<p />} /></div>
-							<Toast.Close render={<Button variant="quiet" size="small" icon="close" aria-label="Закрыть" />} />
+							<Toast.Close render={<Button variant="quiet" size="small" icon="close" aria-label={t.close} />} />
 						</div>
 					</Toast.Root>
 				))}

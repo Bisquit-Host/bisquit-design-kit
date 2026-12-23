@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Avatar, Button, Card, Empty, IconButton, Kbd } from "../components/basics";
 import { Tabs } from "../components/controls";
-import { rubles, Status, type Tone } from "../components/feedback";
+import { Status, type Tone } from "../components/feedback";
+import { rubles } from "./format";
 import { Accordion, AccountButton, Breadcrumbs, Drawer, PageHeader, Nav, Sidebar, SiteHeader, type SiteLink } from "../components/navigation";
 import { type Column, NameCell, Pagination, Table } from "../components/table";
 import { Page, Section } from "./pages";

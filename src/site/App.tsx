@@ -1,10 +1,8 @@
-import { Toast } from "@base-ui/react/toast";
-import { Tooltip } from "@base-ui/react/tooltip";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { IconButton } from "../components/basics";
 import { Nav, type NavEntry } from "../components/navigation";
-import { Toasts } from "../components/feedback";
+import { KitProvider } from "../components/provider";
 import { Color, Controls, Icons, Motion, Overlays, Products, Shape, StatusPage, Type } from "./pages";
 import { NavigationPage, TablesPage } from "./more-pages";
 import { FinancesScreen } from "./screens/Finances";
@@ -40,8 +38,7 @@ function App() {
 	}, [dark]);
 	const Page = PAGES[page];
 	return (
-		<Tooltip.Provider delay={350}>
-			<Toast.Provider timeout={4000}>
+		<KitProvider>
 				<div className="site">
 					<aside className="site-side">
 						<div className="site-brand"><a className="bq-heading" href="#server">Design kit</a><IconButton size="small" icon={dark ? "light" : "dark"} label={dark ? "Light mode" : "Dark mode"} onClick={() => setDark(!dark)} /></div>
@@ -49,9 +46,7 @@ function App() {
 					</aside>
 					<main className={SCREENS.includes(page) ? "site-screen" : "site-page"} key={page}><Page /></main>
 				</div>
-				<Toasts />
-			</Toast.Provider>
-		</Tooltip.Provider>
+		</KitProvider>
 	);
 }
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

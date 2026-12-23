@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Button, Card } from "../../components/basics";
 import { Tabs } from "../../components/controls";
-import { Notice, rubles, Status, type Tone, useToast } from "../../components/feedback";
+import { Notice, Status, type Tone, useToast } from "../../components/feedback";
+import { rubles } from "../format";
 import { PageHeader } from "../../components/navigation";
 import { type Column, NameCell, Pagination, Table } from "../../components/table";
 import { CLIENT_NAV, Shell } from "../Shell";

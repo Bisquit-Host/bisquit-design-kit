@@ -2,23 +2,64 @@
 
 The original every Bisquit product is translated from: values, icons, components and motion, with a site that shows them working.
 
+## Use it in a product
+
+The package is private. Installing it needs a GitHub token with `read:packages`, on your machine and on build servers:
+
+```ini
+# .npmrc in the product
+@bisquit-host:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
+```
+
 ```sh
+bun add @bisquit-host/design-kit
+```
+
+```css
+/* With Tailwind. This order lets utilities adjust kit components, and not the other way round. */
+@layer theme, base, bq, components, utilities;
+@import "tailwindcss";
+@import "@bisquit-host/design-kit/styles.css";
+```
+
+Without Tailwind, import `@bisquit-host/design-kit/base.css` before `styles.css`. Dark mode is the class `dark` on `<html>`.
+
+```tsx
+import { Button, KitProvider, useToast } from "@bisquit-host/design-kit";
+
+<KitProvider language="ru" link={({ href = "", ...props }) => <Link to={href} {...props} />} navigate={navigate}>
+	<App />
+</KitProvider>
+```
+
+- `link` and `navigate` connect the kit to your router. Define the link component outside of render.
+- Wherever a component takes an icon, give it a name from `icons.ts` or any icon component of your own.
+- Apps that aren't React take the look only: `tokens.css` for values, or `styles.css` for the `bq-` classes too.
+
+## Release a version
+
+Raise `version` in `package.json`, commit, then push a tag with the same number: `git tag v0.2.0 && git push origin v0.2.0`. GitHub checks it, publishes it and installs it once to be sure. While the version starts with 0, a change that breaks products raises the middle number.
+
+## Work on the kit
+
+```sh
+bun install
 bun run dev        # the site, on http://localhost:3310
 bun run generate   # after editing tokens.ts or icons.ts
-bun test           # readable contrast, exact colours, springs that settle
+bun test
 bun run typecheck
-bun run build      # static site in dist/
-bun run sync       # copy generated values into the product repos (or: bun run sync landing=/path/to/checkout)
-bun run check      # fail if a product's copy no longer matches
+bun run build      # the package, in dist/
+bun run build:site # the site, in dist-site/
+bun run sync       # copy generated values into products that don't use the package yet (or: bun run sync landing=/path)
+bun run check      # fail if such a copy no longer matches
 ```
 
 - `tokens.ts`: colours, corners, type, springs
 - `icons.ts`: which Lucide icon means what
 - `src/kit.css`: component styles in plain CSS, usable from any framework
-- `src/components`: behaviour, in React on Base UI (`forms`, `table`, `charts`, `chat`, `navigation`, and the basics)
+- `src/components`: behaviour, in React on Base UI. Their own words are in `messages.ts`, in Russian and English
 - `src/site/screens`: whole product screens built only from the kit
-
-Product repos are looked up under your home folder; set `BISQUIT_PROJECTS` to use another base folder.
 
 ## Rules the code can't show
 
