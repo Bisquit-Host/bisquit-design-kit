@@ -13,7 +13,7 @@ test("clearing is a separate, localized action on both triggers", () => {
 	for (const searchable of [true, false]) {
 		const markup = (disabled: boolean) => renderToStaticMarkup(
 			<KitLocale language="en">
-				<Select options={options} disabled={disabled} searchable={searchable} clearable value="de"
+				<Select options={options} disabled={disabled} searchable={searchable} withinPortal={false} clearable value="de"
 					triggerProps={{ "aria-label": "Location" }} onChange={() => {}} />
 			</KitLocale>,
 		);

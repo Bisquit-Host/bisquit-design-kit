@@ -41,7 +41,7 @@ export type SelectProps = Common & {
 	| { clearable: boolean; onChange: (value: string | null) => void }
 );
 
-function More({ onLoadMore }: { onLoadMore?: () => void }) {
+function More({ onLoadMore, loading }: { onLoadMore?: () => void; loading?: boolean }) {
 	const ref = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (!ref.current || !onLoadMore) return;
@@ -51,7 +51,7 @@ function More({ onLoadMore }: { onLoadMore?: () => void }) {
 		observer.observe(ref.current);
 		return () => observer.disconnect();
 	}, [onLoadMore]);
-	return <div className="bq-select-more" ref={ref}><Loader /></div>;
+	return <div className="bq-select-more" ref={ref}>{loading && <Loader />}</div>;
 }
 
 const text = (option: Option) => option.text ?? (typeof option.label === "string" ? option.label : option.value);
@@ -61,18 +61,17 @@ export function filterOptions(options: Options, matches: (option: Option) => boo
 		.filter((item) => "options" in item ? item.options.length > 0 : matches(item));
 }
 
-function row(option: Option) {
-	return <>{option.icon}<span>{option.label}{option.description && <small className="bq-caption">{option.description}</small>}</span>{option.detail}</>;
-}
-
 function groupRows(options: Options, searchable: boolean) {
 	const Group = searchable ? Combobox.Group : BaseSelect.Group;
 	const Label = searchable ? Combobox.GroupLabel : BaseSelect.GroupLabel;
 	const Item = searchable ? Combobox.Item : BaseSelect.Item;
+	const Text = searchable ? "span" : BaseSelect.ItemText;
 	const Indicator = searchable ? Combobox.ItemIndicator : BaseSelect.ItemIndicator;
 	const choice = (option: Option) => (
 		<Item key={option.value} value={option.value} disabled={option.disabled} label={text(option)} className="bq-item">
-			{searchable ? row(option) : <BaseSelect.ItemText>{row(option)}</BaseSelect.ItemText>}
+			{option.icon}
+			<Text>{option.label}{option.description && <small className="bq-caption">{option.description}</small>}</Text>
+			{option.detail}
 			<Indicator className="bq-item-check"><Icon name="check" /></Indicator>
 		</Item>
 	);
@@ -91,6 +90,8 @@ export function Select(props: SelectProps) {
 	const [localSearch, setLocalSearch] = useState("");
 	const query = props.search ?? localSearch;
 	const input = useRef<HTMLInputElement>(null);
+	// Both positioners require a Portal, even when the popup must stay inside a drawer.
+	const container = useRef<HTMLDivElement>(null);
 	const last = useRef<Option | undefined>(undefined);
 	const previous = useRef(options);
 	const displayed = loading && !options.length ? previous.current : options;
@@ -118,13 +119,20 @@ export function Select(props: SelectProps) {
 		? filterOptions(displayed, (item) => props.filter?.(item, query) ?? text(item).toLowerCase().includes(query.trim().toLowerCase()))
 		: displayed;
 	const root = { open, onOpenChange: changeOpen, value, onValueChange: change, name, inputRef, required, disabled, readOnly };
-	const position = { className: "bq-positioner", sideOffset: 6, align: "start", side: props.side, style: { zIndex: props.zIndex } } as const;
+	const position = {
+		className: "bq-positioner",
+		sideOffset: 6,
+		align: "start",
+		side: props.side,
+		collisionAvoidance: props.side === "top" ? { side: "none", align: "shift" } : undefined,
+		style: { zIndex: props.zIndex },
+	} satisfies Combobox.Positioner.Props;
 	const Trigger = searchable ? Combobox.Trigger : BaseSelect.Trigger;
-	const clear = props.clearable && value !== null && !disabled && !readOnly;
+	const clear = props.clearable && selected && !disabled && !readOnly;
 	const content = props.display ?? (selected ? <>{selected.icon}{selected.label}</> : props.placeholder);
 	const field = (
 		<Field id={id} {...{ label, hint, error, className }}>
-			<div className="bq-select-wrap">
+			<div className="bq-select-wrap" ref={container}>
 				<Trigger
 					className="bq-input bq-select"
 					aria-label={props["aria-label"]}
@@ -147,15 +155,18 @@ export function Select(props: SelectProps) {
 				</Trigger>
 				{clear && <button className="bq-select-clear" type="button" aria-label={t.clearSelection}
 					onClick={(event) => {
-						event.currentTarget.previousElementSibling instanceof HTMLElement && event.currentTarget.previousElementSibling.focus();
+						const trigger = event.currentTarget.previousElementSibling;
+						if (trigger instanceof HTMLElement) trigger.focus();
 						if (props.clearable) props.onChange(null);
 					}}><Icon name="close" size={16} /></button>}
 			</div>
 		</Field>
 	);
 	const rows = groupRows(visible, searchable);
-	const more = (hasMore || loadingMore) && <More onLoadMore={loadingMore || loading ? undefined : onLoadMore} />;
-	const empty = !visible.length && <div className="bq-options-none">{loading ? <Loader /> : (props.nothingFound ?? t.nothingFound)}</div>;
+	const more = (hasMore || loadingMore) && <More loading={loadingMore} onLoadMore={loadingMore || loading ? undefined : onLoadMore} />;
+	const empty = !visible.length && <div className="bq-options-none" aria-busy={loading}>
+		{loading ? (searchable ? "\u00a0" : <Loader />) : (props.nothingFound ?? t.nothingFound)}
+	</div>;
 	const popup = searchable ? (
 		<Combobox.Positioner {...position}>
 			<Combobox.Popup className="bq-popup bq-options bq-select-popup"
@@ -182,17 +193,18 @@ export function Select(props: SelectProps) {
 	);
 	return searchable ? (
 		<Combobox.Root<string> {...root} autoHighlight filter={null} inputValue={query}
+			items={visible.flatMap(item => "options" in item ? item.options.map(option => option.value) : [item.value])}
 			onInputValueChange={(next, details) => {
 				if (details.reason === "input-change" || details.reason === "input-clear") updateSearch(next);
 			}}
 		>
 			{field}
-			{withinPortal ? <Combobox.Portal>{popup}</Combobox.Portal> : popup}
+			<Combobox.Portal container={withinPortal ? undefined : container}>{popup}</Combobox.Portal>
 		</Combobox.Root>
 	) : (
 		<BaseSelect.Root {...root} items={items}>
 			{field}
-			{withinPortal ? <BaseSelect.Portal>{popup}</BaseSelect.Portal> : popup}
+			<BaseSelect.Portal container={withinPortal ? undefined : container}>{popup}</BaseSelect.Portal>
 		</BaseSelect.Root>
 	);
 }

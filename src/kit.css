@@ -55,6 +55,7 @@
 /* ---- Switch, checkbox, choices ---- */
 .bq-line { display: flex; min-height: 28px; align-items: center; gap: 12px; cursor: pointer; }
 .bq-line > span:last-child { flex: 1; }
+.bq-line small { display: block; }
 .bq-line > .bq-switch { order: 1; }
 .bq-field:has(> .bq-input:disabled, > .bq-input > input:disabled), .bq-line:has([data-disabled]) { opacity: .65; }
 .bq-tab:focus:not(:focus-visible) { outline: none; }
