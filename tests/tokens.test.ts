@@ -21,6 +21,14 @@ const mix = (top: string, under: string, alpha: number) => {
 };
 
 for (const [name, mode] of Object.entries({ dark, light })) {
+	test(`${name} checkbox outline is visible on cards, dialogs and hovered rows`, () => {
+		const fill = mode === light ? "#d6d6d6" : mode.raisedHover;
+		for (const weight of mode === light ? [0.48, 0.55] : [0.36, 0.44]) {
+			const edge = mix(mode.text, fill, weight);
+			for (const bg of [mode.surface, mode.overlay, mode.raised, mode.raisedHover])
+				expect(contrast(edge, bg)).toBeGreaterThanOrEqual(3);
+		}
+	});
 	describe(`${name} mode text is readable (WCAG AA, 4.5:1)`, () => {
 		for (const bg of ["page", "surface", "overlay", "raised"] as const) {
 			for (const fg of ["text", "textSecondary", "textMuted", "link", "success", "progress", "attention", "danger"] as const) {
