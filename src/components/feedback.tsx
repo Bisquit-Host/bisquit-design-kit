@@ -58,12 +58,10 @@ export function Notice({
 				{title && <b>{title}</b>}
 				{children && <div className="bq-notice-body">{children}</div>}
 			</div>
-			{(action || onDismiss) && (
-				<div className="bq-notice-action">
-					{action}
-					{onDismiss && (
-						<Button variant="quiet" icon="close" size="small" aria-label={dismissLabel ?? t.close} onClick={onDismiss} />
-					)}
+			{action && <div className="bq-notice-action">{action}</div>}
+			{onDismiss && (
+				<div className="bq-notice-close">
+					<Button variant="quiet" icon="close" size="small" aria-label={dismissLabel ?? t.close} onClick={onDismiss} />
 				</div>
 			)}
 		</div>
