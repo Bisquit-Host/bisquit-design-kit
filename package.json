@@ -1,6 +1,6 @@
 {
 	"name": "@bisquit-host/design-kit",
-	"version": "0.2.2",
+	"version": "0.3.0",
 	"description": "Colors, type, motion and React components for Bisquit products",
 	"type": "module",
 	"license": "UNLICENSED",
