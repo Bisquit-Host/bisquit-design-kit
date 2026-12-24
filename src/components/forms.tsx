@@ -4,7 +4,7 @@ import { OTPField } from "@base-ui/react/otp-field";
 import { Popover } from "@base-ui/react/popover";
 import { type ComponentProps, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { Button, Card, Icon, IconButton } from "./basics.tsx";
-import { useKit } from "./provider.tsx";
+import { useControls, useKit } from "./provider.tsx";
 
 import { Field, noted, type Common } from "./field.tsx";
 
@@ -16,13 +16,23 @@ export function TextArea({
 	hint,
 	error,
 	rows = 8,
+	minRows,
+	autosize = true,
+	style,
+	onChange,
 	maxLength,
 	...props
-}: Common & Omit<ComponentProps<"textarea">, "value"> & { value: string }) {
-	const { t } = useKit();
+}: Common & Omit<ComponentProps<"textarea">, "value" | "defaultValue"> & {
+	value?: string;
+	defaultValue?: string;
+	minRows?: number;
+	autosize?: boolean;
+}) {
+	const { t } = useControls();
 	const generated = useId();
 	const id = supplied ?? generated;
-	const left = maxLength === undefined ? Number.POSITIVE_INFINITY : maxLength - props.value.length;
+	const [length, setLength] = useState(props.defaultValue?.length ?? 0);
+	const left = maxLength === undefined ? Number.POSITIVE_INFINITY : maxLength - (props.value?.length ?? length);
 	return (
 		<Field
 			id={id}
@@ -42,7 +52,17 @@ export function TextArea({
 			<textarea
 				className="bq-input bq-textarea"
 				maxLength={maxLength}
-				style={{ "--rows": rows } as React.CSSProperties}
+				rows={autosize ? minRows : rows}
+				style={{
+					"--rows": rows,
+					minHeight: minRows ? `calc(${minRows}lh + 20px)` : undefined,
+					...(!autosize && { fieldSizing: "fixed", minHeight: 0, maxHeight: "none" }),
+					...style,
+				} as React.CSSProperties}
+				onChange={(event) => {
+					if (maxLength !== undefined && props.value === undefined) setLength(event.currentTarget.value.length);
+					onChange?.(event);
+				}}
 				data-invalid={error ? "" : undefined}
 				{...noted(id, error, hint)}
 				{...props}
@@ -68,6 +88,13 @@ export function NumberField({
 	readOnly,
 	name,
 	inputRef,
+	inputProps,
+	required,
+	prefix,
+	suffix,
+	format,
+	hideControls,
+	smallStep,
 	placeholder,
 	className,
 	allowOutOfRange,
@@ -77,6 +104,14 @@ export function NumberField({
 	readOnly?: boolean;
 	name?: string;
 	inputRef?: React.Ref<HTMLInputElement>;
+	/** Props and ref for the visible editor. inputRef belongs to the hidden form input. */
+	inputProps?: Omit<ComponentProps<"input">, "value" | "defaultValue" | "name" | "type" | "onChange" | "size">;
+	prefix?: ReactNode;
+	suffix?: ReactNode;
+	hideControls?: boolean;
+	required?: boolean;
+	format?: Intl.NumberFormatOptions;
+	smallStep?: number;
 	placeholder?: string;
 	allowOutOfRange?: boolean;
 	unit?: string;
@@ -87,13 +122,16 @@ export function NumberField({
 	step?: number;
 	big?: number;
 }) {
-	const { t, locale } = useKit();
+	const { t, locale } = useControls();
 	const generated = useId();
 	const id = supplied ?? generated;
 	return (
 		<BaseNumber.Root
 			className={className}
 			allowOutOfRange={allowOutOfRange}
+			format={format}
+			required={required}
+			smallStep={smallStep}
 			disabled={disabled}
 			readOnly={readOnly}
 			name={name}
@@ -125,21 +163,24 @@ export function NumberField({
 				}
 			>
 				<BaseNumber.Group className="bq-input bq-number" data-invalid={error ? "" : undefined}>
+					{prefix}
 					<BaseNumber.Input
 						placeholder={placeholder}
 						className="bq-num"
 						aria-invalid={!!error || undefined}
 						aria-describedby={error || hint ? `${id}-note` : undefined}
+						{...inputProps}
 					/>
 					{unit && <span className="bq-unit">{unit}</span>}
-					<span className="bq-stepper">
+					{suffix}
+					{!hideControls && <span className="bq-stepper">
 						<BaseNumber.Decrement aria-label={t.less}>
 							<Icon name="remove" size={16} />
 						</BaseNumber.Decrement>
 						<BaseNumber.Increment aria-label={t.more}>
 							<Icon name="add" size={16} />
 						</BaseNumber.Increment>
-					</span>
+					</span>}
 				</BaseNumber.Group>
 			</Field>
 		</BaseNumber.Root>

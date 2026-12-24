@@ -9,12 +9,31 @@ import {
 	KitProvider,
 	type Language,
 	Money,
+	NumberField,
+	TextArea,
 	Pagination,
 	SaveBar,
 	Sidebar,
 	Table,
 	Tip,
 } from "../src/index";
+
+test("standalone fields keep the visible editor accessible and accept initial text", () => {
+	const html = renderToStaticMarkup(
+		<>
+			<NumberField value={12} onChange={() => {}} hideControls inputProps={{ "aria-label": "Quota" }}
+				prefix={<span>Before</span>} suffix={<span>After</span>} />
+			<TextArea defaultValue="Initial" autosize={false} rows={3} maxLength={10} />
+		</>,
+	);
+	expect(html).toContain('aria-label="Quota"');
+	expect(html).toContain("Before");
+	expect(html).toContain("After");
+	expect(html).not.toContain("bq-stepper");
+	expect(html).toContain('rows="3"');
+	expect(html).toContain("field-sizing:fixed");
+	expect(html).toContain(">Initial</textarea>");
+});
 
 test("a disabled tip keeps the original accessible trigger", () => {
 	const html = renderToStaticMarkup(<Tip disabled label="Help" delay={350}><button aria-label="Info">?</button></Tip>);
