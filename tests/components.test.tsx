@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
 	Empty,
+	IconButton,
 	Tabs,
 	Chart,
 	ChatLog,
@@ -36,6 +37,9 @@ test("standalone fields keep the visible editor accessible and accept initial te
 });
 
 test("a disabled tip keeps the original accessible trigger", () => {
+	const button = renderToStaticMarkup(<IconButton icon="edit" label="Edit" tooltip={false} />);
+	expect(button).toContain('aria-label="Edit"');
+	expect(button).not.toContain('data-popup-open');
 	const html = renderToStaticMarkup(<Tip disabled label="Help" delay={350}><button aria-label="Info">?</button></Tip>);
 	expect(html).toContain('aria-label="Info"');
 	expect(html).not.toContain('role="tooltip"');

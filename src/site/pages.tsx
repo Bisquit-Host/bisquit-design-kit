@@ -50,7 +50,7 @@ export function Controls() {
 		<Page title="Buttons and forms" intro="Press things. Every control answers right away, then settles.">
 			<Section title="Buttons" note="One amber button per screen or card: the thing you came to do. Everything else is gray, quiet or red.">
 				<Card className="demo"><Button variant="main" icon="add">Создать сервер</Button><Button icon="restart">Перезапустить</Button><Button variant="quiet">Отмена</Button><Button variant="danger" icon="delete">Удалить</Button><Button variant="main" disabled>Сохранить</Button></Card>
-				<Card className="demo"><Button size="large" variant="main">Large, 48px</Button><Button>Medium, 40px</Button><Button size="small">Small, 32px</Button><IconButton icon="edit" label="Переименовать" /><IconButton icon="settings" label="Настройки" variant="neutral" /></Card>
+				<Card className="demo"><Button size="large" variant="main">Large, 48px</Button><Button>Medium, 40px</Button><Button size="small">Small, 32px</Button><Tip label="Переименовать"><IconButton icon="edit" label="Переименовать" tooltip={false} /></Tip><IconButton icon="settings" label="Настройки" variant="neutral" /></Card>
 			</Section>
 			<Section title="Waiting" note="The button keeps its width, shows a spinner, then a check. Click it.">
 				<Card className="demo"><Button variant="main" size="large" state={pay} onClick={run}>Оплатить 690 ₽</Button></Card>

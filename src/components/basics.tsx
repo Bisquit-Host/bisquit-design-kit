@@ -115,10 +115,11 @@ export function Button({
 export function IconButton({
 	label,
 	side,
+	tooltip = true,
 	...props
-}: Omit<ButtonProps, "children"> & { icon: IconLike; label: string; side?: "top" | "right" }) {
+}: Omit<ButtonProps, "children"> & { icon: IconLike; label: string; side?: "top" | "right"; tooltip?: boolean }) {
 	return (
-		<Tip label={label} side={side}>
+		<Tip label={label} side={side} disabled={!tooltip}>
 			<Button aria-label={label} variant="quiet" {...props} />
 		</Tip>
 	);
