@@ -4,7 +4,7 @@ import { springCss, springs } from "../../tokens.ts";
 import { Button, Icon, IconButton, Skeleton } from "./basics.tsx";
 import { Menu, type MenuEntry } from "./feedback.tsx";
 import { selectRange, sortRows, type Sort } from "./table-state.ts";
-import { useKit } from "./provider.tsx";
+import { useControls, useKit } from "./provider.tsx";
 
 export type Column<T> = {
 	key: string;
@@ -29,15 +29,18 @@ export type Column<T> = {
 function Check({
 	label,
 	state,
+	disabled,
 	onToggle,
 }: {
 	label: string;
+	disabled?: boolean;
 	state: "on" | "off" | "some";
 	onToggle: (shift: boolean) => void;
 }) {
 	return (
 		<Checkbox
 			aria-label={label}
+			disabled={disabled}
 			checked={state === "on"}
 			indeterminate={state === "some"}
 			onCheckedChange={(_, details) => onToggle("shiftKey" in details.event && !!details.event.shiftKey)}
@@ -155,6 +158,15 @@ export function Table<T>({
 	};
 	const width = columns.length + (picks ? 1 : 0) + (actions || renderActions ? 1 : 0);
 
+	const settledEmpty = !loading && rows.length === 0;
+	useLayoutEffect(() => {
+		if (!settledEmpty) return;
+		lastPicked.current = undefined;
+		if (count) onSelect?.(new Set());
+	}, [settledEmpty, count, onSelect]);
+
+	if (settledEmpty) return <div className={`bq-table-box ${className}`}>{empty}</div>;
+
 	// Shift extends the choice of rows, so it must not select the page text as well.
 	return (
 		<div
@@ -177,6 +189,7 @@ export function Table<T>({
 									<label className="bq-select-all">
 										<Check
 											label={t.selectAll}
+											disabled={loading}
 											state={picked === 0 ? "off" : picked === rows.length ? "on" : "some"}
 											onToggle={toggleVisible}
 										/>
@@ -314,7 +327,6 @@ export function Table<T>({
 					</tbody>
 				</TableGrid>
 			</div>
-			{!loading && rows.length === 0 && empty}
 			{pagination && <Pagination {...pagination} />}
 			{bulk && (
 				<div className="bq-bulk" data-open={count > 0 ? "" : undefined} inert={count === 0}>
@@ -351,7 +363,7 @@ export function Pagination({
 	| { pages?: number; total: number; size: number }
 	| { pages: number; total?: never; size?: never }
 )) {
-	const { t } = useKit();
+	const { t } = useControls();
 	const pages = provided ?? Math.ceil(total / size);
 	if (pages <= 1) return null;
 	const near = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n > 0 && n <= pages);

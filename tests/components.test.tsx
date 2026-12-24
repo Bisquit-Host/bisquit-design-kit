@@ -80,6 +80,21 @@ const page = (language: Language) =>
 		</KitProvider>,
 	);
 
+test("empty lists omit the header, selection and pagination until loading starts", () => {
+	const render = (loading: boolean) => renderToStaticMarkup(
+		<Table rows={[]} columns={[{ key: "name", label: "Name", renderCell: String }]}
+			rowKey={String} loading={loading} empty="No rows" selected={new Set<string>()}
+			pagination={{ page: 1, pages: 2, onChange: () => {} }} />,
+	);
+	expect(render(false)).toContain("No rows");
+	expect(render(false)).not.toMatch(/<table|checkbox|<nav/);
+	const pending = render(true);
+	expect(pending).toContain("<thead>");
+	expect(pending).toContain("bq-skeleton");
+	expect(pending).toContain("data-disabled");
+	expect(pending).not.toContain("No rows");
+});
+
 test("components speak only the chosen language", () => {
 	expect(page("en")).not.toMatch(/[А-Яа-яЁё]/);
 	expect(page("ru")).toContain("Сохранить");

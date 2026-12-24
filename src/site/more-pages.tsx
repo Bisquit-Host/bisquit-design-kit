@@ -19,6 +19,7 @@ const OPERATIONS: Operation[] = [{ id: 1, title: "Продление Survival", 
 
 export function TablesPage() {
 	const [selected, setSelected] = useState<Set<string>>(new Set());
+	const [operations, setOperations] = useState<Set<string>>(new Set());
 	const [state, setState] = useState("rows");
 	const [page, setPage] = useState(4);
 	return (
@@ -26,9 +27,9 @@ export function TablesPage() {
 			<Section title="Sort, pick, act" note={<>Click a header to sort and watch the rows travel. Hold <Kbd>Shift</Kbd> to pick a range.</>}>
 				<Card flush><Table label="Бэкапы" rows={BACKUPS} columns={BACKUP_COLUMNS} rowKey={(row) => row.name} rowName={(row) => row.name} onOpen={() => {}} selected={selected} onSelect={setSelected} actions={() => [{ label: "Восстановить", icon: "restart" }, { label: "Скачать", icon: "download" }, "separator", { label: "Удалить", icon: "delete", danger: true }]} bulk={<><Button size="small" icon="download">Скачать</Button><Button size="small" variant="danger" icon="delete">Удалить</Button></>} /></Card>
 			</Section>
-			<Section title="Nothing here, or not yet" note="The header stays, so the page doesn't jump when rows arrive.">
+			<Section title="Nothing here, or not yet" note="Loading keeps the header and disables selection. An empty list shows just the empty state.">
 				<div><Tabs label="State" value={state} onChange={setState} tabs={[{ value: "rows", label: "Rows" }, { value: "loading", label: "Loading" }, { value: "empty", label: "Empty" }]} /></div>
-				<Card flush><Table label="Операции" rows={state === "empty" ? [] : OPERATIONS} loading={state === "loading"} rowKey={(row) => String(row.id)} rowName={(row) => row.title} columns={[{ key: "title", label: "Операция", renderCell: (row) => <NameCell name={row.title} /> }, { key: "date", label: "Дата", drop: 2, renderCell: (row) => row.date }, { key: "sum", label: "Сумма", align: "end", renderCell: (row) => rubles(row.sum) }]} empty={<Empty icon="finances" title="Операций пока нет" action={<Button size="small">Пополнить баланс</Button>}>Здесь появятся пополнения и списания.</Empty>} /></Card>
+				<Card flush><Table label="Операции" selected={operations} onSelect={setOperations} rows={state === "rows" ? OPERATIONS : []} loading={state === "loading"} rowKey={(row) => String(row.id)} rowName={(row) => row.title} columns={[{ key: "title", label: "Операция", renderCell: (row) => <NameCell name={row.title} /> }, { key: "date", label: "Дата", drop: 2, renderCell: (row) => row.date }, { key: "sum", label: "Сумма", align: "end", renderCell: (row) => rubles(row.sum) }]} empty={<Empty icon="finances" title="Операций пока нет" action={<Button variant="main" size="small">Пополнить баланс</Button>}>Здесь появятся пополнения и списания.</Empty>} /></Card>
 			</Section>
 			<Section title="Pages" note="Only when there are more rows than fit. Numbers near the current one, plus the first and last."><Card flush><Pagination page={page} pages={12} total={292} size={25} onChange={setPage} /></Card></Section>
 			<Section title="How to choose columns" note="Start with the name. Put what rarely matters under it in gray. Keep a column only for what people compare: state, date, size, price. When space runs out, columns marked as optional leave first."><span /></Section>
