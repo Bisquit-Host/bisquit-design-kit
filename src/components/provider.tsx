@@ -10,12 +10,17 @@ export type Brand = { name: string; logo: string };
 const bisquit = { name: "Bisquit.Host", logo };
 type Kit = { brand: Brand; t: Messages; locale: string; Link: LinkComponent | "a"; go: (href: string) => void };
 const leave = (href: string) => location.assign(href);
-const KitContext = createContext<Kit>({ brand: bisquit, t: messages.ru, locale: LOCALES.ru, Link: "a", go: leave });
+// A standalone control needs strings and links, without importing the default logo.
+const KitContext = createContext<Kit | Omit<Kit, "brand">>({ t: messages.ru, locale: LOCALES.ru, Link: "a", go: leave });
+export const useControls = () => use(KitContext);
 /** The words, locale and links the kit's own components use. Yours may use them too. */
-export const useKit = () => use(KitContext);
+export function useKit(): Kit {
+	const kit = useControls();
+	return useMemo(() => "brand" in kit ? kit : { ...kit, brand: bisquit }, [kit]);
+}
 /** Localize a single control in an app that doesn't use the global toast and tooltip providers. */
 export function KitLocale({ language, children }: { language: Language; children: ReactNode }) {
-	const parent = useKit();
+	const parent = useControls();
 	const value = useMemo(() => ({ ...parent, t: messages[language], locale: LOCALES[language] }), [parent, language]);
 	return <KitContext value={value}>{children}</KitContext>;
 }

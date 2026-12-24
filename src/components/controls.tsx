@@ -7,7 +7,7 @@ import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { type ComponentProps, type ReactNode, useId, useState, useLayoutEffect, useRef } from "react";
 import { Icon, type IconLike } from "./basics.tsx";
 
-import { useKit } from "./provider.tsx";
+import { useControls } from "./provider.tsx";
 
 import { Field, noted, type Common } from "./field.tsx";
 type Toggle = Common & {
@@ -151,7 +151,7 @@ export function TextField({
 	}) {
 	const generated = useId();
 	const id = supplied ?? generated;
-	const { t } = useKit();
+	const { t } = useControls();
 	const [revealed, setVisible] = useState(false);
 	const visible = passwordVisibility?.visible ?? revealed;
 	return (

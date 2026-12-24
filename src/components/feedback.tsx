@@ -6,7 +6,7 @@ import { type ComponentProps, type ReactElement, type ReactNode, useId, useLayou
 import type { IconName } from "../../icons.ts";
 import { Button, Icon, type IconLike } from "./basics.tsx";
 import { Contents, useWindow } from "./closing.tsx";
-import { useKit } from "./provider.tsx";
+import { useControls, useKit } from "./provider.tsx";
 
 export type Tone = "neutral" | "success" | "progress" | "attention" | "danger";
 const TONE_ICON: Record<Tone, IconName> = {
@@ -251,7 +251,7 @@ export function Dialog({
 	className = "",
 	...control
 }: DialogProps) {
-	const { t } = useKit();
+	const { t } = useControls();
 	const { open, onOpenChangeComplete } = useWindow(control.open);
 	const body = (
 		<>

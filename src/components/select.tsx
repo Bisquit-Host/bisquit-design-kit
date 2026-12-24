@@ -4,7 +4,7 @@ import { type ComponentProps, type ReactNode, useEffect, useId, useLayoutEffect,
 import { Icon, Loader } from "./basics.tsx";
 import type { Option } from "./controls.tsx";
 import { Field, noted, type Common } from "./field.tsx";
-import { useKit } from "./provider.tsx";
+import { useControls } from "./provider.tsx";
 
 export type OptionGroup = { label: ReactNode; options: Option[] };
 type Options = (Option | OptionGroup)[];
@@ -83,7 +83,7 @@ function groupRows(options: Options, searchable: boolean) {
 export function Select(props: SelectProps) {
 	const { label, hint, error, className, options, value, disabled, readOnly, required, name, inputRef,
 		searchable = false, onSearchChange, loading, loadingMore, hasMore, onLoadMore, withinPortal = true } = props;
-	const { t } = useKit();
+	const { t } = useControls();
 	const generated = useId();
 	const id = props.id ?? generated;
 	const [open, setOpen] = useState(props.defaultOpen ?? false);

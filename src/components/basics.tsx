@@ -12,7 +12,7 @@ import {
 } from "react";
 import { iconPaths } from "../../generated/icons.ts";
 import type { IconName } from "../../icons.ts";
-import { useKit } from "./provider.tsx";
+import { useControls, useKit } from "./provider.tsx";
 
 /** A name from the kit, or any icon component when the kit has none for it. */
 export type IconLike = IconName | ComponentType<{ className?: string; style?: CSSProperties }>;
@@ -72,7 +72,7 @@ export function Button({
 	disabled,
 	...props
 }: ButtonProps) {
-	const { Link } = useKit();
+	const { Link } = useControls();
 	const blocked = disabled || state !== "idle";
 	const hidden = (when: boolean) => ({ "data-hidden": when ? "" : undefined, "aria-hidden": when || undefined });
 	return (
