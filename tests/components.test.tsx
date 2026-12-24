@@ -13,7 +13,14 @@ import {
 	SaveBar,
 	Sidebar,
 	Table,
+	Tip,
 } from "../src/index";
+
+test("a disabled tip keeps the original accessible trigger", () => {
+	const html = renderToStaticMarkup(<Tip disabled label="Help" delay={350}><button aria-label="Info">?</button></Tip>);
+	expect(html).toContain('aria-label="Info"');
+	expect(html).not.toContain('role="tooltip"');
+});
 
 const page = (language: Language) =>
 	renderToStaticMarkup(

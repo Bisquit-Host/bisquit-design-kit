@@ -128,17 +128,35 @@ export function Tip({
 	label,
 	side = "top",
 	children,
+	ref,
+	className = "",
+	delay,
+	closeDelay,
+	disabled,
+	open,
+	offset = 8,
+	zIndex,
+	style,
 }: {
 	label: ReactNode;
 	side?: "top" | "right" | "left" | "bottom";
 	children: ReactElement;
+	ref?: React.Ref<HTMLDivElement>;
+	className?: string;
+	delay?: number;
+	closeDelay?: number;
+	disabled?: boolean;
+	open?: boolean;
+	offset?: number;
+	zIndex?: CSSProperties["zIndex"];
+	style?: CSSProperties;
 }) {
 	return (
-		<Tooltip.Root>
-			<Tooltip.Trigger render={children} />
+		<Tooltip.Root disabled={disabled} open={open}>
+			<Tooltip.Trigger render={children} delay={delay} closeDelay={closeDelay} />
 			<Tooltip.Portal>
-				<Tooltip.Positioner className="bq-positioner" side={side} sideOffset={8}>
-					<Tooltip.Popup className="bq-tip">{label}</Tooltip.Popup>
+				<Tooltip.Positioner className="bq-positioner" side={side} sideOffset={offset} style={{ zIndex }}>
+					<Tooltip.Popup ref={ref} style={style} className={`bq-tip ${className}`}>{label}</Tooltip.Popup>
 				</Tooltip.Positioner>
 			</Tooltip.Portal>
 		</Tooltip.Root>

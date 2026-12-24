@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../index";
+import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, Tip, useToast } from "../index";
 import { type ReactNode, useEffect, useState } from "react";
 import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
@@ -117,6 +117,7 @@ export function Overlays() {
 		<Page title="Dialogs, menus, toasts" intro="They grow from what you clicked and leave faster than they came.">
 			<Section title="Edit a server">
 				<Card className="demo">
+					<Tip delay={350} style={{ maxWidth: 260 }} label="Это имя видите только вы. Адрес сервера останется прежним."><Button icon="info">Об имени</Button></Tip>
 					<Dialog open={editing} onOpenChange={setEditing} title={name} trigger={<Button data-example="edit" icon="edit">Изменить</Button>}
 						footer={<><Button variant="quiet" onClick={()=>setEditing(false)}>Отмена</Button><Button variant="main" type="submit">Сохранить</Button></>} onSubmit={(event) => {
 							event.preventDefault();
