@@ -1,5 +1,5 @@
 import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, useToast } from "../index";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
 
@@ -10,6 +10,29 @@ export function Section({ title, note, children }: { title: string; note?: React
 	return <section><h2 className="bq-heading">{title}</h2>{note && <p className="bq-secondary">{note}</p>}{children}</section>;
 }
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+const regions = [
+	{ label: "Европа", options: [{ value: "de", label: "Германия", description: "Франкфурт" }, { value: "nl", label: "Нидерланды", disabled: true }] },
+	{ label: "Азия", options: [{ value: "sg", label: "Сингапур" }, { value: "jp", label: "Япония" }] },
+];
+function SearchExamples() {
+	const [region, setRegion] = useState<string | null>("de");
+	const [server, setServer] = useState<string | null>(null);
+	const [search, setSearch] = useState("");
+	const [results, setResults] = useState("");
+	useEffect(() => {
+		const timer = setTimeout(() => setResults(search), 700);
+		return () => clearTimeout(timer);
+	}, [search]);
+	return <Card className="two">
+		<Select label="Регион" placeholder="Выберите регион" searchable clearable value={region} options={regions} onChange={setRegion} />
+		<Select label="Сервер" placeholder="Найти сервер" searchable clearable value={server} search={search}
+			onSearchChange={setSearch} loading={results !== search} onChange={setServer}
+			options={["Survival", "Creative", "Лобби"].filter(name => name.toLowerCase().includes(results.toLowerCase())).map(name => ({ value: name, label: name }))} />
+		<Select label="Пустой список" searchable value={null} options={[]} onChange={setServer} placeholder="Нет серверов" />
+		<Select label="Загрузка" searchable loading value={null} options={[]} onChange={setServer} placeholder="Поиск серверов" />
+	</Card>;
+}
 
 export function Controls() {
 	const [pay, setPay] = useState<"idle" | "busy" | "done">("idle");
@@ -38,6 +61,7 @@ export function Controls() {
 					<div className="two"><Select label="Локация" value={place} onChange={setPlace} options={[{label:"Европа", options:[{ value: "de", label: "Германия",detail:"18 мс" }, { value: "nl", label: "Нидерланды", disabled:true }]}, { value: "ru", label: "Россия" }]} /><div className="bq-field"><span className="bq-field-label">Память, <b className="bq-num">{ram} ГБ</b></span><Slider label="Память" min={2} max={32} step={2} value={ram} onValueChange={setRam} /></div></div>
 				</Card>
 			</Section>
+			<Section title="Search" note="Filter regions locally or search for a server remotely."><SearchExamples /></Section>
 			<Section title="Filling in" note="Errors appear under the field and say how to fix it.">
 				<Card className="two"><TextField label="Имя сервера" defaultValue="Survival" /><TextField label="Порт" value={port} onChange={(e) => setPort(e.target.value)} error={Number(port) > 0 && Number(port) < 65_536 ? undefined : "Порт от 1 до 65535"} /></Card>
 			</Section>

@@ -27,6 +27,7 @@
 			"default": "./dist/tokens.js"
 		},
 		"./styles.css": "./dist/styles.css",
+		"./components.css": "./dist/components.css",
 		"./tailwind.css": "./dist/tailwind.css",
 		"./tokens.css": "./dist/tokens.css",
 		"./base.css": "./dist/base.css",

@@ -13,6 +13,12 @@ const leave = (href: string) => location.assign(href);
 const KitContext = createContext<Kit>({ brand: bisquit, t: messages.ru, locale: LOCALES.ru, Link: "a", go: leave });
 /** The words, locale and links the kit's own components use. Yours may use them too. */
 export const useKit = () => use(KitContext);
+/** Localize a single control in an app that doesn't use the global toast and tooltip providers. */
+export function KitLocale({ language, children }: { language: Language; children: ReactNode }) {
+	const parent = useKit();
+	const value = useMemo(() => ({ ...parent, t: messages[language], locale: LOCALES[language] }), [parent, language]);
+	return <KitContext value={value}>{children}</KitContext>;
+}
 
 /** Goes around the whole app, once. */
 export function KitProvider({ brand = bisquit, tooltipDelay = 350, toastTimeout = 4000, language = "ru", link = "a", navigate = leave, children }: {

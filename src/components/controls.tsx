@@ -1,7 +1,6 @@
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { Select as BaseSelect } from "@base-ui/react/select";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
@@ -46,7 +45,7 @@ export function Switch({
 	error,
 	className,
 	...props
-}: Toggle & { onCheckedChange?: BaseSwitch.Root.Props["onCheckedChange"] }) {
+}: Toggle & Pick<BaseSwitch.Root.Props, "onCheckedChange" | "inputRef" | "required" | "value" | "form" | "onFocus" | "onBlur" | "aria-describedby" | "aria-labelledby">) {
 	return (
 		<ToggleLine
 			{...{ label, children, hint, error, className }}
@@ -84,6 +83,9 @@ export type Option<T extends string = string> = {
 	value: T;
 	label: ReactNode;
 	detail?: ReactNode;
+	description?: ReactNode;
+	/** Text used for typeahead and filtering when label is rich content. */
+	text?: string;
 	disabled?: boolean;
 	icon?: ReactNode;
 };
@@ -172,104 +174,6 @@ export function TextField({
 				)}
 			</div>
 		</Field>
-	);
-}
-
-export type OptionGroup = { label: ReactNode; options: Option[] };
-function choice(option: Option) {
-	return (
-		<BaseSelect.Item disabled={option.disabled} key={option.value} value={option.value} className="bq-item">
-			{option.icon}
-			<BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-			{option.detail}
-			<BaseSelect.ItemIndicator className="bq-item-check">
-				<Icon name="check" />
-			</BaseSelect.ItemIndicator>
-		</BaseSelect.Item>
-	);
-}
-export function Select({
-	label,
-	options,
-	value,
-	onChange,
-	placeholder,
-	className,
-	id: supplied,
-	hint,
-	error,
-	display,
-	"aria-label": accessibleName,
-	"aria-describedby": describedBy,
-	...props
-}: Common & {
-	id?: string;
-	options: (Option | OptionGroup)[];
-	disabled?: boolean;
-	readOnly?: boolean;
-	placeholder?: ReactNode;
-	inputRef?: React.Ref<HTMLInputElement>;
-	name?: string;
-	value: string | null;
-	onChange: (value: string) => void;
-	display?: ReactNode;
-	"aria-label"?: string;
-	"aria-describedby"?: string;
-}) {
-	const generated = useId();
-	const id = supplied ?? generated;
-	const items = options.flatMap((group) => ("options" in group ? group.options : [group]));
-	const selected = items.find((item) => item.value === value);
-	return (
-		<BaseSelect.Root
-			{...props}
-			items={items}
-			value={value}
-			onValueChange={(next) => {
-				if (next !== null) onChange(next);
-			}}
-		>
-			<Field id={id} {...{ label, hint, error, className }}>
-				<BaseSelect.Trigger
-					className="bq-input bq-select"
-					aria-label={accessibleName}
-					{...noted(id, error, hint)}
-					aria-describedby={describedBy ?? (error || hint ? id + "-note" : undefined)}
-					data-invalid={error ? "" : undefined}
-				>
-					<BaseSelect.Value>
-						{display ??
-							(selected ? (
-								<>
-									{selected.icon}
-									{selected.label}
-								</>
-							) : (
-								placeholder
-							))}
-					</BaseSelect.Value>
-					<Icon name="choose" />
-				</BaseSelect.Trigger>
-			</Field>
-			<BaseSelect.Portal>
-				<BaseSelect.Positioner className="bq-positioner" sideOffset={6} align="start" alignItemWithTrigger={false}>
-					<BaseSelect.Popup className="bq-popup">
-						<BaseSelect.List>
-							{options.map((group, i) =>
-								"options" in group ? (
-									<BaseSelect.Group key={i}>
-										<BaseSelect.GroupLabel className="bq-popup-title">{group.label}</BaseSelect.GroupLabel>
-										{group.options.map(choice)}
-									</BaseSelect.Group>
-								) : (
-									choice(group)
-								),
-							)}
-						</BaseSelect.List>
-					</BaseSelect.Popup>
-				</BaseSelect.Positioner>
-			</BaseSelect.Portal>
-		</BaseSelect.Root>
 	);
 }
 

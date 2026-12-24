@@ -212,6 +212,16 @@ type Overlay = {
 	className?: string;
 };
 export type DialogProps = Overlay & {
+	ref?: React.Ref<HTMLDivElement>;
+	style?: React.CSSProperties;
+	closeOnEscape?: boolean;
+	closeOnOutsidePress?: boolean;
+	onOpenChangeComplete?: (open: boolean) => void;
+	/** Preserve form state while another window covers this one. */
+	keepMounted?: boolean;
+	initialFocus?: BaseDialog.Popup.Props["initialFocus"];
+	finalFocus?: BaseDialog.Popup.Props["finalFocus"];
+	popupProps?: React.HTMLAttributes<HTMLDivElement>;
 	description?: ReactNode;
 	footer?: ReactNode;
 	size?: "small" | "medium" | "large";
@@ -220,6 +230,15 @@ export type DialogProps = Overlay & {
 	hideClose?: boolean;
 };
 export function Dialog({
+	ref,
+	style,
+	closeOnEscape = true,
+	closeOnOutsidePress = true,
+	onOpenChangeComplete: complete,
+	keepMounted,
+	initialFocus,
+	finalFocus,
+	popupProps,
 	trigger,
 	title,
 	description,
@@ -258,16 +277,20 @@ export function Dialog({
 		<BaseDialog.Root
 			{...control}
 			open={open}
-			onOpenChangeComplete={onOpenChangeComplete}
-			onOpenChange={(next) => {
-				if (!busy) control.onOpenChange?.(next);
+			onOpenChangeComplete={(next) => {
+				onOpenChangeComplete(next);
+				complete?.(next);
 			}}
-			disablePointerDismissal={busy}
+			onOpenChange={(next, details) => {
+				if (busy || (details.reason === "escape-key" && !closeOnEscape)) return details.cancel();
+				control.onOpenChange?.(next);
+			}}
+			disablePointerDismissal={busy || !closeOnOutsidePress}
 		>
 			{trigger && <BaseDialog.Trigger render={trigger} />}
-			<BaseDialog.Portal>
+			<BaseDialog.Portal keepMounted={keepMounted}>
 				<BaseDialog.Backdrop className="bq-backdrop" />
-				<BaseDialog.Popup data-size={size} className={`bq-dialog ${className}`}>
+				<BaseDialog.Popup {...popupProps} ref={ref} style={style} initialFocus={initialFocus} finalFocus={finalFocus} data-size={size} className={`bq-dialog ${className}`}>
 					<Contents open={open}>{onSubmit ? <form onSubmit={onSubmit}>{body}</form> : body}</Contents>
 				</BaseDialog.Popup>
 			</BaseDialog.Portal>
