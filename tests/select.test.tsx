@@ -9,6 +9,19 @@ test("filtering keeps the matching group and drops empty groups", () => {
 	expect(filterOptions(options, () => false)).toEqual([]);
 });
 
+test("both triggers distinguish placeholders, plain titles and custom displays", () => {
+	for (const searchable of [true, false]) {
+		const render = (value: string | null, display?: React.ReactNode) => renderToStaticMarkup(
+			<Select options={options} searchable={searchable} placeholder="Region" value={value} display={display} onChange={() => {}} />,
+		);
+		expect(render(null)).toContain("data-empty-value");
+		expect(render("de")).not.toContain("data-empty-value");
+		expect(render("de")).toContain('title="Германия"');
+		expect(render("de", "Custom")).toContain('title="Custom"');
+		expect(render("de", <strong>Custom</strong>)).toContain("<strong>Custom</strong>");
+	}
+});
+
 test("clearing is a separate, localized action on both triggers", () => {
 	for (const searchable of [true, false]) {
 		const markup = (disabled: boolean) => renderToStaticMarkup(

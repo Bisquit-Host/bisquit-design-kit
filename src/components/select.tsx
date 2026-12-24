@@ -129,12 +129,20 @@ export function Select(props: SelectProps) {
 	} satisfies Combobox.Positioner.Props;
 	const Trigger = searchable ? Combobox.Trigger : BaseSelect.Trigger;
 	const clear = props.clearable && selected && !disabled && !readOnly;
-	const content = props.display ?? (selected ? <>{selected.icon}{selected.label}</> : props.placeholder);
+	const valueLabel = props.display ?? selected?.label ?? props.placeholder;
+	const content = (
+		<>
+			{props.display == null && selected?.icon}
+			<span className="bq-select-value">{valueLabel}</span>
+		</>
+	);
 	const field = (
 		<Field id={id} {...{ label, hint, error, className }}>
 			<div className="bq-select-wrap" ref={container}>
 				<Trigger
 					className="bq-input bq-select"
+					title={typeof valueLabel === "string" ? valueLabel : undefined}
+					data-empty-value={!selected && (props.display == null || value === null) ? "" : undefined}
 					aria-label={props["aria-label"]}
 					{...noted(id, error, hint)}
 					aria-describedby={props["aria-describedby"] ?? (error || hint ? id + "-note" : undefined)}

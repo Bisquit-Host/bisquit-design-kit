@@ -99,7 +99,10 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-input > .bq-icon { color: var(--bq-text-muted); }
 .bq-input[data-invalid] { box-shadow: inset 0 0 0 2px var(--bq-danger); }
 .bq-field-error { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--bq-danger); animation: bq-drop var(--bq-settle); }
-.bq-select > span:first-child { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 8px; }
+.bq-select > span:first-child { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.bq-select-value { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bq-select > :not(:first-child), .bq-select > span:first-child > :not(.bq-select-value) { flex-shrink: 0; }
+.bq-select[data-empty-value] .bq-select-value { color: var(--bq-text-muted); }
 .bq-select { justify-content: space-between; cursor: pointer; text-align: left; }
 .bq-select-wrap { min-width: 0; position: relative; }
 .bq-select-wrap:has(.bq-select-clear) .bq-select > span:first-child { padding-right: 28px; }
