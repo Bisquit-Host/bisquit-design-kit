@@ -200,8 +200,10 @@ export function Slider({
 	);
 }
 
+/** Parts of one page. `page` is for moving between whole pages: it looks like the sidebar, with no track behind it. */
 export function Tabs({
 	compact,
+	page,
 	label,
 	tabs,
 	value,
@@ -211,6 +213,7 @@ export function Tabs({
 	label: string;
 	className?: string;
 	compact?: boolean;
+	page?: boolean;
 	tabs: readonly { value: string; disabled?: boolean; label: ReactNode; content?: ReactNode; icon?: IconLike }[];
 	value: string;
 	onChange: (value: string) => void;
@@ -233,7 +236,7 @@ export function Tabs({
 	}, [value]);
 	return (
 		<BaseTabs.Root className={`bq-tabs-root ${className ?? ""}`} value={value} onValueChange={(next) => onChange(String(next))}>
-			<BaseTabs.List ref={strip} className="bq-tabs" aria-label={label} activateOnFocus>
+			<BaseTabs.List ref={strip} className="bq-tabs" data-page={page ? "" : undefined} aria-label={label} activateOnFocus>
 				{tabs.map((tab) => (
 					<BaseTabs.Tab key={tab.value} value={tab.value} disabled={tab.disabled} className="bq-tab">
 						{tab.icon && <Icon name={tab.icon} />}

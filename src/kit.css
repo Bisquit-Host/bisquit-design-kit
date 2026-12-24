@@ -149,8 +149,14 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 14px; border-radius: 10px; font: 600 14px/20px var(--bq-font); color: var(--bq-text-muted); white-space: nowrap; transition: color .15s; }
 .bq-tab[data-disabled] { opacity: .5; cursor: not-allowed; }
 .bq-tab:not([data-disabled]):is(:hover, [data-active]) { color: var(--bq-text); }
-.bq-tabs-highlight { position: absolute; left: 0; top: 0; width: var(--active-tab-width); height: var(--active-tab-height); translate: var(--active-tab-left) var(--active-tab-top); border-radius: 10px; background: var(--bq-page); transition: translate var(--bq-snap), width var(--bq-snap); }
+.bq-tabs-highlight { position: absolute; left: 0; top: 0; width: var(--active-tab-width); height: var(--active-tab-height); translate: var(--active-tab-left) var(--active-tab-top); border-radius: 10px; background: color-mix(in srgb, var(--bq-text) 11%, var(--bq-raised)); transition: translate var(--bq-snap), width var(--bq-snap); }
 html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 0 1px 3px rgb(0 0 0 / .1); }
+/* Between pages: the sidebar's highlight, lying down. */
+.bq-tabs[data-page] { gap: 4px; padding: 0; border-radius: 0; background: none; }
+.bq-tabs[data-page] .bq-tab { gap: 8px; min-height: 36px; padding: 6px 14px; border-radius: 12px; color: var(--bq-text-secondary); }
+.bq-tabs[data-page] .bq-tab:not([data-disabled]):is(:hover, [data-active]) { color: var(--bq-text); }
+.bq-tabs[data-page] .bq-tab[data-active] > :is(.bq-icon, .bq-icon-slot, svg) { color: var(--bq-link); }
+.bq-tabs[data-page] > .bq-tabs-highlight, html:not(.dark) .bq-tabs[data-page] > .bq-tabs-highlight { border-radius: 12px; background: var(--bq-raised); box-shadow: none; }
 
 .bq-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .bq-nav { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }

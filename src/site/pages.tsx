@@ -68,7 +68,8 @@ export function Controls() {
 			<Section title="On and off" note="A switch works at once. A checkbox waits for the form to be sent.">
 				<Card className="two"><Switch defaultChecked>Продлевать автоматически</Switch><Checkbox defaultChecked>Сделать бэкап перед установкой</Checkbox></Card>
 			</Section>
-			<Section title="Tabs" note="The highlight slides, so you see where you moved.">
+			<Section title="Tabs" note="Between pages, tabs look like the sidebar. Inside a card they sit on a track.">
+				<Tabs page label="Раздел" value={tab} onChange={setTab} tabs={[{ value: "ports", label: "Порты", icon: "network" }, { value: "firewall", label: "Файрвол", icon: "protection" }, { value: "domains", label: "Домены", icon: "globe" }]} />
 				<Card className="demo"><Tabs compact label="Сеть" value={tab} onChange={setTab} tabs={[{ value: "ports", label: "Порты", icon: "network" }, { value: "firewall", label: "Файрвол", icon: "protection" }, { value: "domains", label: "Домены", icon: "globe" }]} /></Card>
 			</Section>
 		</Page>
