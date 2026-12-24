@@ -52,7 +52,7 @@ Set `brand={{ name, logo }}` on KitProvider. Both values are optional. Change `l
 - With React Hook Form 7 import `useField` from `@bisquit-host/design-kit/form`. Spread `useField(form.control, "name")` onto a TextField or TextArea to bind its value, handlers, name, ref and validation error.
 - Notice accepts an optional `icon` (kit name or custom component). Omit it for the standard icon for the tone.
 - IconButton always requires a label. Set `tooltip={false}` when a surrounding control already provides the tip.
-- Set `loading` while the first page is pending. Table keeps its header, disables select-all and shows placeholders. When the result is empty it clears selection through `onSelect` and renders only `empty`. TableGrid hides an empty body and its header together. Supply your own empty state next to the grid.
+- Set `loading` while the first page is pending. Table keeps its header, disables select-all and shows placeholders. When empty, Table hides selection and bulk actions and leaves the controlled selection with the app. Pagination remains available for multi-page lists and stale pages. TableGrid hides an empty body and its header together. Supply your own empty state next to the grid.
 - Pass Table the current page, a controlled `serverSort` and `pagination` for remote data. Use TableLink inside a cell when a row also contains buttons or inputs. For irregular grouped rows use TableGrid and native table markup. Keep the virtualizer in your app. ChatLog accepts a scrollRef and renderList for that purpose. Chart accepts `embedded` inside an existing card and `renderReadout` for related values.
 - Use `toast` from callbacks outside React and `useToast()` in components. Both share KitProvider's viewport.
 

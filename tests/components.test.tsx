@@ -85,19 +85,34 @@ const page = (language: Language) =>
 		</KitProvider>,
 	);
 
-test("empty lists omit the header, selection and pagination until loading starts", () => {
+test("empty lists hide selection and bulk actions while keeping multi-page navigation", () => {
 	const render = (loading: boolean) => renderToStaticMarkup(
 		<Table rows={[]} columns={[{ key: "name", label: "Name", renderCell: String }]}
-			rowKey={String} loading={loading} empty="No rows" selected={new Set<string>()}
+			rowKey={String} loading={loading} empty="No rows" selected={new Set(["hidden"])} bulk={<button>Act on selection</button>}
 			pagination={{ page: 1, pages: 2, onChange: () => {} }} />,
 	);
 	expect(render(false)).toContain("No rows");
-	expect(render(false)).not.toMatch(/<table|checkbox|<nav/);
+	expect(render(false)).not.toMatch(/<table|checkbox|Act on selection/);
+	expect(render(false)).toMatch(/No rows.*<nav/);
 	const pending = render(true);
 	expect(pending).toContain("<thead>");
 	expect(pending).toContain("bq-skeleton");
 	expect(pending).toContain("data-disabled");
 	expect(pending).not.toContain("No rows");
+});
+
+test("a stale empty page keeps a way back without displaying an impossible range", () => {
+	const page = (page: number, total: number) => renderToStaticMarkup(
+		<Table rows={[]} columns={[]} rowKey={String} empty="Empty"
+			pagination={{ page, total, size: 25, onChange: () => {} }} />,
+	);
+	expect(page(1, 0)).not.toContain("<nav");
+	for (const total of [0, 4, 100]) {
+		const html = page(5, total);
+		expect(html).toMatch(/Empty.*<nav/);
+		expect(html).toContain(">1</button>");
+		expect(html).not.toContain("bq-caption");
+	}
 });
 
 test("components speak only the chosen language", () => {

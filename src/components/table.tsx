@@ -160,12 +160,17 @@ export function Table<T>({
 
 	const settledEmpty = !loading && rows.length === 0;
 	useLayoutEffect(() => {
-		if (!settledEmpty) return;
-		lastPicked.current = undefined;
-		if (count) onSelect?.(new Set());
-	}, [settledEmpty, count, onSelect]);
+		if (settledEmpty) lastPicked.current = undefined;
+	}, [settledEmpty]);
 
-	if (settledEmpty) return <div className={`bq-table-box ${className}`}>{empty}</div>;
+	if (settledEmpty) {
+		return (
+			<div className={`bq-table-box ${className}`}>
+				{empty}
+				{pagination && <Pagination {...pagination} />}
+			</div>
+		);
+	}
 
 	// Shift extends the choice of rows, so it must not select the page text as well.
 	return (
@@ -364,16 +369,17 @@ export function Pagination({
 	| { pages: number; total?: never; size?: never }
 )) {
 	const { t } = useControls();
-	const pages = provided ?? Math.ceil(total / size);
-	if (pages <= 1) return null;
+	// A deletion can leave the UI on a page that no longer exists.
+	const pages = Math.max(1, provided ?? Math.ceil(total / size));
+	if (pages === 1 && page <= 1) return null;
 	const near = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n > 0 && n <= pages);
 	return (
 		<nav className={`bq-pagination ${className}`} aria-label={t.pages}>
-			{total > 0 && (
+			{total > 0 && page <= pages && (
 				<span className="bq-caption bq-num">{t.range((page - 1) * size + 1, Math.min(page * size, total), total)}</span>
 			)}
 			<div>
-				<IconButton size="small" icon="previous" label={t.back} disabled={page === 1} onClick={() => onChange(page - 1)} />
+				<IconButton size="small" icon="previous" label={t.back} disabled={page === 1} onClick={() => onChange(Math.min(pages, page - 1))} />
 				{near.map((n, i) => (
 					<span key={n} className="bq-page-slot">
 						{i > 0 && n - near[i - 1] > 1 && <span className="bq-page-gap">…</span>}
@@ -388,7 +394,7 @@ export function Pagination({
 						</button>
 					</span>
 				))}
-				<IconButton size="small" icon="next" label={t.forward} disabled={page === pages} onClick={() => onChange(page + 1)} />
+				<IconButton size="small" icon="next" label={t.forward} disabled={page >= pages} onClick={() => onChange(page + 1)} />
 			</div>
 		</nav>
 	);
