@@ -78,11 +78,14 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 .bq-choice:hover small { color: var(--bq-text-secondary); }
 .bq-choice:active { scale: .97; }
 .bq-choice:focus-visible, .bq-switch:focus-visible, .bq-check:focus-visible { outline: 2px solid var(--bq-link); outline-offset: 2px; }
-.bq-choice[data-checked]:focus { box-shadow: none; }
+.bq-choice[data-checked]:focus-visible { box-shadow: none; }
 .bq-choice[data-checked] { background: color-mix(in srgb, var(--bq-accent) 14%, var(--bq-surface)); box-shadow: inset 0 0 0 2px var(--bq-accent); }
 .bq-choice small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--bq-text-muted); }
 .bq-choice-mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-left: auto; border-radius: 99px; background: var(--bq-accent); color: var(--bq-on-accent); scale: 0; transition: scale var(--bq-exit); }
 .bq-choice[data-checked] .bq-choice-mark { scale: 1; transition: scale var(--bq-bounce); }
+/* A narrow card keeps its text whole. The frame already says it is chosen. */
+.bq-choice { container-type: inline-size; }
+@container (max-width: 153px) { .bq-choice-mark { display: none; } }
 
 /* ---- Text fields and select ---- */
 .bq-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -388,7 +391,7 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 
 /* Gray disappears on a tinted or floating background, so controls there take a stronger fill. */
 .bq-notice .bq-button:not([data-variant="main"]) { --bg: color-mix(in srgb, var(--tone) 34%, var(--bq-surface)); --bg-hover: color-mix(in srgb, var(--tone) 46%, var(--bq-surface)); --fg: var(--bq-text); }
-.bq-dialog :is(.bq-button[data-variant="neutral"], .bq-input, .bq-choice) { --bg: var(--bq-raised-hover); background-color: var(--bq-raised-hover); }
+.bq-dialog :is(.bq-button[data-variant="neutral"], .bq-input, .bq-choice:not([data-checked])) { --bg: var(--bq-raised-hover); background-color: var(--bq-raised-hover); }
 :is(.bq-dialog, .bq-toast) .bq-button[data-variant="quiet"] { --bg-hover: var(--bq-raised-hover); }
 
 @media (max-width: 560px) {
