@@ -407,11 +407,11 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 [data-tone="success"][data-changed] > .bq-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: bq-ripple .9s ease-out backwards; }
 [data-tone="success"][data-changed] > .bq-dot { animation: bq-pop var(--bq-bounce); }
 
-.bq-notice { --tone: var(--bq-text); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--tone) 11%, var(--bq-surface)); }
-.bq-notice-action { grid-column: 3; display:flex; gap: 8px; align-items:center; flex-wrap:wrap; }
-.bq-notice-close { grid-column: 4; margin-left: -4px; }
+.bq-notice { --tone: var(--bq-text); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: 4px 12px; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--tone) 11%, var(--bq-surface)); }
+.bq-notice-action { display:flex; gap: 8px; align-items:center; flex-wrap:wrap; }
+.bq-notice-close { margin-left: -4px; }
 /* The action moves below the text, the close button keeps its corner. */
-@media (max-width:560px) { .bq-notice-action { grid-column: 2 / -1; grid-row: 2; } .bq-notice-close { grid-row: 1; align-self: start; margin: -4px -6px 0 0; } }
+@media (max-width:560px) { .bq-notice-action { grid-column: 2; grid-row: 2; } .bq-notice-close { grid-column: 3; grid-row: 1; align-self: start; margin: -4px -6px 0 0; } }
 .bq-notice > .bq-icon, .bq-notice > .bq-icon-slot > .bq-icon { font-size: 20px; color: var(--tone); }
 .bq-notice b { display: block; font-weight: 600; }
 .bq-notice-body { font-size: 14px; line-height: 20px; color: var(--bq-text-secondary); }
@@ -422,7 +422,6 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 :is(.bq-dialog, .bq-toast) .bq-button[data-variant="quiet"] { --bg-hover: var(--bq-raised-hover); }
 
 @media (max-width: 560px) {
-	.bq-notice:has(> .bq-button) { grid-template-columns: auto minmax(0, 1fr); }
 	.bq-notice > .bq-button { grid-column: 2; justify-self: start; margin-top: 8px; }
 }
 /* Something that stops being true folds away after you have seen the change that caused it. */
