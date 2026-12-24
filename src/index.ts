@@ -2,6 +2,7 @@ export * from "../icons.ts";
 export * from "./components/basics.tsx";
 export * from "./components/charts.tsx";
 export * from "./components/chat.tsx";
+export { WhileOpen } from "./components/closing.tsx";
 export * from "./components/controls.tsx";
 export * from "./components/feedback.tsx";
 export * from "./components/forms.tsx";

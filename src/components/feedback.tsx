@@ -5,6 +5,7 @@ import { Toast } from "@base-ui/react/toast";
 import { type ComponentProps, type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import type { IconName } from "../../icons.ts";
 import { Button, Icon, type IconLike } from "./basics.tsx";
+import { Contents, useWindow } from "./closing.tsx";
 import { useKit } from "./provider.tsx";
 
 export type Tone = "neutral" | "success" | "progress" | "attention" | "danger";
@@ -232,6 +233,7 @@ export function Dialog({
 	...control
 }: DialogProps) {
 	const { t } = useKit();
+	const { open, onOpenChangeComplete } = useWindow(control.open);
 	const body = (
 		<>
 			<div className="bq-dialog-head">
@@ -255,6 +257,8 @@ export function Dialog({
 	return (
 		<BaseDialog.Root
 			{...control}
+			open={open}
+			onOpenChangeComplete={onOpenChangeComplete}
 			onOpenChange={(next) => {
 				if (!busy) control.onOpenChange?.(next);
 			}}
@@ -264,7 +268,7 @@ export function Dialog({
 			<BaseDialog.Portal>
 				<BaseDialog.Backdrop className="bq-backdrop" />
 				<BaseDialog.Popup data-size={size} className={`bq-dialog ${className}`}>
-					{onSubmit ? <form onSubmit={onSubmit}>{body}</form> : body}
+					<Contents open={open}>{onSubmit ? <form onSubmit={onSubmit}>{body}</form> : body}</Contents>
 				</BaseDialog.Popup>
 			</BaseDialog.Portal>
 		</BaseDialog.Root>
@@ -291,8 +295,10 @@ export function Popover({
 			<BasePopover.Portal>
 				<BasePopover.Positioner side={side} className="bq-positioner" sideOffset={6} align={align}>
 					<BasePopover.Popup className={`bq-popup ${className}`}>
-						{title && <BasePopover.Title className="bq-popup-title">{title}</BasePopover.Title>}
-						{children}
+						<Contents open={control.open}>
+							{title && <BasePopover.Title className="bq-popup-title">{title}</BasePopover.Title>}
+							{children}
+						</Contents>
 					</BasePopover.Popup>
 				</BasePopover.Positioner>
 			</BasePopover.Portal>

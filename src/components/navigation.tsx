@@ -4,6 +4,7 @@ import { NavigationMenu } from "@base-ui/react/navigation-menu";
 import { type ReactElement, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button, Icon, IconButton, type IconLike, Logo, Tip } from "./basics.tsx";
 import { Menu, type MenuEntry } from "./feedback.tsx";
+import { Contents, useWindow } from "./closing.tsx";
 import { useKit } from "./provider.tsx";
 
 export const highlightedItem = (
@@ -335,28 +336,30 @@ export function Drawer({
 }) {
 	const { t } = useKit();
 	const [local, setLocal] = useState(false);
-	const open = controlled ?? local;
+	const { open = false, onOpenChangeComplete } = useWindow(controlled ?? local);
 	const setOpen = (next: boolean) => {
 		if (controlled === undefined) setLocal(next);
 		onOpenChange?.(next);
 	};
 	return (
-		<Dialog.Root open={open} onOpenChange={setOpen}>
+		<Dialog.Root open={open} onOpenChange={setOpen} onOpenChangeComplete={onOpenChangeComplete}>
 			{trigger && <Dialog.Trigger render={trigger} />}
 			<Dialog.Portal>
 				<Dialog.Backdrop className="bq-backdrop" />
 				<Dialog.Popup className={`bq-drawer ${className}`} data-side={side} data-size={size}>
-					<div className="bq-drawer-top">
-						<Dialog.Title className="bq-heading">{title}</Dialog.Title>
-						<Dialog.Close render={<Button variant="quiet" size="small" icon="close" aria-label={t.close} />} />
-					</div>
-					{description && (
-						<Dialog.Description render={<div />} className="bq-secondary">
-							{description}
-						</Dialog.Description>
-					)}
-					{typeof children === "function" ? children(() => setOpen(false)) : children}
-					{footer && <div className="bq-dialog-actions">{footer}</div>}
+					<Contents open={open}>
+						<div className="bq-drawer-top">
+							<Dialog.Title className="bq-heading">{title}</Dialog.Title>
+							<Dialog.Close render={<Button variant="quiet" size="small" icon="close" aria-label={t.close} />} />
+						</div>
+						{description && (
+							<Dialog.Description render={<div />} className="bq-secondary">
+								{description}
+							</Dialog.Description>
+						)}
+						{typeof children === "function" ? children(() => setOpen(false)) : children}
+						{footer && <div className="bq-dialog-actions">{footer}</div>}
+					</Contents>
 				</Dialog.Popup>
 			</Dialog.Portal>
 		</Dialog.Root>
