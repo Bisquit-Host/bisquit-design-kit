@@ -93,7 +93,7 @@ export function StatusPage() {
 				<Card className="demo"><Status tone={online ? "success" : "neutral"}>{online ? "Работает" : "Выключен"}</Status><Button size="small" onClick={() => setOnline(!online)}>{online ? "Выключить" : "Включить"}</Button><span className="bq-caption">Coming online ripples once, then the dot stays still.</span></Card>
 			</Section>
 			<Section title="Notices">
-				<div className="stack"><Notice tone="attention" title="Сервер остановится 25 декабря" action={<Button size="small">Продлить</Button>}>На балансе не хватает 476 ₽.</Notice><Notice tone="danger" title="Банк отклонил карту">Выберите другой способ оплаты.</Notice></div>
+				<div className="stack"><Notice icon="servers" tone="attention" title="Сервер остановится 25 декабря" action={<Button size="small">Продлить</Button>}>На балансе не хватает 476 ₽.</Notice><Notice tone="danger" title="Банк отклонил карту">Выберите другой способ оплаты.</Notice></div>
 			</Section>
 			<Section title="Server load" note="CPU is always blue, RAM violet, disk teal, in every product.">
 				<Card className="stack"><Meter metric="cpu" label="CPU" value={load / 2} text={`${Math.round(load * 1.5)}% из 300%`} /><Meter metric="ram" label="RAM" value={load} text={`${((load / 100) * 8).toFixed(1).replace(".", ",")} из 8 ГБ`} /><Meter metric="disk" label="Диск" value={22} text="9 из 40 ГБ" /><div><Button size="small" icon="restart" onClick={() => setLoad(20 + Math.random() * 75)}>Change load</Button></div></Card>

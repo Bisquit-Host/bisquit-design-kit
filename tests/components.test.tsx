@@ -10,6 +10,7 @@ import {
 	KitProvider,
 	type Language,
 	Money,
+	Notice,
 	NumberField,
 	TextArea,
 	Pagination,
@@ -110,6 +111,18 @@ test("no component has words written into it", async () => {
 		const text = (await Bun.file(`${import.meta.dir}/../src/components/${name}.tsx`).text()).replaceAll('" г."', "");
 		expect(`${name}: ${text.match(/[А-Яа-яЁё]+/)?.[0] ?? "none"}`).toBe(`${name}: none`);
 	}
+});
+
+test("a custom notice icon keeps the tone, action and dismiss button", () => {
+	const html = renderToStaticMarkup(
+		<Notice tone="danger" icon={props => <span {...props}>!</span>} action={<button>Retry</button>} onDismiss={() => {}} dismissLabel="Close">
+			<strong>Failed</strong>
+		</Notice>,
+	);
+	expect(html).toContain('data-tone="danger"');
+	expect(html).toContain('class="bq-icon">!');
+	expect(html).toContain("Retry");
+	expect(html).toContain('aria-label="Close"');
 });
 
 test("links go through the product's router", () => {

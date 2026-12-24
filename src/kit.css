@@ -410,7 +410,7 @@ html:not(.dark) .bq-card { box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .bq-notice { --tone: var(--bq-text); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; overflow-wrap: anywhere; padding: 14px 16px; border-radius: 16px; background: color-mix(in srgb, var(--tone) 11%, var(--bq-surface)); }
 .bq-notice-action { display:flex; gap: 8px; align-items:center; flex-wrap:wrap; }
 @media (max-width:560px) { .bq-notice-action {grid-column:2 / -1;} }
-.bq-notice > .bq-icon { font-size: 20px; color: var(--tone); }
+.bq-notice > .bq-icon, .bq-notice > .bq-icon-slot > .bq-icon { font-size: 20px; color: var(--tone); }
 .bq-notice b { display: block; font-weight: 600; }
 .bq-notice-body { font-size: 14px; line-height: 20px; color: var(--bq-text-secondary); }
 

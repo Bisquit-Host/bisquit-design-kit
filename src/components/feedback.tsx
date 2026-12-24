@@ -32,6 +32,7 @@ export function Status({ tone, pill, children }: { tone: Tone; pill?: boolean; c
 }
 
 export function Notice({
+	icon,
 	onDismiss,
 	dismissLabel,
 	tone = "neutral",
@@ -41,6 +42,7 @@ export function Notice({
 	className = "",
 }: {
 	className?: string;
+	icon?: IconLike;
 	tone?: Tone;
 	title?: ReactNode;
 	children?: ReactNode;
@@ -48,10 +50,10 @@ export function Notice({
 	onDismiss?: () => void;
 	dismissLabel?: string;
 }) {
-	const { t } = useKit();
+	const { t } = useControls();
 	return (
 		<div className={`bq-notice ${className}`} role="alert" data-tone={tone}>
-			<Icon name={TONE_ICON[tone]} />
+			<Icon name={icon ?? TONE_ICON[tone]} />
 			<div>
 				{title && <b>{title}</b>}
 				{children && <div className="bq-notice-body">{children}</div>}
