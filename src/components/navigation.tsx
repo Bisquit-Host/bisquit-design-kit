@@ -14,6 +14,12 @@ export const highlightedItem = (
 	rail: boolean,
 ) => (group && (rail || !open.has(group)) ? group : current);
 
+/** Next row: a flick. Across the menu: slightly longer, so it stays readable. */
+export const highlightMove = (distance: number) => ({
+	duration: Math.min(216, 132 + Math.abs(distance) * 0.18),
+	easing: "cubic-bezier(.25, .8, .4, 1)",
+});
+
 export type NavLink = {
 	id: string;
 	label: string;
@@ -75,13 +81,13 @@ export function Nav({
 		const previous = lastItem.current;
 		lastItem.current = item;
 		const top = () => item.getBoundingClientRect().top - nav.getBoundingClientRect().top;
-		const offset = previous?.isConnected ? previous.getBoundingClientRect().top - item.getBoundingClientRect().top : 0;
+		let offset = previous?.isConnected ? previous.getBoundingClientRect().top - item.getBoundingClientRect().top : 0;
 		mark.style.height = `${item.offsetHeight}px`;
 		if (offset && previous !== item && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			mark.animate([{ translate: `0 ${offset}px` }, { translate: "none" }], {
-				duration: 260,
-				easing: "ease-out",
-			});
+			// A second click mid-move continues from where the highlight is, not from the row it was heading to.
+			offset += Number.parseFloat(getComputedStyle(mark).translate.split(" ")[1] ?? "0") || 0;
+			for (const move of mark.getAnimations()) move.cancel();
+			mark.animate([{ translate: `0 ${offset}px` }, { translate: "none" }], highlightMove(offset));
 		}
 		if (CSS.supports("top: anchor(top)")) {
 			return undefined;
