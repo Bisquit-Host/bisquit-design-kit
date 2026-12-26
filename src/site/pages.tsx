@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, Tip, useToast } from "../index";
+import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Segmented, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, Tip, useToast } from "../index";
 import { type ReactNode, useEffect, useState } from "react";
 import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
@@ -40,6 +40,7 @@ export function Controls() {
 	const [place, setPlace] = useState("de");
 	const [core, setCore] = useState("paper");
 	const [tab, setTab] = useState("ports");
+	const [days, setDays] = useState<number | null>(null);
 	const [port, setPort] = useState("99999");
 	const run = () => {
 		setPay("busy");
@@ -68,9 +69,10 @@ export function Controls() {
 			<Section title="On and off" note="A switch works at once. A checkbox waits for the form to be sent.">
 				<Card className="two"><Switch defaultChecked>Продлевать автоматически</Switch><Checkbox defaultChecked>Сделать бэкап перед установкой</Checkbox></Card>
 			</Section>
-			<Section title="Tabs" note="Between pages, tabs look like the sidebar. Inside a card they sit on a track.">
+			<Section title="Tabs" note="Use page for main sections, href for routes and a track for nested panels or radio choices.">
 				<Tabs page label="Раздел" value={tab} onChange={setTab} tabs={[{ value: "ports", label: "Порты", icon: "network" }, { value: "firewall", label: "Файрвол", icon: "protection" }, { value: "domains", label: "Домены", icon: "globe" }]} />
 				<Card className="demo"><Tabs compact label="Сеть" value={tab} onChange={setTab} tabs={[{ value: "ports", label: "Порты", icon: "network" }, { value: "firewall", label: "Файрвол", icon: "protection" }, { value: "domains", label: "Домены", icon: "globe" }]} /></Card>
+				<Card className="demo"><Segmented label="Срок" value={days} onChange={setDays} options={[{ value: 7, label: "7 дней" }, { value: 30, label: "30 дней" }, { value: 90, label: "90 дней" }]} /></Card>
 			</Section>
 		</Page>
 	);

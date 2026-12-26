@@ -4,6 +4,7 @@ import {
 	Empty,
 	IconButton,
 	Tabs,
+	Segmented,
 	Chart,
 	ChatLog,
 	Composer,
@@ -146,6 +147,32 @@ test("links go through the product's router", () => {
 	expect(html).toContain('data-ruled=""');
 	expect(html).toMatch(/<a data-router="" class="bq-table-open" href="\/servers\/a">/);
 	expect(html).toMatch(/<a data-router="" href="\/" class="bq-nav-item"/);
+});
+
+test("route tabs are router links with one current page", () => {
+	const html = renderToStaticMarkup(
+		<KitProvider link={(props) => <a data-router="" {...props} />}>
+			<Tabs page label="Settings" value="security" tabs={[
+				{ value: "general", label: "General", href: "/settings" },
+				{ value: "security", label: "Security", href: "/settings/security" },
+			]} />
+		</KitProvider>,
+	);
+	expect(html).toContain('<nav class="bq-tabs" data-page="" aria-label="Settings"');
+	expect(html).toMatch(/<a data-router="" href="\/settings\/security"[^>]+aria-current="page"/);
+	expect(html.match(/aria-current/g)).toHaveLength(1);
+	expect(html).not.toContain('role="tab');
+});
+
+test("segmented choices allow no selection and preserve numeric zero", () => {
+	const field = (value: number | null) => renderToStaticMarkup(
+		<Segmented label="Days" value={value} onChange={() => {}} options={[
+			{ value: 0, label: "Today" }, { value: 7, label: "Week" },
+		]} />,
+	);
+	expect(field(null)).toContain('role="radiogroup"');
+	expect(field(null)).not.toContain('aria-checked="true"');
+	expect(field(0)).toMatch(/aria-checked="true"[^>]*>Today/);
 });
 
 test("compact tabs keep names accessible and disabled destinations inert", () => {

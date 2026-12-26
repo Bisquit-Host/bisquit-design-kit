@@ -200,50 +200,106 @@ export function Slider({
 	);
 }
 
-/** Parts of one page. `page` is for moving between whole pages: it looks like the sidebar, with no track behind it. */
-export function Tabs({
-	compact,
-	page,
-	label,
-	tabs,
-	value,
-	onChange,
-	className,
-}: {
-	label: string;
-	className?: string;
-	compact?: boolean;
-	page?: boolean;
-	tabs: readonly { value: string; disabled?: boolean; label: ReactNode; content?: ReactNode; icon?: IconLike }[];
-	value: string;
-	onChange: (value: string) => void;
-}) {
-	const strip = useRef<HTMLDivElement>(null);
+// Measure after the commit: compact tabs change both the old and new item's width.
+function TabHighlight({ value, count }: { value: string | number | null; count: number }) {
+	const ref = useRef<HTMLSpanElement>(null);
+	const previous = useRef<HTMLElement | null>(null);
 	useLayoutEffect(() => {
-		const list = strip.current,
-			active = list?.querySelector<HTMLElement>("[data-active]");
-		if (!list || !active) return;
-		const reveal = () => {
-			const left = active.offsetLeft,
-				right = left + active.offsetWidth;
+		const mark = ref.current;
+		const list = mark?.parentElement;
+		if (!mark || !list) return;
+		const active = list.querySelector<HTMLElement>(":scope > .bq-tab[data-active]");
+		const old = previous.current;
+		previous.current = active;
+		mark.hidden = !active;
+		if (!active) return;
+
+		const place = (slide: boolean) => {
+			const left = active.offsetLeft;
+			const right = left + active.offsetWidth;
+			const translate = `${left}px`;
+			const width = `${active.offsetWidth}px`;
+			if (mark.style.translate !== translate || mark.style.width !== width) {
+				mark.toggleAttribute("data-slide", slide);
+				mark.style.translate = translate;
+				mark.style.width = width;
+			}
+			mark.style.top = `${active.offsetTop}px`;
+			mark.style.height = `${active.offsetHeight}px`;
 			if (left < list.scrollLeft) list.scrollLeft = left - 4;
 			else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth + 4;
 		};
-		reveal();
-		const observer = new ResizeObserver(reveal);
+		place(!!old?.isConnected && old !== active);
+		const observer = new ResizeObserver(() => place(false));
 		observer.observe(list);
+		for (const item of list.querySelectorAll(":scope > .bq-tab")) observer.observe(item);
 		return () => observer.disconnect();
-	}, [value]);
+	}, [value, count]);
+	return <span ref={ref} className="bq-tabs-highlight" aria-hidden="true" />;
+}
+
+type TabItem = { value: string; label: ReactNode; icon?: IconLike };
+type TabsProps = {
+	label: string;
+	/** Outer layout only. */
+	className?: string;
+	compact?: boolean;
+	page?: boolean;
+	value: string;
+} & (
+	| { tabs: readonly (TabItem & { disabled?: boolean; content?: ReactNode; href?: never })[]; onChange: (value: string) => void }
+	| { tabs: readonly (TabItem & { href: string; content?: never; disabled?: never })[]; onChange?: never }
+);
+
+/** Use page for the main sections under a title. For routes, provide href on every item instead of onChange. */
+export function Tabs({ compact, page, label, tabs, value, onChange, className }: TabsProps) {
+	const { Link } = useControls();
+	const root = `bq-tabs-root ${className ?? ""}`;
+	const strip = { className: "bq-tabs", "data-page": page ? "" : undefined, "aria-label": label };
+	const title = (tab: TabItem) => (
+		<>
+			{tab.icon && <Icon name={tab.icon} />}
+			{compact && tab.icon && tab.value !== value ? <span className="bq-sr-only">{tab.label}</span> : tab.label}
+		</>
+	);
+	if (!onChange) {
+		return (
+			<div className={root}>
+				<nav {...strip}>
+					{tabs.map((tab) => (
+						<Link
+							key={tab.value}
+							href={tab.href}
+							className="bq-tab"
+							aria-current={tab.value === value ? "page" : undefined}
+							data-active={tab.value === value ? "" : undefined}
+						>
+							{title(tab)}
+						</Link>
+					))}
+					<TabHighlight value={value} count={tabs.length} />
+				</nav>
+			</div>
+		);
+	}
+	const change: BaseTabs.Root.Props["onValueChange"] = (next, details) => {
+		// A pointer focuses before clicking. Committing both can push the same route twice.
+		const { event } = details;
+		if (event.type === "focusin" && event.target instanceof HTMLElement && !event.target.matches(":focus-visible")) {
+			details.cancel();
+			return;
+		}
+		if (typeof next === "string") onChange(next);
+	};
 	return (
-		<BaseTabs.Root className={`bq-tabs-root ${className ?? ""}`} value={value} onValueChange={(next) => onChange(String(next))}>
-			<BaseTabs.List ref={strip} className="bq-tabs" data-page={page ? "" : undefined} aria-label={label} activateOnFocus>
+		<BaseTabs.Root className={root} value={value} onValueChange={change}>
+			<BaseTabs.List {...strip} activateOnFocus>
 				{tabs.map((tab) => (
 					<BaseTabs.Tab key={tab.value} value={tab.value} disabled={tab.disabled} className="bq-tab">
-						{tab.icon && <Icon name={tab.icon} />}
-						{compact && tab.icon && tab.value !== value ? <span className="bq-sr-only">{tab.label}</span> : tab.label}
+						{title(tab)}
 					</BaseTabs.Tab>
 				))}
-				<BaseTabs.Indicator className="bq-tabs-highlight" />
+				<TabHighlight value={value} count={tabs.length} />
 			</BaseTabs.List>
 			{tabs.map(
 				(tab) =>
@@ -254,5 +310,46 @@ export function Tabs({
 					),
 			)}
 		</BaseTabs.Root>
+	);
+}
+
+export type SegmentedOption<T extends string | number> = { value: T; label: ReactNode; disabled?: boolean };
+
+/** A single form or filter value on the same track as local tabs. */
+export function Segmented<T extends string | number>({
+	label, hideLabel, options, value, onChange, className, name,
+}: {
+	label: string;
+	hideLabel?: boolean;
+	className?: string;
+	name?: string;
+	options: readonly SegmentedOption<T>[];
+	value: T | null;
+	onChange: (value: T) => void;
+}) {
+	return (
+		<div className={`bq-field bq-tabs-root ${className ?? ""}`}>
+			{!hideLabel && <span className="bq-field-label">{label}</span>}
+			<RadioGroup
+				className="bq-tabs"
+				aria-label={label}
+				name={name}
+				value={value}
+				onValueChange={(next) => { if (next !== null) onChange(next); }}
+			>
+				{options.map((option) => (
+					<Radio.Root
+						key={`${typeof option.value}:${option.value}`}
+						className="bq-tab"
+						value={option.value}
+						disabled={option.disabled}
+						data-active={option.value === value ? "" : undefined}
+					>
+						{option.label}
+					</Radio.Root>
+				))}
+				<TabHighlight value={value} count={options.length} />
+			</RadioGroup>
+		</div>
 	);
 }
