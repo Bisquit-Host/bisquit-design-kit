@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+	Choices,
 	Empty,
 	IconButton,
 	Tabs,
@@ -204,6 +205,16 @@ test("a gap parts the menu's bottom items", () => {
 		<Sidebar label="Main" current="home" items={[{ id: "home", label: "Home", icon: "home" }, { gap: true }, { id: "support", label: "Support", icon: "support" }]} />,
 	);
 	expect(html).toMatch(/Home<.*bq-nav-gap.*Support</);
+});
+
+test("choices can start empty, show plans as cards and keep disabled ones visible", () => {
+	const html = renderToStaticMarkup(
+		<Choices cards label="Plan" value={null} onChange={() => {}} options={[{ value: "a", label: "Start" }, { value: "b", label: "Pro", detail: "Sold out", disabled: true }]} />,
+	);
+	expect(html).toContain('data-cards=""');
+	expect(html).toContain("Sold out");
+	expect(html).toContain("data-disabled");
+	expect(html).not.toContain("data-checked");
 });
 
 test("money keeps its currency and a real minus", () => {

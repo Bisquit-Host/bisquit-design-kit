@@ -97,16 +97,21 @@ export function Choices<T extends string>({
 	value,
 	onChange,
 	min,
+	cards,
 }: {
 	label: string;
 	options: Option<T>[];
-	value: T;
+	value: T | null;
 	onChange: (value: T) => void;
+	/** Narrowest an option may get, in pixels. */
 	min?: number;
+	/** For options with several lines, like plans: more room, and the mark stays beside the name. */
+	cards?: boolean;
 }) {
 	return (
 		<RadioGroup
 			className="bq-choices"
+			data-cards={cards ? "" : undefined}
 			aria-label={label}
 			value={value}
 			onValueChange={(next) => onChange(next as T)}

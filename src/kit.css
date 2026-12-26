@@ -86,7 +86,11 @@ html:not(.dark) .bq-check:not([data-checked], [data-indeterminate]) { background
 
 .bq-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--min, 140px), 1fr)); gap: 8px; }
 .bq-choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 14px; border-radius: 14px; background: var(--bq-raised); text-align: left; font-weight: 500; cursor: pointer; transition: background-color .15s, box-shadow .15s, scale var(--bq-snap); }
-.bq-choice:hover { background: var(--bq-raised-hover); }
+.bq-choice:where(:not([data-disabled])):hover { background: var(--bq-raised-hover); }
+.bq-choice > span:not(.bq-choice-mark) { min-width: 0; }
+.bq-choice[data-disabled] { opacity: .5; cursor: not-allowed; scale: none; }
+.bq-choices[data-cards] { grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 220px), 100%), 1fr)); }
+.bq-choices[data-cards] > .bq-choice { align-items: flex-start; padding: 16px; border-radius: 18px; }
 .bq-choice:hover small { color: var(--bq-text-secondary); }
 .bq-choice:active { scale: .97; }
 .bq-choice:focus-visible, .bq-switch:focus-visible, .bq-check:focus-visible { outline: 2px solid var(--bq-link); outline-offset: 2px; }
