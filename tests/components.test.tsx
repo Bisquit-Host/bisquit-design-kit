@@ -199,6 +199,13 @@ test("a menu value sits beside its name", () => {
 	expect(html).toContain('Finances</span><span class="bq-nav-value bq-num">12 €</span>');
 });
 
+test("a gap parts the menu's bottom items", () => {
+	const html = renderToStaticMarkup(
+		<Sidebar label="Main" current="home" items={[{ id: "home", label: "Home", icon: "home" }, { gap: true }, { id: "support", label: "Support", icon: "support" }]} />,
+	);
+	expect(html).toMatch(/Home<.*bq-nav-gap.*Support</);
+});
+
 test("money keeps its currency and a real minus", () => {
 	expect(page("en")).toContain("−€1,214.50");
 });

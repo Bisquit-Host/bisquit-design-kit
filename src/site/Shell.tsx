@@ -29,5 +29,5 @@ export const CLIENT_NAV: NavEntry[] = [
 	{ id: "game", label: "Игровые серверы", icon: "game", items: [{ id: "game-list", label: "Мои серверы" }, { id: "game-new", label: "Арендовать" }] },
 	{ id: "bot", label: "Боты", icon: "bot" }, { id: "finances", label: "Финансы", icon: "finances", value: "1 250 ₽" },
 	{ id: "settings", label: "Настройки", icon: "settings", items: [{ id: "profile", label: "Профиль" }, { id: "security", label: "Безопасность" }, { id: "look", label: "Внешний вид" }] },
-	{ id: "support", label: "Поддержка", icon: "support", badge: 1 },
+	{ gap: true }, { id: "support", label: "Поддержка", icon: "support", badge: 1 },
 ];

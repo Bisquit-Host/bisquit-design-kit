@@ -97,6 +97,7 @@ bun run check      # fail if such a copy no longer matches
 - Menu groups fold in place without a guide line. A folded group carries the highlight of its open page.
 - Use neutral, content-sized badges for categories and Status for states. A status dot ripples when something changes, never on page load.
 - Keep the balance in one place: `value` on the Finances item of the sidebar, and the top bar on phones. Page headers hold only what belongs to the page.
+- `{ gap: true }` among sidebar items sends the rest to the bottom, above the account. Use it for support.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.

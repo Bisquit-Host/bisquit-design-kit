@@ -24,7 +24,8 @@ export type NavLink = {
 	/** A figure worth seeing from every page, like the balance. On a rail it moves to the tooltip. */
 	value?: ReactNode;
 };
-export type NavEntry = (NavLink & { icon: IconLike; items?: NavLink[] }) | { title: string };
+/** `gap` sends everything after it to the bottom, above the account. */
+export type NavEntry = (NavLink & { icon: IconLike; items?: NavLink[] }) | { title: string } | { gap: true };
 
 /**
  * Sidebar navigation. One highlight slides to the open page.
@@ -127,6 +128,7 @@ export function Nav({
 	return (
 		<nav className="bq-nav" aria-label={label} ref={ref} data-rail={rail ? "" : undefined}>
 			{items.map((item) => {
+				if ("gap" in item) return <span key="gap" className="bq-nav-gap" />;
 				if ("title" in item)
 					return (
 						<span key={item.title} className="bq-nav-title">
