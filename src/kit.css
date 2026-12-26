@@ -184,6 +184,7 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 .bq-nav-group > div { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; overflow: hidden; }
 .bq-nav-child { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; margin-top: 2px; padding: 6px 12px 6px 43px; border-radius: var(--bq-radius-control); font-size: 14px; line-height: 20px; color: var(--bq-text-muted); text-align: left; white-space: nowrap; transition: color .15s; }
 .bq-nav-child[data-active] { color: var(--bq-text); font-weight: 600; }
+.bq-nav-value { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--bq-text); transition: opacity .12s; }
 .bq-count { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--bq-raised-hover); color: var(--bq-text-secondary); font-size: 12px; line-height: 20px; font-weight: 600; text-align: center; transition: opacity .12s; }
 .bq-nav-highlight { position: absolute; left: 0; right: 0; top: 0; border-radius: var(--bq-radius-control); background: var(--bq-raised); }
 .bq-nav [data-active] {
@@ -197,7 +198,7 @@ html:not(.dark) .bq-tabs-highlight { background: var(--bq-surface); box-shadow: 
 }
 .bq-nav-title { overflow: hidden; padding: 16px 12px 6px; font-size: 13px; line-height: 18px; color: var(--bq-text-muted); white-space: nowrap; transition: opacity .12s; }
 /* Rail: names fade, icons stay exactly where they were. */
-.bq-nav[data-rail] :is(.bq-nav-label, .bq-count, .bq-nav-title > span, .bq-nav-item > .bq-icon:last-child:not(:first-child)) { opacity: 0; }
+.bq-nav[data-rail] :is(.bq-nav-label, .bq-count, .bq-nav-value, .bq-nav-title > span, .bq-nav-item > .bq-icon:last-child:not(:first-child)) { opacity: 0; }
 .bq-nav[data-rail] .bq-nav-item { overflow: hidden; }
 
 .bq-sidebar-top > a { display: flex; }

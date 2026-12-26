@@ -96,6 +96,7 @@ bun run check      # fail if such a copy no longer matches
 - Breadcrumbs above a title list only the parents. A folder path also ends with the current folder.
 - Menu groups fold in place without a guide line. A folded group carries the highlight of its open page.
 - Use neutral, content-sized badges for categories and Status for states. A status dot ripples when something changes, never on page load.
+- Keep the balance in one place: `value` on the Finances item of the sidebar, and the top bar on phones. Page headers hold only what belongs to the page.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.

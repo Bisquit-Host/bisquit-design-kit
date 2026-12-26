@@ -192,6 +192,13 @@ test("compact tabs keep names accessible and disabled destinations inert", () =>
 	expect(html).toContain("data-disabled");
 });
 
+test("a menu value sits beside its name", () => {
+	const html = renderToStaticMarkup(
+		<Sidebar label="Main" current="home" items={[{ id: "finances", label: "Finances", icon: "finances", value: "12 €" }]} />,
+	);
+	expect(html).toContain('Finances</span><span class="bq-nav-value bq-num">12 €</span>');
+});
+
 test("money keeps its currency and a real minus", () => {
 	expect(page("en")).toContain("−€1,214.50");
 });

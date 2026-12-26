@@ -21,6 +21,8 @@ export type NavLink = {
 	external?: boolean;
 	onClick?: () => void;
 	badge?: string | number;
+	/** A figure worth seeing from every page, like the balance. On a rail it moves to the tooltip. */
+	value?: ReactNode;
 };
 export type NavEntry = (NavLink & { icon: IconLike; items?: NavLink[] }) | { title: string };
 
@@ -136,12 +138,13 @@ export function Nav({
 						{typeof item.icon === "string" ? <Icon name={item.icon} size={19} /> : <item.icon className="bq-icon" />}
 						<span className="bq-nav-label">{item.label}</span>
 						{item.badge !== undefined && <span className="bq-count bq-num">{item.badge}</span>}
+						{item.value !== undefined && <span className="bq-nav-value bq-num">{item.value}</span>}
 					</>
 				);
 				if (!item.items) {
 					const entry = link(item, "bq-nav-item", item.id === activeItem, face);
 					return rail ? (
-						<Tip key={item.id} side="right" label={item.label}>
+						<Tip key={item.id} side="right" label={item.value === undefined ? item.label : <>{item.label} · {item.value}</>}>
 							{entry}
 						</Tip>
 					) : (
