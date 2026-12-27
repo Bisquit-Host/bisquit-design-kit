@@ -4,14 +4,6 @@ The original every Bisquit product is translated from: values, icons, components
 
 ## Use it in a product
 
-The package is private. Installing it needs a GitHub token with `read:packages`, on your machine and on build servers:
-
-```ini
-# .npmrc in the product
-@bisquit-host:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
-```
-
 ```sh
 bun add @bisquit-host/design-kit
 ```
@@ -102,3 +94,7 @@ bun run check      # fail if such a copy no longer matches
 - Gray controls need a stronger fill on tinted or floating backgrounds.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.
+
+## License
+
+The code is under the [MIT license](LICENSE). The Bisquit name and the cookie logo are not: please don't use them for your own product. Icons are from Lucide (ISC), the fonts are Onest and JetBrains Mono (SIL Open Font License).

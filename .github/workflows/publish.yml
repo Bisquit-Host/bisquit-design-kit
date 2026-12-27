@@ -7,14 +7,12 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write # npm trusts this workflow, so there is no token to store
 
 jobs:
   publish:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -23,8 +21,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-          registry-url: https://npm.pkg.github.com
-          scope: "@bisquit-host"
+          registry-url: https://registry.npmjs.org
       - name: The tag matches package.json
         run: test "v$(jq -r .version package.json)" = "$GITHUB_REF_NAME"
       - run: bun install --frozen-lockfile
