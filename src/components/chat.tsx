@@ -8,7 +8,8 @@ export type Attachment = {
 	name: string;
 	size?: string;
 	onOpen?: () => void;
-	/** Set for pictures. */ preview?: string;
+	/** Set for pictures: the address, or a function that fetches it once the picture comes near the screen. */
+	preview?: string | (() => Promise<string>);
 	/** 0 to 100 while uploading. */ progress?: number;
 };
 export type Message = {
@@ -47,20 +48,58 @@ const together = (a?: LogItem, b?: LogItem) =>
 	a.at.toDateString() === b.at.toDateString() &&
 	Math.abs(b.at.getTime() - a.at.getTime()) < 300_000;
 
+/** Takes its full size at once, so a picture that arrives late moves nothing. */
+function Picture({ file, onFail }: { file: Attachment; onFail: () => void }) {
+	const { preview } = file;
+	const box = useRef<HTMLSpanElement>(null);
+	const latest = useRef({ preview, onFail });
+	latest.current = { preview, onFail };
+	const [loaded, setLoaded] = useState<string>();
+	const src = typeof preview === "string" ? preview : loaded;
+	const waits = typeof preview === "function";
+	useEffect(() => {
+		if (!waits || !box.current) return;
+		let gone = false;
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				const load = latest.current.preview;
+				if (!entry?.isIntersecting || typeof load !== "function") return;
+				observer.disconnect();
+				load().then(
+					(url) => !gone && setLoaded(url),
+					() => !gone && latest.current.onFail(),
+				);
+			},
+			{ rootMargin: "400px 0px" },
+		);
+		observer.observe(box.current);
+		return () => {
+			gone = true;
+			observer.disconnect();
+		};
+	}, [waits, file.id]);
+	return (
+		<span className="bq-file-picture" ref={box}>
+			{src && <img src={src} alt={file.name} onError={onFail} />}
+		</span>
+	);
+}
+
 export function FileChip({ file, onRemove }: { file: Attachment; onRemove?: () => void }) {
 	const { t } = useKit();
 	const busy = file.progress !== undefined && file.progress < 100;
+	// A picture that can't be shown is still a file with a name.
+	const [failed, setFailed] = useState(false);
+	const picture = file.preview && !failed ? <Picture file={file} onFail={() => setFailed(true)} /> : undefined;
 	return (
 		<span
 			className="bq-file"
-			data-picture={file.preview ? "" : undefined}
+			data-picture={picture ? "" : undefined}
 			style={{ "--done": `${file.progress ?? 100}%` } as React.CSSProperties}
 		>
 			{file.onOpen ? (
-				<button type="button" className="bq-file-open" onClick={file.onOpen}>
-					{file.preview ? (
-						<img src={file.preview} alt={file.name} />
-					) : (
+				<button type="button" className="bq-file-open" aria-label={picture ? file.name : undefined} onClick={file.onOpen}>
+					{picture ?? (
 						<>
 							<Icon name="file" size={20} />
 							<span>
@@ -70,16 +109,16 @@ export function FileChip({ file, onRemove }: { file: Attachment; onRemove?: () =
 						</>
 					)}
 				</button>
-			) : file.preview ? (
-				<img src={file.preview} alt={file.name} />
 			) : (
-				<>
-					<Icon name="file" size={20} />
-					<span>
-						<b>{file.name}</b>
-						<small>{busy ? t.uploading(Math.round(file.progress ?? 0)) : file.size}</small>
-					</span>
-				</>
+				picture ?? (
+					<>
+						<Icon name="file" size={20} />
+						<span>
+							<b>{file.name}</b>
+							<small>{busy ? t.uploading(Math.round(file.progress ?? 0)) : file.size}</small>
+						</span>
+					</>
+				)
 			)}
 			{busy && <i className="bq-file-progress" />}
 			{onRemove && (

@@ -52,7 +52,7 @@ export function NavigationPage() {
 		<Page title="Navigation" intro="One highlight that slides to where you are. Everything else stays quiet.">
 			<Section title="Sidebar" note={<>Groups fold in place, and a folded group keeps the highlight of its open page. Fold the whole thing with its button or <Kbd>Ctrl</Kbd> <Kbd>B</Kbd>: icons stay where they were, names move to tooltips and groups to a menu.</>}>
 				<div className="side-demo">
-					<Card><Sidebar home="/" label="Кабинет" items={CLIENT_NAV} current={current} onSelect={setCurrent} rail={rail} onRailChange={setRail} footer={<AccountButton showIdentity name="Мария Орлова" detail="maria@example.com" avatar={<Avatar name="Мария Орлова" />} items={[{ label: "Настройки", icon: "settings" }, { label: "Выйти", icon: "signOut" }]} />} /></Card>
+					<Card><Sidebar home="/" label="Кабинет" items={CLIENT_NAV} current={current} onSelect={setCurrent} rail={rail} onRailChange={setRail} footer={<AccountButton name="Мария Орлова" detail="maria@example.com" avatar={<Avatar name="Мария Орлова" />} items={[{ label: "Настройки", icon: "settings" }, { label: "Выйти", icon: "signOut" }]} />} /></Card>
 					<Card><Sidebar label="Сервер, свёрнутое меню" items={PANEL_NAV} current={panel} onSelect={setPanel} rail footer={<AccountButton name="Мария Орлова" detail="maria@example.com" avatar={<Avatar name="Мария Орлова" />} items={[{ label: "Выйти", icon: "signOut" }]} />} /></Card>
 				</div>
 			</Section>

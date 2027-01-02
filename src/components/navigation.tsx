@@ -227,9 +227,12 @@ export function Sidebar({
 	home,
 	rail,
 	onRailChange,
+	pinned,
 	footer,
 	...nav
 }: {
+	/** Stays in sight above the account while the rest scrolls, like the way to another part of the product. */
+	pinned?: NavLink & { icon: IconLike };
 	home?: string;
 	label: string;
 	items: NavEntry[];
@@ -273,22 +276,23 @@ export function Sidebar({
 			<div className="bq-sidebar-body">
 				<Nav {...nav} rail={rail} />
 			</div>
+			{pinned && <Nav label={pinned.label} items={[pinned]} current="" rail={rail} />}
 			{footer}
 		</aside>
 	);
 }
 
+/** A row like any other in the menu above it: the picture stands where the icons do. Who it is in full opens with the menu. */
 export function AccountButton({
-	showIdentity,
 	name,
 	detail,
 	avatar,
 	items,
 }: {
 	name: string;
+	/** Shown in the menu, under the name. */
 	detail: string;
 	avatar: ReactNode;
-	showIdentity?: boolean;
 	items: MenuEntry[];
 }) {
 	const { t } = useKit();
@@ -296,24 +300,18 @@ export function AccountButton({
 		<Menu
 			side="top"
 			title={
-				showIdentity ? (
-					<span className="bq-account">
-						{avatar}
-						<span>
-							<b>{name}</b>
-							<small>{detail}</small>
-						</span>
-					</span>
-				) : undefined
-			}
-			trigger={
-				<button type="button" className="bq-account" aria-label={t.account(name)}>
+				<span className="bq-account">
 					{avatar}
 					<span>
 						<b>{name}</b>
 						<small>{detail}</small>
 					</span>
-					<Icon name="choose" size={16} />
+				</span>
+			}
+			trigger={
+				<button type="button" className="bq-account-button" aria-label={t.account(name)}>
+					{avatar}
+					<span>{name}</span>
 				</button>
 			}
 			items={items}
@@ -330,6 +328,7 @@ export function Drawer({
 	side = "left",
 	children,
 	footer,
+	pinned,
 	className = "",
 	open: controlled,
 	onOpenChange,
@@ -343,6 +342,8 @@ export function Drawer({
 	side?: "left" | "right";
 	className?: string;
 	footer?: ReactNode;
+	/** Stays at the bottom edge while the rest scrolls, like the account in a menu. */
+	pinned?: ReactNode;
 	children: ReactNode | ((close: () => void) => ReactNode);
 }) {
 	const { t } = useKit();
@@ -370,6 +371,7 @@ export function Drawer({
 						)}
 						{typeof children === "function" ? children(() => setOpen(false)) : children}
 						{footer && <div className="bq-dialog-actions">{footer}</div>}
+						{pinned && <div className="bq-drawer-pinned">{pinned}</div>}
 					</Contents>
 				</Dialog.Popup>
 			</Dialog.Portal>
@@ -453,8 +455,11 @@ export function PageHeader({
 	trail,
 	children,
 	className = "",
+	tight,
 	heading: Heading = "h2",
 }: {
+	/** For a page that needs the height, like a chat: two short rows on a phone. */
+	tight?: boolean;
 	className?: string;
 	heading?: "h1" | "h2" | "div";
 	title: ReactNode;
@@ -463,7 +468,7 @@ export function PageHeader({
 	children?: ReactNode;
 }) {
 	return (
-		<header className={`bq-page-header ${className}`}>
+		<header className={`bq-page-header ${className}`} data-tight={tight ? "" : undefined}>
 			{trail && <Breadcrumbs items={trail} />}
 			<div className="bq-page-title">
 				<Heading className="bq-title">{title}</Heading>

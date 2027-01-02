@@ -38,7 +38,7 @@ function RowActions({ entries, label }: { entries: (RowAction | "separator")[]; 
 	const rest = entries.filter((entry) => entry === "separator" || !entry.inline);
 	while (rest[0] === "separator") rest.shift();
 	return (
-		<div>
+		<div data-text={inline.some((entry) => entry.inline !== "icon") ? "" : undefined}>
 			{inline.map(({ key, label, icon, inline: look, href, external, disabled, title, onSelect }, i) => {
 				const shared = { size: "small" as const, href, external, disabled, onClick: onSelect };
 				return look === "icon" && icon && typeof label === "string" ? (

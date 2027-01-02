@@ -1,3 +1,4 @@
+import { FileChip } from "../src/components/chat.tsx";
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
@@ -282,4 +283,30 @@ test("the shortest tap still shows the press, and a long one lasts until the poi
 	dispatchEvent(new Event("pointerup"));
 	await Bun.sleep(20);
 	expect(attributes.has("data-press-held")).toBe(false);
+});
+
+test("a picture keeps its place until it arrives, other files show their name", () => {
+	const late = renderToStaticMarkup(<FileChip file={{ id: "1", name: "graph.png", preview: async () => "blob:1", onOpen() {} }} />);
+	expect(late).toContain('data-picture=""');
+	expect(late).toContain("bq-file-picture");
+	expect(late).toContain('aria-label="graph.png"');
+	expect(late).not.toContain("<img");
+	expect(renderToStaticMarkup(<FileChip file={{ id: "2", name: "graph.png", preview: "/graph.png" }} />)).toContain('src="/graph.png"');
+	const plain = renderToStaticMarkup(<FileChip file={{ id: "3", name: "receipt.pdf" }} />);
+	expect(plain).toContain("receipt.pdf");
+	expect(plain).not.toContain("data-picture");
+});
+
+test("the pinned link sits between the scrolling menu and the account", () => {
+	const html = renderToStaticMarkup(
+		<Sidebar
+			label="Menu"
+			current="/"
+			items={[{ id: "/", label: "Home", icon: "home" }]}
+			pinned={{ id: "/admin", label: "Admin", href: "/admin", icon: "home" }}
+			footer={<i>account</i>}
+		/>,
+	);
+	expect(html.indexOf("Home")).toBeLessThan(html.indexOf('href="/admin"'));
+	expect(html.indexOf('href="/admin"')).toBeLessThan(html.indexOf("account"));
 });

@@ -84,7 +84,7 @@ bun run check      # fail if such a copy no longer matches
 - Sidebar group titles only when they add something ("Minecraft"). The first group never has one.
 - Never use the page colour as decoration on a card. Fills on cards go lighter, except code wells and the selected tab.
 - Tables use a quiet header and no trailing arrow. Every table sits in a card and has inset hairlines that disappear beside selected and hovered rows. Dense rows have at least 20px between entries, 2px between lines, and minimum heights of 44, 62 and 80px for one, two and three lines. Put at most two facts on a detail line. Give comparable values their own columns and fold them into the detail at narrow widths. Flags are 16px.
-- ChatLog groups consecutive messages from the same author. Use body for rendered markdown, actions for the message menu and files for attachments. Composer accepts controlled drafts, extra actions and sendWith="mod-enter" for Ctrl or Cmd with Enter. On phones toasts stack from the top so dialog buttons stay visible.
+- ChatLog groups consecutive messages from the same author. It keeps to a 920px column in the middle of its card, and messages with code may fill it. An attachment `preview` can be a function for files that need a login: it runs when the picture comes near the screen. Use body for rendered markdown, actions for the message menu and files for attachments. Composer accepts controlled drafts, extra actions and sendWith="mod-enter" for Ctrl or Cmd with Enter. On phones toasts stack from the top so dialog buttons stay visible.
 - A chart's readout sits above it and switches to the moment under the pointer; nothing floats over the data. Series colours keep their fixed order, four at most. CPU, RAM and disk never share a chart. A gap means no data, never zero.
 - Settings save through one bar that appears when something changed. A switch that works at once never waits for it.
 - People speak in bubbles, the assistant writes on the page. It asks before changing anything, and the answer stays visible.
@@ -93,6 +93,7 @@ bun run check      # fail if such a copy no longer matches
 - Use neutral, content-sized badges for categories and Status for states. A status dot ripples when something changes, never on page load.
 - Keep the balance in one place: `value` on the Finances item of the sidebar, and the top bar on phones. Page headers hold only what belongs to the page.
 - `{ gap: true }` among sidebar items sends the rest to the bottom, above the account. Use it for support.
+- `pinned` on the Sidebar is one link that never scrolls away, right above the account. Use it to switch between two sides of a product, in the same spot on both. On phones give the Drawer the same link and the account as its `pinned`.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
 - Content that was already there just appears: messages, lists, pages, cards. Only what someone did moves, like a new row, a finished payment or the next step.
 - Skeletons wait a quarter of a second before they show. Give a page or section spinner the class `bq-late` for the same. Spinners inside a pressed button show at once.
@@ -100,6 +101,8 @@ bun run check      # fail if such a copy no longer matches
 - Buttons shrink when pressed. Menu and Popover attach to the button's resting size, so they stay still.
 - DateField takes `time` to pick the hour and minute under the calendar.
 - In a Table, mark the action people open a row for as `inline: true`, like going to the panel or editing. It becomes a button with its text, plus its icon if you give one, or the icon alone with `inline: "icon"`. `renderActions` takes any other control. Only what is rare or risky, like deleting, stays behind the three dots, and a menu never holds a single link.
+- `<PageHeader tight>` takes two short rows on a phone: the way back beside the title, the actions beside the detail. Use it where the content needs the height, like a chat.
+- On phones, `fold` puts facts that read without a heading, like a status or a date, on one line under the name. A labelled row for each is for numbers that need the label.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.
 
