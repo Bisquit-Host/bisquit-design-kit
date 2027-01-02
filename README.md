@@ -37,11 +37,13 @@ Set `brand={{ name, logo }}` on KitProvider. Both values are optional. Change `l
 - Use the main entry for complete controls. Dialog, Drawer and Popover accept `open` and `onOpenChange`. A closing window keeps its last content by itself, so clearing the data while closing is fine. Never remove an open window from the page: wrap it in `WhileOpen`, so it can animate out. The overlays page shows a form with a submit button in its footer. Menu entries take links, disabled state and checkbox handlers.
 - Import components from `@bisquit-host/design-kit`. Pass content as props and children. Reserve root `className` for placement. The optional Tailwind entry maps kit tokens to product utilities.
 - If an app already loads the tokens, import `@bisquit-host/design-kit/components.css` for the component rules alone. Use `KitLocale language="en"` for a subtree that only needs localized controls.
+- A task with several steps is one Dialog with a `step`. When `step` changes the window morphs, and it knows going back from going deeper by itself. `onBack` adds the back button. Wrap what both steps share in `<Morph id>` with the same id, like a row's name that becomes the title, and it travels there. `<StepBox step>` does the same inside a card, popover or drawer. Never close one dialog to open the next.
 - Select accepts `searchable`, `clearable`, and grouped options. A clearable select can return null. Give rich options a plain `text` for filtering and an optional `description` for a second line. Search runs locally unless you supply `onSearchChange`. For remote results pass `search`, `onSearchChange` and `loading`. Closing clears the query. A custom `filter(option, query)` overrides both modes. Use `hasMore`, `loadingMore` and `onLoadMore` for the next page. Use `triggerProps` for focus and accessibility, `side="top"` for an upward list, and `withinPortal={false}` to keep it inside an overlay.
 - Choices takes `cards` for options with several lines, like plans, and `min` for the narrowest one. A disabled option stays visible; say why in its `detail`.
 - Dialog supports `closeOnEscape`, `closeOnOutsidePress`, `initialFocus`, `finalFocus`, `keepMounted`, a popup ref and `onOpenChangeComplete(open)`. Switch accepts `inputRef` for its form input.
 - Use `<Tabs page>` for the main sections below a title, even when only local state changes. Use `<Tabs>` for nested panels and `<Segmented>` for radio choices or filters on the same track. For routes, keep the bar above the outlet and give every item an `href` instead of passing `onChange` (`KitProvider.link` handles navigation).
 - Tip accepts a popup ref, `style`, `className`, `zIndex`, `offset`, `delay`, `closeDelay`, `disabled` and controlled `open`. Use a focusable child for keyboard access.
+- TextField takes `large` for the one value a form is about, like the sum of a payment. One per form.
 - NumberField takes `inputProps` for the visible editor, including its ref and focus handlers. `inputRef` addresses the hidden form input. Use `format` for precision, `smallStep` for fine adjustments, `required`, `prefix`, `suffix` or `hideControls` as needed. TextArea supports `defaultValue`, `minRows` and fixed `rows` with `autosize={false}`.
 - With React Hook Form 7 import `useField` from `@bisquit-host/design-kit/form`. Spread `useField(form.control, "name")` onto a TextField or TextArea to bind its value, handlers, name, ref and validation error.
 - Notice accepts an optional `icon` (kit name or custom component). Omit it for the standard icon for the tone.
@@ -92,6 +94,12 @@ bun run check      # fail if such a copy no longer matches
 - Keep the balance in one place: `value` on the Finances item of the sidebar, and the top bar on phones. Page headers hold only what belongs to the page.
 - `{ gap: true }` among sidebar items sends the rest to the bottom, above the account. Use it for support.
 - Gray controls need a stronger fill on tinted or floating backgrounds.
+- Content that was already there just appears: messages, lists, pages, cards. Only what someone did moves, like a new row, a finished payment or the next step.
+- Skeletons wait a quarter of a second before they show. Give a page or section spinner the class `bq-late` for the same. Spinners inside a pressed button show at once.
+- Nothing scrolls sideways except a table, chart or tab bar that truly doesn't fit. Limit `overscroll-behavior` to the y axis: on x it kills the two-finger swipe back on a trackpad. Long code wraps.
+- Buttons shrink when pressed. Menu and Popover attach to the button's resting size, so they stay still.
+- DateField takes `time` to pick the hour and minute under the calendar.
+- In a Table, mark the action people open a row for as `inline: true`, like going to the panel or editing. It becomes a button with its text, plus its icon if you give one, or the icon alone with `inline: "icon"`. `renderActions` takes any other control. Only what is rare or risky, like deleting, stays behind the three dots, and a menu never holds a single link.
 - A busy button ignores every press, including the keyboard.
 - Things that finish or fail to load must not shift what is already on screen.
 

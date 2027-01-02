@@ -564,7 +564,14 @@ export function DateField({
 	readOnly,
 	placeholder,
 	className,
+	time,
+	id: supplied,
+	"aria-label": ariaLabel,
 }: Common & {
+	id?: string;
+	"aria-label"?: string;
+	/** Also pick the hour and minute. The calendar then stays open after a day is chosen. */
+	time?: boolean;
 	value: Date | null;
 	onChange: (value: Date) => void;
 	min?: Date;
@@ -573,16 +580,19 @@ export function DateField({
 	readOnly?: boolean;
 	placeholder?: string;
 }) {
-	const { locale } = useKit();
-	const id = useId();
+	const { t, locale } = useKit();
+	const generated = useId();
+	const id = supplied ?? generated;
 	const [open, setOpen] = useState(false);
+	const clock = value ? `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}` : "";
 	const popup = useRef<HTMLDivElement>(null);
 	return (
 		<Popover.Root open={open} onOpenChange={setOpen}>
 			<Field className={className} id={id} label={label} hint={hint} error={error}>
-				<Popover.Trigger disabled={disabled || readOnly} {...noted(id, error, hint)} className="bq-input bq-select">
-					{value?.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "") ??
-						placeholder}
+				<Popover.Trigger disabled={disabled || readOnly} {...noted(id, error, hint)} aria-label={ariaLabel} className="bq-input bq-select">
+					{value
+						? `${value.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }).replace(" г.", "")}${time ? `, ${clock}` : ""}`
+						: placeholder}
 					<Icon name="calendar" />
 				</Popover.Trigger>
 			</Field>
@@ -590,7 +600,7 @@ export function DateField({
 				<Popover.Positioner className="bq-positioner" sideOffset={6} align="start">
 					<Popover.Popup
 						ref={popup}
-						className="bq-popup"
+						className="bq-popup bq-date-popup"
 						initialFocus={() => popup.current?.querySelector<HTMLElement>("[aria-pressed=true]") ?? true}
 					>
 						<Calendar
@@ -598,10 +608,33 @@ export function DateField({
 							min={min}
 							max={max}
 							onSelect={(day) => {
-								onChange(day);
-								setOpen(false);
+								if (!time) {
+									onChange(day);
+									setOpen(false);
+									return;
+								}
+								const from = value ?? new Date();
+								onChange(new Date(day.getFullYear(), day.getMonth(), day.getDate(), from.getHours(), from.getMinutes()));
 							}}
 						/>
+						{time && (
+							<label className="bq-time">
+								{t.time}
+								<span className="bq-input">
+									<input
+										type="time"
+										className="bq-num"
+										value={clock}
+										onChange={(event) => {
+											const [hours, minutes] = event.target.value.split(":").map(Number);
+											if (minutes === undefined) return;
+											const day = value ?? new Date();
+											onChange(new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes));
+										}}
+									/>
+								</span>
+							</label>
+						)}
 					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>

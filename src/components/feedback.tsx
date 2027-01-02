@@ -2,10 +2,12 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Toast } from "@base-ui/react/toast";
-import { type ComponentProps, type ReactElement, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import type { IconName } from "../../icons.ts";
+import { useStillAnchor } from "./anchor.ts";
 import { Button, Icon, type IconLike } from "./basics.tsx";
 import { Contents, useWindow } from "./closing.tsx";
+import { MORPH_PART, MORPH_ROOT, type StepKey, StepMorph } from "./morph.tsx";
 import { useControls, useKit } from "./provider.tsx";
 
 export type Tone = "neutral" | "success" | "progress" | "attention" | "danger";
@@ -214,6 +216,10 @@ type Overlay = {
 export type DialogProps = Overlay & {
 	ref?: React.Ref<HTMLDivElement>;
 	style?: React.CSSProperties;
+	/** Which step of a longer task this is. When it changes, the window morphs into the next one. */
+	step?: StepKey;
+	/** Shows a back button before the title. */
+	onBack?: () => void;
 	closeOnEscape?: boolean;
 	closeOnOutsidePress?: boolean;
 	onOpenChangeComplete?: (open: boolean) => void;
@@ -232,6 +238,8 @@ export type DialogProps = Overlay & {
 export function Dialog({
 	ref,
 	style,
+	step,
+	onBack,
 	closeOnEscape = true,
 	closeOnOutsidePress = true,
 	onOpenChangeComplete: complete,
@@ -253,10 +261,22 @@ export function Dialog({
 }: DialogProps) {
 	const { t } = useControls();
 	const { open, onOpenChangeComplete } = useWindow(control.open);
+	const popup = useRef<HTMLDivElement>(null);
+	const attach = useCallback(
+		(element: HTMLDivElement | null) => {
+			popup.current = element;
+			if (typeof ref === "function") return ref(element);
+			if (ref) ref.current = element;
+		},
+		[ref],
+	);
 	const body = (
 		<>
 			<div className="bq-dialog-head">
-				<BaseDialog.Title className="bq-heading">{title}</BaseDialog.Title>
+				<div className="bq-dialog-title" data-morph-part="still">
+					{onBack && <Button variant="quiet" size="small" icon="previous" aria-label={t.back} disabled={busy} onClick={onBack} />}
+					<BaseDialog.Title className="bq-heading">{title}</BaseDialog.Title>
+				</div>
 				{!hideClose && (
 					<BaseDialog.Close
 						disabled={busy}
@@ -265,12 +285,12 @@ export function Dialog({
 				)}
 			</div>
 			{description && (
-				<BaseDialog.Description render={<div />} className="bq-dialog-description">
+				<BaseDialog.Description render={<div {...MORPH_PART} />} className="bq-dialog-description">
 					{description}
 				</BaseDialog.Description>
 			)}
-			{children && <div className="bq-dialog-body">{children}</div>}
-			{footer && <div className="bq-dialog-actions">{footer}</div>}
+			{children && <div {...MORPH_PART} className="bq-dialog-body">{children}</div>}
+			{footer && <div {...MORPH_PART} className="bq-dialog-actions">{footer}</div>}
 		</>
 	);
 	return (
@@ -290,8 +310,10 @@ export function Dialog({
 			{trigger && <BaseDialog.Trigger render={trigger} />}
 			<BaseDialog.Portal keepMounted={keepMounted}>
 				<BaseDialog.Backdrop className="bq-backdrop" />
-				<BaseDialog.Popup {...popupProps} ref={ref} style={style} initialFocus={initialFocus} finalFocus={finalFocus} data-size={size} className={`bq-dialog ${className}`}>
-					<Contents open={open}>{onSubmit ? <form onSubmit={onSubmit}>{body}</form> : body}</Contents>
+				<BaseDialog.Popup {...popupProps} {...MORPH_ROOT} ref={attach} style={style} initialFocus={initialFocus} finalFocus={finalFocus} data-size={size} className={`bq-dialog ${className}`}>
+					<Contents open={open}>
+						<StepMorph step={step} root={popup}>{onSubmit ? <form onSubmit={onSubmit}>{body}</form> : body}</StepMorph>
+					</Contents>
 				</BaseDialog.Popup>
 			</BaseDialog.Portal>
 		</BaseDialog.Root>
@@ -312,11 +334,12 @@ export function Popover({
 	side?: "top" | "bottom" | "left" | "right";
 	align?: "start" | "center" | "end";
 }) {
+	const { trigger: press, anchor } = useStillAnchor();
 	return (
 		<BasePopover.Root {...control}>
-			<BasePopover.Trigger render={trigger} />
+			<BasePopover.Trigger {...press} render={trigger} />
 			<BasePopover.Portal>
-				<BasePopover.Positioner side={side} className="bq-positioner" sideOffset={6} align={align}>
+				<BasePopover.Positioner anchor={anchor} side={side} className="bq-positioner" sideOffset={6} align={align}>
 					<BasePopover.Popup className={`bq-popup ${className}`}>
 						<Contents open={control.open}>
 							{title && <BasePopover.Title className="bq-popup-title">{title}</BasePopover.Title>}
@@ -494,11 +517,12 @@ export function Menu({
 	side?: "bottom" | "right" | "top";
 	title?: ReactNode;
 }) {
+	const { trigger: press, anchor } = useStillAnchor();
 	return (
 		<BaseMenu.Root open={open} onOpenChange={onOpenChange}>
-			<BaseMenu.Trigger render={trigger} />
+			<BaseMenu.Trigger {...press} render={trigger} />
 			<BaseMenu.Portal>
-				<BaseMenu.Positioner className="bq-positioner" side={side} sideOffset={6} align={align}>
+				<BaseMenu.Positioner anchor={anchor} className="bq-positioner" side={side} sideOffset={6} align={align}>
 					<BaseMenu.Popup className={`bq-popup ${className}`}>
 						{title && <span className="bq-popup-title">{title}</span>}
 						{items.map((item, i) =>

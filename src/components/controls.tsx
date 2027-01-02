@@ -144,10 +144,13 @@ export function TextField({
 	hint,
 	id: supplied,
 	type,
+	large,
 	className,
 	...props
 }: Common &
 	Omit<ComponentProps<"input">, "prefix"> & {
+		/** For the one value a form is about, like the sum of a payment. */
+		large?: boolean;
 		labelAction?: ReactNode;
 		passwordVisibility?: { visible: boolean; label?: string; onChange: (visible: boolean) => void };
 		prefix?: ReactNode;
@@ -161,7 +164,7 @@ export function TextField({
 	const visible = passwordVisibility?.visible ?? revealed;
 	return (
 		<Field id={id} extra={labelAction} {...{ label, hint, error, className }}>
-			<div className="bq-input" data-invalid={error ? "" : undefined}>
+			<div className="bq-input" data-large={large ? "" : undefined} data-invalid={error ? "" : undefined}>
 				{icon && <Icon name={icon} />}
 				{prefix}
 				<input {...noted(id, error, hint)} type={type === "password" && visible ? "text" : type} {...props} />

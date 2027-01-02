@@ -1,4 +1,4 @@
-import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Segmented, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Notice, Status, Tip, useToast } from "../index";
+import { Badge, Button, Card, CopyText, Icon, IconButton, Loader, Row, Checkbox, Choices, Segmented, Select, Slider, Switch, Tabs, TextField, Dialog, Popover, ConfirmDialog, Menu, Meter, Money, Morph, Notice, Status, StepBox, TextArea, Tip, useToast } from "../index";
 import { type ReactNode, useEffect, useState } from "react";
 import { type IconName, icons } from "../../icons";
 import { amber, dark, exit, light, type Mode, radius, space, springCss, springs, type } from "../../tokens";
@@ -111,6 +111,27 @@ export function StatusPage() {
 	);
 }
 
+const TOPICS = [{ id: "start", title: "Сервер не запускается", hint: "Приложите последние строки консоли." }, { id: "pay", title: "Оплата не дошла", hint: "Укажите время и сумму платежа." }, { id: "move", title: "Перенести сервер к вам", hint: "Понадобится доступ к старому хостингу." }];
+function StepsExample() {
+	const [open, setOpen] = useState(false);
+	const [topic, setTopic] = useState<(typeof TOPICS)[number] | null>(null);
+	return (
+		<Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) setTopic(null); }} trigger={<Button data-example="steps" icon="support">Новое обращение</Button>}
+			step={topic?.id ?? "topics"} onBack={topic ? () => setTopic(null) : undefined} title={topic ? <Morph id={topic.id}>{topic.title}</Morph> : "О чём вопрос?"}
+			footer={topic && <><Button onClick={() => setOpen(false)}>Отмена</Button><Button variant="main" onClick={() => setOpen(false)}>Отправить</Button></>}>
+			{topic ? <><Notice tone="attention">{topic.hint}</Notice><TextArea label="Сообщение" rows={6} /></> : <div>{TOPICS.map((item) => <button type="button" className="bq-item" style={{ width: "100%" }} key={item.id} onClick={() => setTopic(item)}><Morph id={item.id}>{item.title}</Morph></button>)}</div>}
+		</Dialog>
+	);
+}
+function StepBoxExample() {
+	const [step, setStep] = useState<"menu" | "language">("menu");
+	return (
+		<StepBox step={step} style={{ width: 240 }}>
+			{step === "menu" ? <button type="button" className="bq-item" style={{ width: "100%" }} onClick={() => setStep("language")}><Morph id="language">Язык</Morph></button>
+				: <><button type="button" className="bq-item" style={{ width: "100%", fontWeight: 600 }} onClick={() => setStep("menu")}><Icon name="previous" /><Morph id="language">Язык</Morph></button>{["Русский", "English", "Deutsch"].map((name) => <button type="button" className="bq-item" style={{ width: "100%" }} key={name} onClick={() => setStep("menu")}>{name}</button>)}</>}
+		</StepBox>
+	);
+}
 export function Overlays() {
 	const [editing, setEditing] = useState(false);
 	const [enabled, setEnabled] = useState(true);
@@ -139,6 +160,7 @@ export function Overlays() {
 					]} />
 				</Card>
 			</Section>
+			<Section title="Steps" note="A longer task stays in one window. Change step and the window morphs; anything in a Morph with the same id travels to its new place. Going back plays it in reverse."><Card className="demo"><StepsExample /><Popover trigger={<Button data-example="step-box" icon="language">Язык и валюта</Button>}><StepBoxExample /></Popover></Card></Section>
 			<Section title="Dialog" note="Only for things that can't be undone, or a short task. The button names the action."><Card className="demo"><ConfirmDialog trigger={<Button variant="danger" icon="delete">Удалить бэкап</Button>} title="Удалить бэкап?" confirm="Удалить" onConfirm={() => toast("success", "Бэкап удалён")}>«Перед обновлением», 1,2 ГБ. Восстановить его не получится.</ConfirmDialog></Card></Section>
 			<Section title="Menu" note="Dangerous items go last, after a line."><Card className="demo"><Menu trigger={<Button icon="more">Действия</Button>} items={[{ label: "Переименовать", icon: "edit" }, { label: "Скачать", icon: "download" }, { label: "Скопировать адрес", icon: "copy" }, "separator", { label: "Удалить", icon: "delete", danger: true }]} /></Card></Section>
 			<Section title="Toast" note="Confirms something that already happened. Swipe it away, or wait four seconds."><Card className="demo"><Button onClick={() => toast("success", "Настройки сохранены")}>Success</Button><Button onClick={() => toast("danger", "Не удалось сохранить", "Нет связи с сервером. Попробуйте ещё раз.")}>Error</Button></Card></Section>

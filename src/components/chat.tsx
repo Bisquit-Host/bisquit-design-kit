@@ -359,6 +359,12 @@ export function Composer({
 	const fallback = useRef<HTMLTextAreaElement>(null);
 	const field = inputRef ?? fallback;
 	const depth = useRef(0);
+	// Grows with the text. Most browsers do it in CSS (field-sizing), the rest need the height set by hand.
+	useLayoutEffect(() => {
+		if (!field.current || CSS.supports("field-sizing", "content")) return;
+		field.current.style.height = "auto";
+		field.current.style.height = `${field.current.scrollHeight}px`;
+	}, [text, field]);
 	const loading = files.some((file) => file.progress !== undefined && file.progress < 100);
 	const ready = !disabled && !busy && !uploading && !loading && (!!text.trim() || files.length > 0);
 	const send = () => {

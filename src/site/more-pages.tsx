@@ -25,7 +25,7 @@ export function TablesPage() {
 	return (
 		<Page title="Tables" intro="The same rows as in any list, only with columns. No lines between them, no bold header, no arrow at the end: the whole row opens.">
 			<Section title="Sort, pick, act" note={<>Click a header to sort and watch the rows travel. Hold <Kbd>Shift</Kbd> to pick a range.</>}>
-				<Card flush><Table label="Бэкапы" rows={BACKUPS} columns={BACKUP_COLUMNS} rowKey={(row) => row.name} rowName={(row) => row.name} onOpen={() => {}} selected={selected} onSelect={setSelected} actions={() => [{ label: "Восстановить", icon: "restart" }, { label: "Скачать", icon: "download" }, "separator", { label: "Удалить", icon: "delete", danger: true }]} bulk={<><Button size="small" icon="download">Скачать</Button><Button size="small" variant="danger" icon="delete">Удалить</Button></>} /></Card>
+				<Card flush><Table label="Бэкапы" rows={BACKUPS} columns={BACKUP_COLUMNS} rowKey={(row) => row.name} rowName={(row) => row.name} onOpen={() => {}} selected={selected} onSelect={setSelected} actions={() => [{ label: "Восстановить", inline: true }, { label: "Скачать", icon: "download", inline: "icon" }, "separator", { label: "Удалить", icon: "delete", danger: true }]} bulk={<><Button size="small" icon="download">Скачать</Button><Button size="small" variant="danger" icon="delete">Удалить</Button></>} /></Card>
 			</Section>
 			<Section title="Nothing here, or not yet" note="Loading keeps the header and disables selection. An empty list shows just the empty state.">
 				<div><Tabs label="State" value={state} onChange={setState} tabs={[{ value: "rows", label: "Rows" }, { value: "loading", label: "Loading" }, { value: "empty", label: "Empty" }]} /></div>

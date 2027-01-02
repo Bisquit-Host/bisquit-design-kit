@@ -30,7 +30,7 @@ export function ServicesScreen() {
 			<Notice tone="attention" title="Creative остановится сегодня" action={<Button size="small">Продлить за 350 ₽</Button>}>На балансе достаточно денег, автопродление выключено.</Notice>
 			<div><Tabs label="Показать" value={filter} onChange={(value) => { setFilter(value); setPage(1); }} tabs={[{ value: "all", label: "Все" }, { value: "other", label: "Не работают" }]} /></div>
 			<Card flush>
-				<Table label="Игровые серверы" rows={rows.slice((page - 1) * SIZE, page * SIZE)} columns={COLUMNS} rowKey={(row) => row.id} rowName={(row) => row.name} onOpen={(row) => toast("neutral", row.name, "Здесь открылась бы страница сервера")} actions={() => [{ label: "Открыть панель", icon: "open" }, { label: "Продлить", icon: "calendar" }, { label: "Сменить тариф", icon: "subscriptions" }]} />
+				<Table label="Игровые серверы" rows={rows.slice((page - 1) * SIZE, page * SIZE)} columns={COLUMNS} rowKey={(row) => row.id} rowName={(row) => row.name} onOpen={(row) => toast("neutral", row.name, "Здесь открылась бы страница сервера")} actions={() => [{ label: "Панель", icon: "open", inline: true }, { label: "Продлить", icon: "calendar" }, { label: "Сменить тариф", icon: "subscriptions" }]} />
 				{rows.length > SIZE && <Pagination page={page} pages={Math.ceil(rows.length / SIZE)} total={rows.length} size={SIZE} onChange={setPage} />}
 			</Card>
 		</Shell>

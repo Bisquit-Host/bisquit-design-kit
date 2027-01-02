@@ -26,6 +26,36 @@ export type Column<T> = {
 	renderCell: (row: T) => ReactNode;
 };
 
+/**
+ * `inline` keeps an action in sight: `true` as a button with its text, and its icon if it has one;
+ * `"icon"` as the icon alone, with the text in a tooltip.
+ * Use it for what people come to the row for. Everything else waits in the menu. For any other control use `renderActions`.
+ */
+export type RowAction = Exclude<MenuEntry, "separator"> & { inline?: boolean | "icon" };
+
+function RowActions({ entries, label }: { entries: (RowAction | "separator")[]; label: string }) {
+	const inline = entries.filter((entry): entry is RowAction => entry !== "separator" && !!entry.inline);
+	const rest = entries.filter((entry) => entry === "separator" || !entry.inline);
+	while (rest[0] === "separator") rest.shift();
+	return (
+		<div>
+			{inline.map(({ key, label, icon, inline: look, href, external, disabled, title, onSelect }, i) => {
+				const shared = { size: "small" as const, href, external, disabled, onClick: onSelect };
+				return look === "icon" && icon && typeof label === "string" ? (
+					<IconButton key={key ?? i} {...shared} icon={icon} label={label} />
+				) : (
+					<Button key={key ?? i} {...shared} icon={icon} title={title}>
+						{label}
+					</Button>
+				);
+			})}
+			{rest.length > 0 && (
+				<Menu align="end" trigger={<Button variant="quiet" size="small" icon="more" aria-label={label} />} items={rest} />
+			)}
+		</div>
+	);
+}
+
 function Check({
 	label,
 	state,
@@ -91,7 +121,7 @@ export function Table<T>({
 	/** Where a row leads. A real link, so it opens in a new tab too. */
 	href?: (row: T) => string;
 	onOpen?: (row: T) => void;
-	actions?: (row: T) => MenuEntry[];
+	actions?: (row: T) => (RowAction | "separator")[];
 	selected?: ReadonlySet<string>;
 	onSelectAll?: () => void;
 	onSelect?: (keys: Set<string>) => void;
@@ -309,20 +339,8 @@ export function Table<T>({
 												<td className="bq-row-actions">{renderActions(row)}</td>
 											) : (
 												actions && (
-													<td className="bq-cell-menu">
-														{entries?.length ? (
-															<Menu
-																trigger={
-																	<Button
-																		variant="quiet"
-																		size="small"
-																		icon="more"
-																		aria-label={t.actionsFor(rowName?.(row) ?? key)}
-																	/>
-																}
-																items={entries}
-															/>
-														) : null}
+													<td className="bq-row-actions">
+														{!!entries?.length && <RowActions entries={entries} label={t.actionsFor(rowName?.(row) ?? key)} />}
 													</td>
 												)
 											)}

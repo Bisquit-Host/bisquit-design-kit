@@ -8,6 +8,7 @@ export * from "./components/select.tsx";
 export * from "./components/feedback.tsx";
 export * from "./components/forms.tsx";
 export { type Language, type Messages, messages } from "./components/messages.ts";
+export { Morph, StepBox, type StepKey } from "./components/morph.tsx";
 export * from "./components/navigation.tsx";
 export { KitProvider, KitLocale, useKit, type LinkComponent, type Brand } from "./components/provider.tsx";
 export * from "./components/table.tsx";

@@ -12,6 +12,7 @@ import {
 } from "react";
 import { iconPaths } from "../../generated/icons.ts";
 import type { IconName } from "../../icons.ts";
+import { holdPress } from "./press.ts";
 import { useControls, useKit } from "./provider.tsx";
 
 /** A name from the kit, or any icon component when the kit has none for it. */
@@ -66,6 +67,7 @@ export function Button({
 	state = "idle",
 	children,
 	onClick,
+	onPointerDown,
 	href,
 	external,
 	className = "",
@@ -96,6 +98,10 @@ export function Button({
 				)
 			}
 			onClick={blocked ? (event) => event.preventDefault() : onClick}
+			onPointerDown={(event) => {
+				if (event.button === 0) holdPress(event.currentTarget);
+				onPointerDown?.(event);
+			}}
 		>
 			<span className="bq-button-face">
 				<span {...hidden(state !== "idle")}>

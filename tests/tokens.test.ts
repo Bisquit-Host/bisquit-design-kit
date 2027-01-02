@@ -100,3 +100,11 @@ test("chart series are visible on cards", () => {
 	for (const hex of series.dark) expect(contrast(hex, dark.surface)).toBeGreaterThanOrEqual(3);
 	for (const hex of series.light) expect(contrast(hex, light.surface)).toBeGreaterThanOrEqual(2);
 });
+
+test("scroll areas leave the trackpad's swipe back alone", async () => {
+	const css = await Bun.file(new URL("../src/kit.css", import.meta.url)).text();
+	expect(css.match(/overscroll-behavior(?!-y)[^;]*;/g)).toBeNull();
+	// Both axes at once lets a stray pixel scroll sideways.
+	const both = [...css.matchAll(/([^{}]+)\{[^}]*overflow: auto/g)].map(([, selector]) => selector.trim().split("\n").at(-1));
+	expect(both).toEqual([".bq-chart-table"]);
+});

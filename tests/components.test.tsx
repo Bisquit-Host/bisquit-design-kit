@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
 	Choices,
 	Empty,
+	DateField,
 	IconButton,
 	Tabs,
 	Segmented,
@@ -12,6 +13,8 @@ import {
 	KitProvider,
 	type Language,
 	Money,
+	Morph,
+	StepBox,
 	Notice,
 	NumberField,
 	TextArea,
@@ -226,4 +229,57 @@ test("page defaults never win over components, whichever file loads first", asyn
 		const css = (await Bun.file(`${import.meta.dir}/../src/${file}`).text()).replaceAll(/\/\*[\s\S]*?\*\//g, "").trim();
 		expect(css).toStartWith("@layer bq-base, bq;\n@layer bq, components, utilities;");
 	}
+});
+
+test("steps mark what swaps and what travels", () => {
+	const html = renderToStaticMarkup(
+		<StepBox step="list">
+			<Morph id={7}>Topic</Morph>
+		</StepBox>,
+	);
+	expect(html).toContain("data-morph-root");
+	expect(html).toContain("data-morph-part");
+	expect(html).toContain('data-morph="7"');
+});
+
+test("a date with time shows both", () => {
+	const value = new Date(2027, 0, 5, 3, 27);
+	const html = renderToStaticMarkup(<DateField time aria-label="Expires" value={value} onChange={() => {}} />);
+	expect(html).toContain("5 января 2027, 03:27");
+	expect(html).toContain('aria-label="Expires"');
+});
+
+test("an inline action is a button, and the menu appears only when something is left for it", () => {
+	const table = (rest: boolean) =>
+		renderToStaticMarkup(
+			<Table label="Servers" rows={[{ id: "1" }]} rowKey={(row) => row.id} columns={[{ key: "id", label: "ID", renderCell: (row) => row.id }]}
+				actions={() => [{ label: "Panel", href: "https://panel.example", inline: true }, ...(rest ? [{ label: "Delete", danger: true }] : [])]} />,
+		);
+	expect(table(false)).toContain('href="https://panel.example"');
+	expect(table(false)).not.toContain('aria-haspopup="menu"');
+	expect(table(true)).toContain('aria-haspopup="menu"');
+	const icon = renderToStaticMarkup(
+		<Table label="Servers" rows={[{ id: "1" }]} rowKey={(row) => row.id} columns={[{ key: "id", label: "ID", renderCell: (row) => row.id }]}
+			actions={() => [{ label: "Edit", icon: "edit", inline: "icon" }]} />,
+	);
+	expect(icon).toContain('aria-label="Edit"');
+	expect(icon).not.toContain(">Edit<");
+});
+
+test("the shortest tap still shows the press, and a long one lasts until the pointer lets go", async () => {
+	const { holdPress } = await import("../src/components/press");
+	const attributes = new Set<string>();
+	const button = { setAttribute: (name: string) => attributes.add(name), removeAttribute: (name: string) => attributes.delete(name) } as unknown as Element;
+	holdPress(button);
+	dispatchEvent(new Event("pointerup"));
+	await Bun.sleep(40);
+	expect(attributes.has("data-press-held")).toBe(true);
+	await Bun.sleep(120);
+	expect(attributes.has("data-press-held")).toBe(false);
+	holdPress(button);
+	await Bun.sleep(160);
+	expect(attributes.has("data-press-held")).toBe(true);
+	dispatchEvent(new Event("pointerup"));
+	await Bun.sleep(20);
+	expect(attributes.has("data-press-held")).toBe(false);
 });

@@ -42,7 +42,7 @@ export function FinancesScreen() {
 							<span className="bq-secondary">Баланс</span>
 							<div className="bq-display"><Money value={balance} /></div>
 							<div className="topup">
-								<TextField label="Сумма пополнения" inputMode="decimal" value={amount} error={error} suffix="₽" onChange={(e) => setAmount(e.target.value)} />
+								<TextField large label="Сумма пополнения" inputMode="decimal" value={amount} error={error} suffix="₽" onChange={(e) => setAmount(e.target.value)} />
 								<div className="inline">{[300, 500, 1000, 3000].map((sum) => <Button key={sum} size="small" onClick={() => setAmount(String(sum))}>{sum.toLocaleString("ru-RU")} ₽</Button>)}</div>
 								<Choices label="Способ оплаты" value={method} onChange={setMethod} min={170} options={[{ value: "card", label: "Карта •• 4242", detail: "МИР, до 12/29", icon: <Icon name="card" size={24} /> }, { value: "sbp", label: "СБП", detail: "По QR-коду", icon: <Icon name="pay" size={24} /> }]} />
 								<Button variant="main" size="large" block state={pay} disabled={!amount || !!error} onClick={topUp}>Пополнить{amount && !error ? ` на ${value.toLocaleString("ru-RU")} ₽` : ""}</Button>
